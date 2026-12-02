@@ -6,7 +6,7 @@ const firebaseConfig = {
   authDomain: "wadi-bana-b585b.firebaseapp.com",
   databaseURL: "https://wadi-bana-b585b-default-rtdb.firebaseio.com",
   projectId: "wadi-bana-b585b",
-  appId: "APP_ID_FOR_system"
+  appId: "1:57806694102:web:bc6ee14ddc817a5a290b77"
 };
 
 const app = initializeApp(firebaseConfig);
