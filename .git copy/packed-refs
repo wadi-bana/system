@@ -1,0 +1,6 @@
+# pack-refs with: peeled fully-peeled sorted 
+c144dfd9db6cecf62f0316510fed04455339af9c refs/remotes/origin/feature/manual-cargo-grand-total
+b594cf42c1a3a2396dbe8d25514121fe5844e941 refs/remotes/origin/feature/user-email-links
+badce8490e795a4e381bf75c4296710cf4e38054 refs/remotes/origin/integration/firebase-ticket-barcode-api
+77e26c19c77aa02cd245d9e7f4a42764b10f4eb4 refs/remotes/origin/main
+e2fa14729e5458f852e67a9cd20b2ba8b83717c8 refs/remotes/origin/wadibina-branch-roles-access
