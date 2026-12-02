@@ -2,7 +2,7 @@
   "name": "wadi-bina-access-control",
   "private": true,
   "scripts": {
-    "test": "node --test tests/migration.test.js",
+    "test": "node --test tests/config.test.js",
     "test:rules": "firebase emulators:exec --project demo-wadi-bina --only database \"node --test tests/database-rules.test.js\""
   },
   "devDependencies": {

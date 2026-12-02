@@ -2527,10 +2527,17 @@
                 appId: "1:57806694102:web:8b2f38f1b86c0240290b77",
                 measurementId: "G-DR3Y513XP9"
             };
+
+            window.showAppLoadError = function () {
+                const error = document.getElementById('cloudInitError');
+                if (!error) return;
+                error.textContent = 'تعذر تحميل ملفات تشغيل النظام. أعد نشر ملفات الواجهة كاملة أو تواصل مع المسؤول.';
+                error.classList.remove('hidden');
+            };
         </script>
 
         <!-- Main application logic and Firebase integration -->
-        <script type="module" src="assets/js/app.js"></script>
+        <script type="module" src="assets/js/app.js" onerror="window.showAppLoadError()"></script>
 </body>
 
 </html>
