@@ -6,3 +6,5 @@ target/
 src/
 pom.xml
 bin/
+secrets/
+node_modules
