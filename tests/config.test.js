@@ -26,3 +26,15 @@ test("the legacy rules file fails closed if selected by mistake", () => {
   assert.equal(rules[".read"], false);
   assert.equal(rules[".write"], false);
 });
+
+test("the app and Firebase CLI target the same project without hostname forwarding", () => {
+  const firebaseProject = JSON.parse(
+    fs.readFileSync(path.join(root, ".firebaserc"), "utf8")
+  ).projects.default;
+  const page = fs.readFileSync(path.join(root, "2index.html"), "utf8");
+  const configuredProject = page.match(/projectId:\s*"([^"]+)"/);
+
+  assert.ok(configuredProject);
+  assert.equal(firebaseProject, configuredProject[1]);
+  assert.doesNotMatch(page, /wadibana\.system\.github\.io/);
+});
