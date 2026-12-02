@@ -2,17 +2,9 @@
   "rules": {
     ".read": false,
     ".write": false,
-    "sys1": {
-      ".read": "auth != null && auth.token.app == 'sys1'",
-      ".write": "auth != null && auth.token.app == 'sys1'"
-    },
-    "system": {
+       "system": {
       ".read": "auth != null && auth.token.app == 'system'",
       ".write": "auth != null && auth.token.app == 'system'"
-    },
-    "wadi-bina": {
-      ".read": "auth != null && auth.token.app == 'wadi-bina'",
-      ".write": "auth != null && auth.token.app == 'wadi-bina'"
     }
+   }
   }
-}
