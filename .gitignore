@@ -1,8 +1,0 @@
-archive/
-target/
-.settings/
-.vscode/
-.project
-src/
-pom.xml
-bin/
