@@ -3,7 +3,8 @@
 -- Database Schema (MySQL / MariaDB)
 -- ==========================================================
 
-CREATE DATABASE IF NOT EXISTS wadi_bina_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE DATABASE wadi_bina_db;
+GO
 USE wadi_bina_db;
 
 -- 1. جدول المستخدمين والصلاحيات
