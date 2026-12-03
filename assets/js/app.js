@@ -5110,6 +5110,7 @@ function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
 let ticketScannerInstance = null;
 let ticketScannerBusy = false;
+let ticketScannerLastScan = '';
 
 function normalizeTicketQrValue(value) {
     return String(value || '').trim()
@@ -5202,16 +5203,16 @@ function handleTicketCheckIn(rawValue) {
     const code = normalizeTicketQrValue(rawValue || input?.value);
     if (!code) {
         setTicketCheckInMessage('امسح الرمز أو أدخل رقم التذكرة.', 'error');
-        return;
+        return false;
     }
     const ticket = (db.passengers || []).find(item => String(item.id).trim().toLowerCase() === code.toLowerCase());
     if (!ticket) {
         setTicketCheckInMessage('التذكرة غير موجودة في سجل الركاب.', 'error');
-        return;
+        return false;
     }
     if (ticket.checkedInAt || ticket.checkInAt) {
         setTicketCheckInMessage('سبق تسجيل صعود التذكرة رقم ' + ticket.id + '.', 'error');
-        return;
+        return false;
     }
     const time = getFormattedDateTime();
     const user = getCurrentUserName();
@@ -5223,29 +5224,71 @@ function handleTicketCheckIn(rawValue) {
     if (input) input.value = '';
     setTicketCheckInMessage('تم التحقق من التذكرة ' + ticket.id + ' وتسجيل صعود ' + (ticket.name || 'الراكب') + '.', 'success');
     renderTicketCheckIns();
+    return true;
 }
 
 async function startTicketScanner() {
     if (ticketScannerInstance) return;
     if (typeof Html5Qrcode === 'undefined') {
-        setTicketCheckInMessage('تعذر تحميل قارئ QR. تحقق من اتصال الإنترنت.', 'error');
+        setTicketCheckInMessage('تعذر تحميل قارئ الباركود. تحقق من اتصال الإنترنت.', 'error');
         return;
     }
     try {
         ticketScannerInstance = new Html5Qrcode('ticketScannerViewport');
+        const formatsApi = window.Html5QrcodeSupportedFormats;
+        const formatsToSupport = formatsApi ? [
+            formatsApi.QR_CODE,
+            formatsApi.AZTEC,
+            formatsApi.DATA_MATRIX,
+            formatsApi.PDF_417,
+            formatsApi.CODE_128,
+            formatsApi.CODE_39,
+            formatsApi.CODE_93,
+            formatsApi.CODABAR,
+            formatsApi.EAN_13,
+            formatsApi.EAN_8,
+            formatsApi.ITF,
+            formatsApi.UPC_A,
+            formatsApi.UPC_E
+        ].filter(Boolean) : undefined;
+
         await ticketScannerInstance.start(
             { facingMode: 'environment' },
-            { fps: 10, qrbox: { width: 230, height: 230 } },
+            {
+                fps: 18,
+                qrbox: viewport => {
+                    const width = Math.floor(viewport.width * 0.82);
+                    const height = Math.floor(viewport.height * 0.58);
+                    return {
+                        width: Math.max(220, Math.min(width, 640)),
+                        height: Math.max(140, Math.min(height, 380))
+                    };
+                },
+                aspectRatio: 1.333333,
+                disableFlip: false,
+                experimentalFeatures: { useBarCodeDetectorIfSupported: true },
+                rememberLastUsedCamera: true,
+                formatsToSupport
+            },
             decodedText => {
                 if (ticketScannerBusy) return;
+                if (ticketScannerLastScan === decodedText) return;
+                ticketScannerLastScan = decodedText;
                 ticketScannerBusy = true;
-                handleTicketCheckIn(decodedText);
-                window.setTimeout(() => { ticketScannerBusy = false; }, 1400);
+                const accepted = handleTicketCheckIn(decodedText);
+                window.setTimeout(() => {
+                    ticketScannerBusy = false;
+                    ticketScannerLastScan = '';
+                    if (accepted && typeof ticketScannerInstance?.resume === 'function') {
+                        ticketScannerInstance.resume();
+                    }
+                }, accepted ? 1800 : 650);
             },
             () => {}
         );
         document.getElementById('ticketScannerStart').disabled = true;
         document.getElementById('ticketScannerStop').disabled = false;
+        setTicketCheckInMessage('الكاميرا تعمل — وجهها إلى رمز QR أو الباركود.', 'success');
     } catch (error) {
         ticketScannerInstance = null;
         setTicketCheckInMessage('تعذر تشغيل الكاميرا: ' + (error?.message || error), 'error');
@@ -5261,6 +5304,8 @@ async function stopTicketScanner() {
         console.warn('تعذر إيقاف قارئ التذاكر:', error);
     } finally {
         ticketScannerInstance = null;
+        ticketScannerBusy = false;
+        ticketScannerLastScan = '';
         const start = document.getElementById('ticketScannerStart');
         const stop = document.getElementById('ticketScannerStop');
         if (start) start.disabled = false;
