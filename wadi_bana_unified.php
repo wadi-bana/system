@@ -1834,6 +1834,7 @@ header('Content-Type: text/html; charset=utf-8');
     </div> <!-- End of sidebar + main wrapper -->
 
     <!-- Application logic -->
+    <script>
         let currentUser = JSON.parse(localStorage.getItem('WADI_BINA_USER')) || null;
         let currentLang = localStorage.getItem('WADI_BINA_LANG') || 'ar';
         let currentTab = 'dashboard';
