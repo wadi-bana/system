@@ -983,7 +983,7 @@ const inlineHandlerNames = [
     'exportBackupJSON', 'exportDailyClosingPDF', 'exportExcel', 'exportMultiPagePDF',
     'exportSystemBackupPDF', 'exportToPDF', 'exportTransitCSV', 'exportTransitExcel',
     'getCargoFileName', 'getDebtFileName', 'getTicketFileName',
-    'handleCargoImagesSelect', 'handleGlobalSearch',
+    'handleCargoImagesSelect', 'handleGlobalSearch', 'handleLogin', 'handleLogout',
     'handleSaveAdvance', 'handleSaveBus', 'handleSaveCargo',
     'handleSaveDebtInvoice', 'handleSaveDriverAccount', 'handleSaveEmployee',
     'handleSavePassenger', 'handleSaveTransit', 'handleSaveTrip', 'handleSaveUser',
@@ -5319,6 +5319,7 @@ function printTicketQr() {
 
 Object.assign(window, {
     switchTab, switchFinancialSubTab, toggleLanguage,
+    handleLogin, handleLogout,
     switchInvoiceManagementMode, renderInvoiceManagement, resetInvoiceManagementFilters, updateCargoDeliveryStatus,
     handleSaveTrip, editTrip, markTripDeparted, resetTripForm, deleteTrip, onTripSelectedForTicket, onTripSelectedForCargo, openManifestForTrip,
     onBusColorSelectChange, handleSaveBus, editBus, resetBusForm, deleteBus, quickLinkBusToTrip, onBusSelectedForTrip,

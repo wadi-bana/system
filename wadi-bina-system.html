@@ -65,6 +65,34 @@
 
 <body class="bg-darkbg text-zinc-100 min-h-screen flex flex-col justify-between selection:bg-gold selection:text-black">
 
+    <div class="modal-overlay" id="loginOverlay">
+        <div class="modal-card" style="max-width: 400px;">
+            <div class="text-center mb-5">
+                <img src="assets/images/wadi-bina-logo.jpeg" alt="شعار شركة وادي بناء"
+                    class="w-20 h-20 object-contain rounded-xl mx-auto border-2 border-gold shadow-lg mb-3">
+                <h1 class="text-xl font-black text-gold">تسجيل الدخول</h1>
+                <p class="text-zinc-400 text-xs mt-2">شركة وادي بناء للنقل الدولي</p>
+                <p id="appMessage" class="hidden text-red-400 text-xs mt-3" role="alert"></p>
+            </div>
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label for="loginUser" class="block text-xs font-bold text-zinc-300 mb-2">اسم المستخدم</label>
+                    <input type="text" id="loginUser" autocomplete="username" required
+                        class="w-full bg-darkbg border border-zinc-700 rounded-xl px-4 py-3 text-sm text-zinc-100 outline-none focus:border-gold">
+                </div>
+                <div>
+                    <label for="loginPass" class="block text-xs font-bold text-zinc-300 mb-2">كلمة المرور</label>
+                    <input type="password" id="loginPass" autocomplete="current-password" required
+                        class="w-full bg-darkbg border border-zinc-700 rounded-xl px-4 py-3 text-sm text-zinc-100 outline-none focus:border-gold">
+                </div>
+                <button type="submit" id="lgBtn"
+                    class="w-full gold-gradient-bg text-black font-extrabold py-3 rounded-xl shadow-lg hover:opacity-90 transition">
+                    دخول النظام
+                </button>
+            </form>
+        </div>
+    </div>
+
     <!-- PREVIEW TICKET MODAL (A5) -->
     <div class="modal-overlay hidden" id="ticketPreviewModal">
         <div class="modal-card" style="max-width: 560px;">
@@ -820,6 +848,11 @@
                         <i class="fa-solid fa-mobile-screen"></i> <span id="deviceModeLabel">وضع الهاتف</span>
                     </button>
                 </div>
+
+                <button onclick="handleLogout()" id="btnLogout"
+                    class="w-full bg-red-600/20 text-red-400 border border-red-600/30 px-3 py-2 rounded-xl text-xs font-extrabold hover:bg-red-600 hover:text-white transition flex items-center justify-center gap-1.5">
+                    <i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج
+                </button>
 
                 <button onclick="toggleLanguage()" id="langToggleBtn"
                     class="w-full bg-gold/20 text-gold border border-gold/40 px-3 py-2 rounded-xl text-xs font-extrabold hover:bg-gold/30 flex items-center justify-center gap-1.5 transition">
