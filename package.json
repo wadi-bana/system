@@ -5,5 +5,25 @@
   },
   "allowScripts": {
     "@firebase/util@1.15.3": true
-  }
+  },
+  "name": "system",
+  "version": "1.0.0",
+  "description": "استخدم `wadi-bina-system.html` كنقطة الدخول المتكاملة. وهي تربط واجهة النظام بملفات `assets/css/app.css` و`assets/js/app.js` وتشمل لوحة التحكم، الرحلات والتذاكر، الشحن، إدارة الفواتير، تأشيرات العبور، الإدارة المالية، المستخدمين، وإنشاء/قراءة QR للتذاكر.",
+  "main": "app.js",
+  "devDependencies": {},
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wadi-bana/system.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/wadi-bana/system/issues"
+  },
+  "homepage": "https://github.com/wadi-bana/system#readme"
 }
