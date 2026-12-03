@@ -11,7 +11,8 @@
   "description": "استخدم `wadi-bina-system.html` كنقطة الدخول المتكاملة. وهي تربط واجهة النظام بملفات `assets/css/app.css` و`assets/js/app.js` وتشمل لوحة التحكم، الرحلات والتذاكر، الشحن، إدارة الفواتير، تأشيرات العبور، الإدارة المالية، المستخدمين، وإنشاء/قراءة QR للتذاكر.",
   "main": "app.js",
   "devDependencies": {
-    "firebase-tools": "^15.37.0"
+    "firebase-tools": "^15.37.0",
+    "nodemon": "^3.1.14"
   },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
