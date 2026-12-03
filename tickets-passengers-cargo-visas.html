@@ -6,6 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title id="pageTitle">التذاكر والركاب والشحن وتأشيرات العبور | شركة وادي بناء</title>
     <script>
+        window.location.replace('./wadi-bina-system.html');
+    </script>
+    <script>
         if (['wadibana.github.io', 'wadibana.system.github.io'].includes(window.location.hostname)
             && window.location.hostname !== 'wadi-bana.github.io') {
             window.location.replace(`https://wadi-bana.github.io/system/${window.location.search}${window.location.hash}`);
@@ -4954,6 +4957,25 @@
 
 
             window.onload = async function () {
+                const sharedDbKey = 'WADI_BINA_UNIFIED_DB';
+                try {
+                    const stored = JSON.parse(localStorage.getItem(sharedDbKey) || 'null');
+                    if (stored && typeof stored === 'object') {
+                        db = { ...db, ...stored };
+                    } else {
+                        const response = await fetch('./data.json', { cache: 'no-store' });
+                        if (response.ok) {
+                            const bundled = await response.json();
+                            if (bundled && typeof bundled === 'object') {
+                                db = { ...db, ...bundled };
+                                localStorage.setItem(sharedDbKey, JSON.stringify(db));
+                            }
+                        }
+                    }
+                } catch (error) {
+                    console.warn('تعذر تحميل بيانات data.json الأولية:', error);
+                }
+
                 detectAndApplyDeviceLayout();
                 updateUserBadge();
                 applyLanguage();

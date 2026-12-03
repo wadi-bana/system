@@ -5,7 +5,14 @@ const DB_STORAGE_KEY = 'WADI_BINA_UNIFIED_DB';
 const USERS_STORAGE_KEY = 'WADI_BINA_AUTH_USERS';
 const AUDIT_STORAGE_KEY = 'WADI_BINA_AUTH_AUDIT';
 
-let currentUser = null;
+let currentUser = {
+    uid: 'local-owner',
+    username: 'المدير العام',
+    fullName: 'المدير العام',
+    role: 'مالك',
+    branch: 'الفرع الرئيسي',
+    active: true
+};
 let activeAuthUid = null;
 let currentLang = 'ar';
 let systemUsers = [];
@@ -19,6 +26,39 @@ let currentPreviewDebt = null;
 let financeOverrideDepartedTripId = null;
 let isApplyingRemoteSystemData = false;
 let hasInitializedSystemSync = false;
+
+async function loadBundledSystemData() {
+    try {
+        const stored = JSON.parse(localStorage.getItem(DB_STORAGE_KEY) || 'null');
+        if (stored && typeof stored === 'object') return;
+
+        const response = await fetch('./data.json', { cache: 'no-store' });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+        const bundled = await response.json();
+        if (!bundled || typeof bundled !== 'object') {
+            throw new Error('بنية بيانات JSON غير صالحة');
+        }
+
+        db = {
+            ...db,
+            ...bundled,
+            buses: Array.isArray(bundled.buses) ? bundled.buses : [],
+            trips: Array.isArray(bundled.trips) ? bundled.trips : [],
+            drivers: Array.isArray(bundled.drivers) ? bundled.drivers : [],
+            employees: Array.isArray(bundled.employees) ? bundled.employees : [],
+            passengers: Array.isArray(bundled.passengers) ? bundled.passengers : [],
+            cargo: Array.isArray(bundled.cargo) ? bundled.cargo : [],
+            vouchers: Array.isArray(bundled.vouchers) ? bundled.vouchers : [],
+            debtInvoices: Array.isArray(bundled.debtInvoices) ? bundled.debtInvoices : [],
+            transitVisas: Array.isArray(bundled.transitVisas) ? bundled.transitVisas : []
+        };
+        validateAndRepairDB();
+        localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(db));
+    } catch (error) {
+        console.warn('تعذر تحميل بيانات data.json الأولية:', error);
+    }
+}
 
 function persistSystemDBToFirebase() {
     addsystemRecord(db).catch(error => {
@@ -192,17 +232,54 @@ const INITIAL_ACCOUNTS = [
     { uid: 'tryr', username: 'tryr', fullName: 'ترير', passwordHash: 'c999d2c4092b50ce7f8be2dc448be4aa7d19e51aa6686be633e326d7e39bd96f', role: 'owner', branchId: 'all', active: true, hidden: true }
 ];
 
-function loadLocalUsers() {
+async function loadLocalUsers() {
     let stored = null;
     try { stored = JSON.parse(localStorage.getItem(USERS_STORAGE_KEY) || 'null'); }
     catch (error) { console.warn('تعذر قراءة الحسابات المحفوظة:', error); }
-    if (Array.isArray(stored) && stored.length) {
-        systemUsers = stored.map((profile, index) => normalizeUserProfile(profile, profile.uid || `local_${index}`));
-    } else {
-        systemUsers = INITIAL_ACCOUNTS.map(profile => normalizeUserProfile(profile, profile.uid));
-        try {
-            localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(systemUsers.map(user => ({ uid: user.uid, ...serializeUserProfile(user) }))));
-        } catch (error) { console.warn('تعذر حفظ الحسابات الافتراضية:', error); }
+
+    systemUsers = Array.isArray(stored) && stored.length
+        ? stored.map((profile, index) => normalizeUserProfile(profile, profile.uid || `local_${index}`))
+        : INITIAL_ACCOUNTS.map(profile => normalizeUserProfile(profile, profile.uid));
+
+    try {
+        const response = await fetch('./data.json', { cache: 'no-store' });
+        if (response.ok) {
+            const bundled = await response.json();
+            if (bundled && Array.isArray(bundled.users)) {
+                for (const [index, sourceUser] of bundled.users.entries()) {
+                    const username = String(sourceUser.username || '').trim();
+                    if (!username) continue;
+
+                    const existing = systemUsers.find(profile =>
+                        String(profile.username || '').trim().toLocaleLowerCase('ar') === username.toLocaleLowerCase('ar')
+                    );
+                    if (existing) continue;
+
+                    const passwordHash = await hashPassword(String(sourceUser.password || ''));
+                    const uid = `bundled_${username.toLocaleLowerCase('ar').replace(/[^a-z0-9\u0600-\u06ff]+/gi, '_')}_${index}`;
+                    systemUsers.push(normalizeUserProfile({
+                        uid,
+                        username,
+                        fullName: username,
+                        role: sourceUser.role || 'موظف',
+                        branch: sourceUser.branch || 'فرع عجمان',
+                        active: true,
+                        hidden: false,
+                        passwordHash
+                    }, uid));
+                }
+            }
+        }
+    } catch (error) {
+        console.warn('تعذر تحميل المستخدمين من data.json:', error);
+    }
+
+    try {
+        localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(
+            systemUsers.map(user => ({ uid: user.uid, ...serializeUserProfile(user) }))
+        ));
+    } catch (error) {
+        console.warn('تعذر حفظ الحسابات الداخلية:', error);
     }
     systemUsersLoaded = true;
 }
@@ -260,7 +337,7 @@ const translations = {
         lgSub: 'أدخل بيانات الحساب المعتمدة للوصول للوحة التحكم',
         lgUserLbl: 'اسم المستخدم', loginUser: 'اسم المستخدم', lgPassLbl: 'كلمة المرور', lgBtn: 'دخول النظام',
         headTitle: 'شركة وادي بناء للنقل الدولي', headSub: 'النظام الموحد الشامل',
-        btnBackup: 'نسخة JSON', btnBackupPDF: 'نسخة احتياطية PDF', btnRestore: 'استرجاع JSON', btnRestorePDF: 'استعادة من PDF', btnLogout: 'خروج',
+        btnBackup: 'نسخة JSON', btnBackupPDF: 'نسخة احتياطية PDF', btnRestore: 'استرجاع JSON', btnRestorePDF: 'استعادة من PDF',
         tDashboard: 'لوحة التحكم', tPassengers: 'التذاكر والركاب', tCargo: 'فواتير الشحن', tFin: 'الإدارة المالية',
         tInvoiceManagement: 'إدارة التذاكر والفواتير',
         invoiceManagementHeader: 'إدارة التذاكر وفواتير الشحن',
@@ -328,7 +405,7 @@ const translations = {
         lgSub: 'Enter approved credentials to access the control panel',
         lgUserLbl: 'Username', loginUser: 'Username', lgPassLbl: 'Password', lgBtn: 'Login',
         headTitle: 'Wadi Bina Overland Transport', headSub: 'Comprehensive Unified System',
-        btnBackup: 'JSON Backup', btnBackupPDF: 'PDF Backup', btnRestore: 'Restore JSON', btnRestorePDF: 'Restore PDF', btnLogout: 'Logout',
+        btnBackup: 'JSON Backup', btnBackupPDF: 'PDF Backup', btnRestore: 'Restore JSON', btnRestorePDF: 'Restore PDF',
         tDashboard: 'Dashboard', tPassengers: 'Tickets & Passengers', tCargo: 'Cargo Invoices', tFin: 'Financial Management',
         tInvoiceManagement: 'Ticket & Invoice Management',
         invoiceManagementHeader: 'Ticket and Cargo Invoice Management',
@@ -537,8 +614,6 @@ function applyLanguage() {
         if (el) {
             if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
                 if (el.placeholder) el.placeholder = t[key];
-            } else if (key === 'btnLogout') {
-                el.innerHTML = `<i class="fa-solid fa-right-from-bracket"></i> ${t[key]}`;
             } else {
                 el.innerText = t[key];
             }
@@ -561,49 +636,6 @@ async function activateAuthenticatedUser(profileUid) {
     updateUserBadge();
 }
 
-async function handleLogin(e) {
-    e.preventDefault();
-    const loginButton = document.getElementById('lgBtn');
-    const loginUserInput = document.getElementById('loginUser');
-    const loginPassInput = document.getElementById('loginPass');
-    if (loginButton) {
-        loginButton.disabled = true;
-        loginButton.textContent = 'جاري تسجيل الدخول...';
-    }
-    const username = String(loginUserInput?.value || '').trim();
-    const password = loginPassInput?.value || '';
-    try {
-        if (!username || !password) throw new Error('أدخل اسم المستخدم وكلمة المرور.');
-        const profile = systemUsers.find(user => String(user.username || '').trim().toLocaleLowerCase('ar') === username.toLocaleLowerCase('ar'));
-        if (!profile) throw new Error('اسم المستخدم أو كلمة المرور غير صحيحة.');
-        if (profile.active !== true) throw new Error('هذا الحساب موقوف أو غير مفعّل.');
-        const passwordHash = await hashPassword(password);
-        const validPassword = profile.passwordHash ? profile.passwordHash === passwordHash : profile.password === password;
-        if (!validPassword) throw new Error('اسم المستخدم أو كلمة المرور غير صحيحة.');
-        if (!profile.passwordHash) {
-            profile.passwordHash = passwordHash;
-            delete profile.password;
-            persistLocalUsers();
-        }
-        await activateAuthenticatedUser(profile.uid);
-        if (loginPassInput) loginPassInput.value = '';
-    } catch (error) {
-        showAppMessage(error.message || 'تعذر تسجيل الدخول.');
-    } finally {
-        if (loginButton) {
-            loginButton.disabled = false;
-            loginButton.textContent = 'دخول النظام';
-        }
-    }
-}
-
-function handleLogout() {
-    activeAuthUid = null;
-    currentUser = null;
-    sessionStorage.removeItem('wadiBanaActiveUid');
-    location.reload();
-}
-
 function showAppMessage(message) {
     const errorEl = document.getElementById('appMessage');
     if (!errorEl) return;
@@ -613,8 +645,6 @@ function showAppMessage(message) {
 function updateUserBadge() {
     if (currentUser) {
         document.getElementById('userInfoBadge').innerText = `${currentUser.username} (${currentUser.role} - ${currentUser.branch || 'فرع عجمان'})`;
-        document.getElementById('loginOverlay').style.display = 'none';
-
         const privileged = canModifyFinancialsOrAccounts();
         const restrictedTabs = ['tab-drivers', 'tab-financials', 'tab-salaries'];
 
@@ -625,7 +655,6 @@ function updateUserBadge() {
                 else el.classList.add('hidden');
             }
         });
-        document.getElementById('tab-users')?.classList.toggle('hidden', !canManageSystemUsers());
 
         if (privileged || currentUser.role === 'مدير' || currentUser.role === 'مدير فرع') {
             document.getElementById('managerBranchFilterContainer').classList.remove('hidden');
@@ -648,38 +677,9 @@ function updateUserBadge() {
         if (!privileged && restrictedModules.includes(currentTab)) {
             switchTab('dashboard');
         }
-    } else {
-        document.getElementById('loginOverlay').style.display = 'flex';
     }
 }
 
-function openChangePasswordModal() {
-    document.getElementById('newPassInput').value = '';
-    document.getElementById('changePassModal').classList.remove('hidden');
-}
-
-async function handleUserChangePassword(e) {
-    e.preventDefault();
-    const newPass = document.getElementById('newPassInput').value.trim();
-    if (newPass.length < 6) {
-        alert('كلمة المرور يجب ألا تقل عن 6 أحرف أو أرقام.');
-        return;
-    }
-    try {
-        const profile = systemUsers.find(user => user.uid === activeAuthUid);
-        if (!profile) throw new Error('تعذر العثور على ملف الحساب.');
-        profile.passwordHash = await hashPassword(newPass);
-        delete profile.password;
-        persistLocalUsers();
-        await writeUserAuditLog('CHANGE_PASSWORD', currentUser.username, { changedBy: currentUser.username });
-        document.getElementById('newPassInput').value = '';
-        alert('تم تغيير كلمة المرور بنجاح.');
-        closeModal('changePassModal');
-    } catch (error) {
-        console.error('Password update failed:', error);
-        alert('تعذر تغيير كلمة المرور.');
-    }
-}
 function calculateNextSequenceNumbers() {
     if (db.passengers && db.passengers.length > 0) {
         let maxTkt = 0;
@@ -943,8 +943,8 @@ const inlineHandlerNames = [
     'exportBackupJSON', 'exportDailyClosingPDF', 'exportExcel', 'exportMultiPagePDF',
     'exportSystemBackupPDF', 'exportToPDF', 'exportTransitCSV', 'exportTransitExcel',
     'getCargoFileName', 'getDebtFileName', 'getTicketFileName',
-    'handleCargoImagesSelect', 'handleGlobalSearch', 'handleLogin',
-    'handleLogout', 'handleSaveAdvance', 'handleSaveBus', 'handleSaveCargo',
+    'handleCargoImagesSelect', 'handleGlobalSearch',
+    'handleSaveAdvance', 'handleSaveBus', 'handleSaveCargo',
     'handleSaveDebtInvoice', 'handleSaveDriverAccount', 'handleSaveEmployee',
     'handleSavePassenger', 'handleSaveTransit', 'handleSaveTrip', 'handleSaveUser',
     'handleSaveVoucher', 'handleTransitPdfFiles', 'handleUserChangePassword',
@@ -953,7 +953,7 @@ const inlineHandlerNames = [
     'onPassengerCountChanged', 'onTransitIdentityChange', 'onTripSelectedForCargo',
     'onTripSelectedForTicket', 'openAddCargoForDepartedTrip',
     'openAddTicketForDepartedTrip', 'openCargoManifestModal',
-    'openChangePasswordModal', 'openManifestModal', 'printDocumentA5',
+    'openManifestModal', 'printDocumentA5',
     'printDocumentLandscape', 'printManifestCargo', 'printManifestPassenger',
     'printThermalReceipt', 'printTransitTableOnly', 'refreshUI',
     'renderCargoManifestTable', 'renderDailyCashClosingReport',
@@ -976,7 +976,7 @@ inlineHandlerNames.forEach(name => {
 });
 
 
-window.onload = function () {
+window.onload = async function () {
     detectAndApplyDeviceLayout();
     updateUserBadge();
     applyLanguage();
@@ -993,14 +993,9 @@ window.onload = function () {
     addCargoItemRow();
     buildDriverItemsRows();
     checkAutoDownloadFromUrl();
-    loadLocalUsers();
+    await loadBundledSystemData();
+    await loadLocalUsers();
     loadLocalDB();
-    const savedUid = sessionStorage.getItem('wadiBanaActiveUid');
-    if (savedUid) {
-        activateAuthenticatedUser(savedUid).catch(() => {
-            document.getElementById('loginOverlay').style.display = 'flex';
-        });
-    }
 };
 
 let autoDownloadHandled = false;
@@ -1015,7 +1010,6 @@ function checkAutoDownloadFromUrl() {
         const tkt = (db.passengers || []).find(x => String(x.id) === String(dlId));
         if (tkt) {
             autoDownloadHandled = true;
-            document.getElementById('loginOverlay').style.display = 'none';
             previewTicketImage(tkt.id);
             setTimeout(() => {
                 downloadCapturedImage('ticketCaptureArea', getTicketFileName(tkt));
@@ -1025,7 +1019,6 @@ function checkAutoDownloadFromUrl() {
         const crg = (db.cargo || []).find(x => String(x.id) === String(dlId));
         if (crg) {
             autoDownloadHandled = true;
-            document.getElementById('loginOverlay').style.display = 'none';
             previewCargoImage(crg.id);
             setTimeout(() => {
                 downloadCapturedImage('cargoCaptureArea', getCargoFileName(crg));
@@ -5276,9 +5269,8 @@ function printTicketQr() {
 }
 
 Object.assign(window, {
-    handleLogin, handleLogout, switchTab, switchFinancialSubTab, toggleLanguage,
+    switchTab, switchFinancialSubTab, toggleLanguage,
     switchInvoiceManagementMode, renderInvoiceManagement, resetInvoiceManagementFilters, updateCargoDeliveryStatus,
-    openChangePasswordModal, handleUserChangePassword,
     handleSaveTrip, editTrip, markTripDeparted, resetTripForm, deleteTrip, onTripSelectedForTicket, onTripSelectedForCargo, openManifestForTrip,
     onBusColorSelectChange, handleSaveBus, editBus, resetBusForm, deleteBus, quickLinkBusToTrip, onBusSelectedForTrip,
     openTripDetailsModal, switchTripDetailsBranch, updateTripTicketPaymentFromFinance, updateTripCargoPaymentFromFinance, openAddTicketForDepartedTrip, openAddCargoForDepartedTrip,
