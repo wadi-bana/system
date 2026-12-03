@@ -5,15 +5,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title id="pageTitle">التذاكر والركاب والشحن وتأشيرات العبور | شركة وادي بناء</title>
-    <script>
-        window.location.replace('./wadi-bina-system.html');
-    </script>
-    <script>
-        if (['wadibana.github.io', 'wadibana.system.github.io'].includes(window.location.hostname)
-            && window.location.hostname !== 'wadi-bana.github.io') {
-            window.location.replace(`https://wadi-bana.github.io/system/${window.location.search}${window.location.hash}`);
-        }
-    </script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -864,6 +855,10 @@
 </head>
 
 <body class="bg-darkbg text-zinc-100 min-h-screen flex flex-col justify-between selection:bg-gold selection:text-black">
+    <nav class="fixed left-3 top-20 z-[60] flex gap-2 no-print" aria-label="تنقل الصفحات">
+        <a href="./index.html" class="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs font-bold text-zinc-200 hover:border-gold">الصفحة الرئيسية</a>
+        <a href="./wadi-bina-system.html" class="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs font-bold text-zinc-200 hover:border-gold">النظام الموحد</a>
+    </nav>
 
     <!-- PREVIEW TICKET MODAL (A5) -->
     <div class="modal-overlay hidden" id="ticketPreviewModal">

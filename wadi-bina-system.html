@@ -12,11 +12,6 @@
             en: 'Wadi Bina Overland Transport | Integrated System'
         };
     </script>
-    <script>
-        if (window.location.hostname === 'wadibana.system.github.io') {
-            window.location.replace(`https://wadi-bana.github.io/system/wadi-bina-system.html${window.location.search}${window.location.hash}`);
-        }
-    </script>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -60,15 +55,19 @@
         }
     </style>
 
-    <link rel="stylesheet" href="assets/css/app.css">
+    <link rel="stylesheet" href="./assets/css/app.css">
 </head>
 
 <body class="bg-darkbg text-zinc-100 min-h-screen flex flex-col justify-between selection:bg-gold selection:text-black">
+    <nav class="fixed left-3 top-20 z-[60] flex gap-2 no-print" aria-label="تنقل الصفحات">
+        <a href="./index.html" class="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs font-bold text-zinc-200 hover:border-gold">الصفحة الرئيسية</a>
+        <a href="./tickets-passengers-cargo-visas.html" class="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs font-bold text-zinc-200 hover:border-gold">صفحة التذاكر والشحن</a>
+    </nav>
 
     <div class="modal-overlay" id="loginOverlay">
         <div class="modal-card" style="max-width: 400px;">
             <div class="text-center mb-5">
-                <img src="assets/images/wadi-bina-logo.jpeg" alt="شعار شركة وادي بناء"
+                <img src="./assets/images/wadi-bina-logo.jpeg" alt="شعار شركة وادي بناء"
                     class="w-20 h-20 object-contain rounded-xl mx-auto border-2 border-gold shadow-lg mb-3">
                 <h1 class="text-xl font-black text-gold">تسجيل الدخول</h1>
                 <p class="text-zinc-400 text-xs mt-2">شركة وادي بناء للنقل الدولي</p>
@@ -106,7 +105,7 @@
                 style="direction: inherit; text-align: inherit; max-width: 148mm;">
                 <div class="flex justify-between items-center border-b-2 border-slate-300 pb-2.5 mb-3">
                     <div class="flex items-center gap-2.5">
-                        <img src="assets/images/wadi-bina-logo.jpeg" alt="شعار شركة وادي بناء"
+                        <img src="./assets/images/wadi-bina-logo.jpeg" alt="شعار شركة وادي بناء"
                             class="w-12 h-12 object-contain rounded-xl border border-amber-500 shadow">
                         <div>
                             <h2 id="tktCoName" class="text-sm font-black text-slate-900 leading-tight">شركة وادي بناء
@@ -210,7 +209,7 @@
                                 للنقل الدولي</h2>
                             <p id="cargoCoSub" class="text-[10px] text-slate-500">فاتورة استلام أمتعة وبضائع</p>
                         </div>
-                        <img src="assets/images/wadi-bina-logo.jpeg" alt="شعار شركة وادي بناء"
+                        <img src="./assets/images/wadi-bina-logo.jpeg" alt="شعار شركة وادي بناء"
                             class="w-11 h-11 object-contain rounded-xl border border-amber-500 shadow">
                     </div>
                 </div>
@@ -333,7 +332,7 @@
                 style="direction: inherit; text-align: inherit; max-width: 148mm;">
                 <div class="flex justify-between items-center border-b-2 border-slate-300 pb-2.5 mb-3">
                     <div class="flex items-center gap-2.5">
-                        <img src="assets/images/wadi-bina-logo.jpeg" alt="شعار شركة وادي بناء"
+                        <img src="./assets/images/wadi-bina-logo.jpeg" alt="شعار شركة وادي بناء"
                             class="w-12 h-12 object-contain rounded-xl border border-amber-500 shadow">
                         <div>
                             <h2 class="text-sm font-black text-slate-900 leading-tight">شركة وادي بناء للنقل الدولي</h2>
@@ -419,7 +418,7 @@
                 style="direction: rtl; text-align: right;">
                 <div class="flex justify-between items-center border-b-2 border-slate-800 pb-3 mb-4">
                     <div class="flex items-center gap-3">
-                        <img src="assets/images/wadi-bina-logo.jpeg" alt="شعار شركة وادي بناء"
+                        <img src="./assets/images/wadi-bina-logo.jpeg" alt="شعار شركة وادي بناء"
                             class="w-14 h-14 object-contain rounded-xl border border-amber-500 shadow">
                         <div>
                             <h2 class="text-base font-black text-slate-900 leading-tight">شركة وادي بناء للنقل الدولي
@@ -528,7 +527,7 @@
                 style="direction: inherit; text-align: inherit;">
                 <div class="flex justify-between items-center border-b-2 border-slate-800 pb-3 mb-4">
                     <div class="flex items-center gap-3">
-                        <img src="assets/images/wadi-bina-logo.jpeg" alt="شعار شركة وادي بناء"
+                        <img src="./assets/images/wadi-bina-logo.jpeg" alt="شعار شركة وادي بناء"
                             class="w-14 h-14 object-contain rounded-xl border border-amber-500 shadow">
                         <div>
                             <h2 class="text-base font-black text-slate-900 leading-tight">شركة وادي بناء للنقل الدولي
@@ -611,7 +610,7 @@
                 style="direction: inherit; text-align: inherit;">
                 <div class="flex justify-between items-center border-b-2 border-slate-800 pb-3 mb-4">
                     <div class="flex items-center gap-3">
-                        <img src="assets/images/wadi-bina-logo.jpeg" alt="شعار شركة وادي بناء"
+                        <img src="./assets/images/wadi-bina-logo.jpeg" alt="شعار شركة وادي بناء"
                             class="w-14 h-14 object-contain rounded-xl border border-amber-500 shadow">
                         <div>
                             <h2 class="text-base font-black text-slate-900 leading-tight">شركة وادي بناء للنقل الدولي
@@ -757,7 +756,7 @@
                 class="bg-zinc-800 text-gold border border-gold/40 w-10 h-10 rounded-xl flex items-center justify-center hover:bg-gold/20 transition text-base">
                 <i class="fa-solid fa-bars"></i>
             </button>
-            <img src="assets/images/wadi-bina-logo.jpeg" alt="شعار شركة وادي بناء" class="w-11 h-11 object-contain rounded-xl border border-gold shadow">
+            <img src="./assets/images/wadi-bina-logo.jpeg" alt="شعار شركة وادي بناء" class="w-11 h-11 object-contain rounded-xl border border-gold shadow">
             <div>
                 <h1 id="headTitle" class="text-base sm:text-lg font-black gold-gradient-text leading-tight">شركة وادي
                     بناء للنقل الدولي</h1>
@@ -902,7 +901,7 @@
                     style="direction: rtl; text-align: right; width: 210mm;">
                     <div class="flex justify-between items-center border-b-2 border-amber-600 pb-4 mb-6">
                         <div class="flex items-center gap-3">
-                            <img src="assets/images/wadi-bina-logo.jpeg" alt="شعار شركة وادي بناء"
+                            <img src="./assets/images/wadi-bina-logo.jpeg" alt="شعار شركة وادي بناء"
                                 class="w-16 h-16 object-contain rounded-xl border-2 border-amber-500 shadow">
                             <div>
                                 <h2 class="text-lg font-black text-slate-900 leading-tight">شركة وادي بناء للنقل الدولي
@@ -2753,7 +2752,7 @@
         </div> <!-- End of sidebar + main wrapper -->
 
         <!-- Application logic -->
-        <script type="module" src="assets/js/app.js"></script>
+        <script type="module" src="./assets/js/app.js"></script>
 </body>
 
 </html>
