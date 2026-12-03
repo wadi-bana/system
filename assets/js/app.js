@@ -5,14 +5,7 @@ const DB_STORAGE_KEY = 'WADI_BINA_UNIFIED_DB';
 const USERS_STORAGE_KEY = 'WADI_BINA_AUTH_USERS';
 const AUDIT_STORAGE_KEY = 'WADI_BINA_AUTH_AUDIT';
 
-let currentUser = {
-    uid: 'local-owner',
-    username: 'المدير العام',
-    fullName: 'المدير العام',
-    role: 'مالك',
-    branch: 'الفرع الرئيسي',
-    active: true
-};
+let currentUser = null;
 let activeAuthUid = null;
 let currentLang = 'ar';
 let systemUsers = [];
@@ -633,6 +626,50 @@ async function activateAuthenticatedUser(profileUid) {
     activeAuthUid = profileUid;
     sessionStorage.setItem('wadiBanaActiveUid', profileUid);
     document.getElementById('appMessage')?.classList.add('hidden');
+    document.getElementById('loginOverlay')?.classList.add('hidden');
+    updateUserBadge();
+}
+
+async function handleLogin(event) {
+    event?.preventDefault();
+    const usernameInput = document.getElementById('loginUser');
+    const passwordInput = document.getElementById('loginPass');
+    const loginButton = document.getElementById('lgBtn');
+    const username = String(usernameInput?.value || '').trim();
+    const password = String(passwordInput?.value || '');
+
+    if (!username || !password) {
+        showAppMessage('أدخل اسم المستخدم وكلمة المرور.');
+        return;
+    }
+
+    if (loginButton) loginButton.disabled = true;
+    try {
+        const profile = systemUsers.find(user =>
+            String(user.username || '').trim().toLocaleLowerCase('ar') === username.toLocaleLowerCase('ar')
+        );
+        if (!profile) throw new Error('اسم المستخدم أو كلمة المرور غير صحيحة.');
+        if (profile.active !== true) throw new Error('هذا الحساب موقوف.');
+
+        const passwordHash = await hashPassword(password);
+        if (profile.passwordHash !== passwordHash) {
+            throw new Error('اسم المستخدم أو كلمة المرور غير صحيحة.');
+        }
+
+        await activateAuthenticatedUser(profile.uid);
+        if (passwordInput) passwordInput.value = '';
+    } catch (error) {
+        showAppMessage(error.message || 'تعذر تسجيل الدخول.');
+    } finally {
+        if (loginButton) loginButton.disabled = false;
+    }
+}
+
+function handleLogout() {
+    currentUser = null;
+    activeAuthUid = null;
+    sessionStorage.removeItem('wadiBanaActiveUid');
+    document.getElementById('loginOverlay')?.classList.remove('hidden');
     updateUserBadge();
 }
 
@@ -645,6 +682,7 @@ function showAppMessage(message) {
 function updateUserBadge() {
     if (currentUser) {
         document.getElementById('userInfoBadge').innerText = `${currentUser.username} (${currentUser.role} - ${currentUser.branch || 'فرع عجمان'})`;
+        document.getElementById('loginOverlay')?.classList.add('hidden');
         const privileged = canModifyFinancialsOrAccounts();
         const restrictedTabs = ['tab-drivers', 'tab-financials', 'tab-salaries'];
 
@@ -677,6 +715,8 @@ function updateUserBadge() {
         if (!privileged && restrictedModules.includes(currentTab)) {
             switchTab('dashboard');
         }
+    } else {
+        document.getElementById('loginOverlay')?.classList.remove('hidden');
     }
 }
 
@@ -996,6 +1036,15 @@ window.onload = async function () {
     await loadBundledSystemData();
     await loadLocalUsers();
     loadLocalDB();
+    const savedUid = sessionStorage.getItem('wadiBanaActiveUid');
+    if (savedUid) {
+        activateAuthenticatedUser(savedUid).catch(() => {
+            sessionStorage.removeItem('wadiBanaActiveUid');
+            updateUserBadge();
+        });
+    } else {
+        updateUserBadge();
+    }
 };
 
 let autoDownloadHandled = false;
