@@ -3,6 +3,8 @@ import { addsystemRecord, listensystem } from './firebase-system.js';
 const { jsPDF } = window.jspdf;
 const DB_STORAGE_KEY = 'WADI_BINA_UNIFIED_DB';
 const USERS_STORAGE_KEY = 'WADI_BINA_AUTH_USERS';
+const USERS_ACCOUNTS_VERSION = '2026-12-04-v1';
+const USERS_ACCOUNTS_VERSION_KEY = 'WADI_BINA_AUTH_ACCOUNTS_VERSION';
 const AUDIT_STORAGE_KEY = 'WADI_BINA_AUTH_AUDIT';
 
 let currentUser = null;
