@@ -1,4 +1,28 @@
-import { saveSystemData, listensystem } from './firebase-system.js';
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js';
+import { getDatabase, ref, set, onValue } from 'https://www.gstatic.com/firebasejs/13.2.0/firebase-database.js';
+
+const firebaseConfig = Object.freeze({
+    apiKey: 'AIzaSyDn_hCdQCHygTCC9J-Ra53vEDbk365efzo',
+    authDomain: 'wadi-bina-f9a77.firebaseapp.com',
+    databaseURL: 'https://wadi-bina-f9a77-default-rtdb.asia-southeast1.firebasedatabase.app',
+    projectId: 'wadi-bina-f9a77',
+    storageBucket: 'wadi-bina-f9a77.firebasestorage.app',
+    messagingSenderId: '933371493325',
+    appId: '1:933371493325:web:f91655d07d11a31f47e284',
+    measurementId: 'G-207GHD6EPH'
+});
+const firebaseApp = initializeApp(firebaseConfig, 'system');
+const firebaseDatabase = getDatabase(firebaseApp);
+const firebaseSystemRef = ref(firebaseDatabase, 'system');
+const currentSystemRef = ref(firebaseDatabase, 'system/current');
+
+async function saveSystemData(data) {
+    await set(currentSystemRef, data);
+}
+
+function listensystem(callback, onError) {
+    return onValue(firebaseSystemRef, snapshot => callback(snapshot.val()), onError);
+}
 
 const { jsPDF } = window.jspdf;
 const DB_STORAGE_KEY = 'WADI_BINA_UNIFIED_DB';
@@ -209,6 +233,7 @@ function serializeUserProfile(profile) {
         branchId: branchCode,
         active: profile.active !== false,
         hidden: profile.hidden === true,
+        phone: String(profile.phone || '').trim(),
         passwordHash: profile.passwordHash || null
     };
 }
@@ -686,7 +711,10 @@ function showAppMessage(message) {
 }
 function updateUserBadge() {
     if (currentUser) {
-        document.getElementById('userInfoBadge').innerText = `${currentUser.username} (${currentUser.role} - ${currentUser.branch || 'فرع عجمان'})`;
+        const identity = `${currentUser.fullName || currentUser.username} — ${currentUser.username} (${currentUser.role} - ${currentUser.branch || 'فرع عجمان'})`;
+        document.getElementById('userInfoBadge').innerText = identity;
+        const managerIdentity = document.getElementById('managerPortalIdentityText');
+        if (managerIdentity) managerIdentity.textContent = identity;
         document.getElementById('loginOverlay')?.classList.add('hidden');
         const privileged = canModifyFinancialsOrAccounts();
         const restrictedTabs = ['tab-drivers', 'tab-financials', 'tab-salaries'];
@@ -721,6 +749,8 @@ function updateUserBadge() {
             switchTab('dashboard');
         }
     } else {
+        const managerIdentity = document.getElementById('managerPortalIdentityText');
+        if (managerIdentity) managerIdentity.textContent = '';
         document.getElementById('loginOverlay')?.classList.remove('hidden');
     }
 }
@@ -986,7 +1016,7 @@ function toggleSidebar() {
 }
 
 const inlineHandlerNames = [
-    'add', 'addCargoItemRow', 'calculateDriverNet', 'clearAllTransitRecords',
+    'add', 'addCargoItemRow', 'calculateDriverNet', 'calculatePassengerTotal', 'clearAllTransitRecords',
     'closeModal', 'copyTransitTableToClipboard', 'downloadCapturedImage',
     'downloadCargoImageWithWhatsAppPrompt', 'downloadTicketImageWithWhatsAppPrompt',
     'exportBackupJSON', 'exportDailyClosingPDF', 'exportExcel', 'exportMultiPagePDF',
@@ -998,8 +1028,8 @@ const inlineHandlerNames = [
     'handleSavePassenger', 'handleSaveTransit', 'handleSaveTrip', 'handleSaveUser',
     'handleSaveVoucher', 'handleTransitPdfFiles', 'handleUserChangePassword',
     'importBackupJSON', 'importBackupPDF', 'loadSampleTransitVisas',
-    'onBusColorSelectChange', 'onBusSelectedForTrip', 'onEmpRoleTypeChange',
-    'onPassengerCountChanged', 'onTransitIdentityChange', 'onTripSelectedForCargo',
+    'onBusColorSelectChange', 'onBusSelectedForTrip', 'onCargoReceiptDateChanged', 'onEmpRoleTypeChange',
+    'onPassengerCountChanged', 'onPassengerTripDateChanged', 'onTransitIdentityChange', 'onTripSelectedForCargo',
     'onTripSelectedForTicket', 'openAddCargoForDepartedTrip',
     'openAddTicketForDepartedTrip', 'openCargoManifestModal',
     'openManifestModal', 'printDocumentA5',
@@ -1054,6 +1084,7 @@ window.onload = async function () {
     } else {
         updateUserBadge();
     }
+    switchTab(getSpaTabFromLocation(), false);
 };
 
 let autoDownloadHandled = false;
@@ -1085,13 +1116,15 @@ function checkAutoDownloadFromUrl() {
     }
 }
 
-function switchTab(tabId) {
+function switchTab(tabId, updateHistory = true) {
     if (tabId !== 'barcode') stopTicketScanner();
     const restrictedModules = ['drivers', 'financials', 'salaries', 'users'];
     if (restrictedModules.includes(tabId) && !canModifyFinancialsOrAccounts()) {
         alert('عذراً، هذا القسم مخصص للمستخدم محمود، المدير العام، والمحاسب فقط!');
         return;
     }
+    const moduleElement = document.getElementById(`module-${tabId}`);
+    if (!moduleElement) tabId = 'dashboard';
     currentTab = tabId;
     document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
     document.getElementById(`module-${tabId}`).classList.remove('hidden');
@@ -1103,8 +1136,35 @@ function switchTab(tabId) {
     if (activeBtn) {
         activeBtn.className = "tab-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-bold transition gold-gradient-bg text-black shadow text-right";
     }
+    if (updateHistory) {
+        const nextHash = `#/${tabId}`;
+        if (window.location.hash !== nextHash) history.pushState({ tab: tabId }, '', nextHash);
+    }
+    document.title = `${document.querySelector(`#tab-${tabId} span`)?.textContent?.trim() || 'النظام الموحد'} | شركة وادي بناء للنقل الدولي`;
     refreshUI();
 }
+
+function getSpaTabFromLocation() {
+    const route = decodeURIComponent(window.location.hash || '').replace(/^#\/?/, '').trim();
+    const aliases = {
+        tickets: 'passengers',
+        cargo: 'cargo',
+        visas: 'transit',
+        transit: 'transit',
+        barcode: 'barcode',
+        drivers: 'drivers',
+        buses: 'buses',
+        trips: 'trips',
+        invoice: 'invoice-management',
+        salaries: 'salaries',
+        financials: 'financials',
+        users: 'users'
+    };
+    return aliases[route] || route || 'dashboard';
+}
+
+window.addEventListener('popstate', () => switchTab(getSpaTabFromLocation(), false));
+window.addEventListener('hashchange', () => switchTab(getSpaTabFromLocation(), false));
 
 function switchFinancialSubTab(subId) {
     if (!canModifyFinancialsOrAccounts()) {
@@ -2470,7 +2530,7 @@ function populateTripsDropdown() {
 
 function onTripSelectedForTicket() {
     const tripId = document.getElementById('passTripSelect').value;
-    const trip = db.trips.find(t => t.id === tripId);
+    const trip = db.trips.find(t => String(t.id) === String(tripId));
     if (trip && trip.date && trip.date !== '-') {
         document.getElementById('passDate').value = trip.date;
         updateReportingTimeAutomatically();
@@ -2478,11 +2538,33 @@ function onTripSelectedForTicket() {
 }
 
 function onTripSelectedForCargo() {
-    const tripId = document.getElementById('cargoTripSelect').value;
-    const trip = db.trips.find(t => t.id === tripId);
-    if (trip && trip.date && trip.date !== '-') {
-        document.getElementById('cargoDate').value = trip.date;
+    // Keep the invoice receipt date independent from the selected trip date.
+}
+
+function findNextScheduledTripForDate(dateValue) {
+    if (!dateValue) return null;
+    return (db.trips || [])
+        .filter(trip => trip.status !== 'غادرت الرحلة'
+            && trip.date && trip.date !== '-'
+            && trip.date >= dateValue)
+        .sort((a, b) => a.date.localeCompare(b.date) || String(a.id).localeCompare(String(b.id)))[0] || null;
+}
+
+function onPassengerTripDateChanged() {
+    const dateInput = document.getElementById('passDate');
+    const trip = findNextScheduledTripForDate(dateInput.value);
+    if (trip) {
+        document.getElementById('passTripSelect').value = trip.id;
+        dateInput.value = trip.date;
+        updateReportingTimeAutomatically();
+    } else {
+        document.getElementById('passTripSelect').value = '';
     }
+}
+
+function onCargoReceiptDateChanged() {
+    const trip = findNextScheduledTripForDate(document.getElementById('cargoDate').value);
+    document.getElementById('cargoTripSelect').value = trip ? trip.id : '';
 }
 
 function openManifestForTrip(tripDate) {
@@ -2663,6 +2745,7 @@ function onPassengerCountChanged() {
     const rowsDiv = document.getElementById('extraPassengersRows');
     rowsDiv.innerHTML = '';
     const baseTicketNum = parseInt(document.getElementById('passTicketNo').value) || db.nextTicketNo || 115;
+    calculatePassengerTotal();
 
     if (count > 1) {
         container.classList.remove('hidden');
@@ -2681,6 +2764,13 @@ function onPassengerCountChanged() {
                     `;
         }
     } else { container.classList.add('hidden'); }
+}
+
+function calculatePassengerTotal() {
+    const unitPrice = parseFloat(document.getElementById('passUnitPrice')?.value);
+    const count = parseInt(document.getElementById('passCount')?.value) || 1;
+    const total = Number.isFinite(unitPrice) ? Math.round(unitPrice * count * 100) / 100 : 0;
+    document.getElementById('passManualTotal').value = String(total);
 }
 
 function handleSavePassenger(e) {
@@ -2729,6 +2819,8 @@ function handleSavePassenger(e) {
 
     const orig = document.getElementById('passOrigin').value;
     const dest = document.getElementById('passDestination').value;
+    const unitPriceValue = parseFloat(document.getElementById('passUnitPrice').value);
+    const unitPrice = Number.isFinite(unitPriceValue) ? unitPriceValue : 0;
     const fare = parseFloat(document.getElementById('passManualTotal').value) || 0;
     const dateStr = document.getElementById('passDate').value;
     const repTime = document.getElementById('passReportingTime').value;
@@ -2759,6 +2851,7 @@ function handleSavePassenger(e) {
             oldObj.destination = dest;
             oldObj.date = dateStr;
             oldObj.reportingTime = repTime;
+            oldObj.unitPrice = unitPrice;
             oldObj.fare = fare;
             oldObj.payMethod = payMethod;
             oldObj.notes = notes;
@@ -2785,6 +2878,7 @@ function handleSavePassenger(e) {
             destination: dest,
             date: dateStr,
             reportingTime: repTime,
+            unitPrice,
             fare: fare,
             payMethod: payMethod,
             notes: notes,
@@ -2821,9 +2915,13 @@ function editPassenger(id) {
     document.getElementById('passTripSelect').value = p.tripId || '';
     document.getElementById('passAgent').value = p.agent || 'أبو خالد';
     document.getElementById('passDate').value = p.date;
-    document.getElementById('passManualTotal').value = p.fare;
     document.getElementById('passCount').value = p.passengerCount;
+    const unitPrice = p.unitPrice !== undefined && p.unitPrice !== null
+        ? p.unitPrice
+        : ((parseFloat(p.fare) || 0) / (parseInt(p.passengerCount) || 1));
+    document.getElementById('passUnitPrice').value = String(unitPrice);
     onPassengerCountChanged();
+    document.getElementById('passManualTotal').value = p.fare;
 
     if (p.extraPassengers && p.extraPassengers.length > 0) {
         const nameEls = document.querySelectorAll('.extra-name');
@@ -2865,7 +2963,8 @@ function resetPassengerForm() {
     document.getElementById('passengerForm').reset();
     document.getElementById('passEditId').value = '';
     document.getElementById('passDate').value = new Date().toISOString().split('T')[0];
-    document.getElementById('passManualTotal').value = 350;
+    document.getElementById('passUnitPrice').value = 350;
+    calculatePassengerTotal();
     document.getElementById('passNotes').value = '';
     updateReportingTimeAutomatically();
     document.getElementById('extraPassengersContainer').classList.add('hidden');
@@ -2874,6 +2973,7 @@ function resetPassengerForm() {
     document.getElementById('cancelEditPassBtn').classList.add('hidden');
     document.getElementById('passEditAuditBox').classList.add('hidden');
     calculateNextSequenceNumbers();
+    onPassengerTripDateChanged();
 }
 
 function previewTicketImage(id) {
@@ -3449,6 +3549,226 @@ function handleTransitPdfFiles(e) {
     e.target.value = '';
 }
 
+const TRANSIT_PDF_DB_NAME = 'wadi_bana_visa_pdfs_db';
+const TRANSIT_PDF_STORE_NAME = 'visa_pdfs';
+let currentActivePdfUrl = null;
+
+function openTransitPdfDatabase() {
+    return new Promise((resolve, reject) => {
+        const request = indexedDB.open(TRANSIT_PDF_DB_NAME, 1);
+        request.onupgradeneeded = event => {
+            const database = event.target.result;
+            if (!database.objectStoreNames.contains(TRANSIT_PDF_STORE_NAME)) {
+                database.createObjectStore(TRANSIT_PDF_STORE_NAME, { keyPath: 'id' });
+            }
+        };
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error || new Error('تعذر فتح مساحة حفظ ملفات PDF.'));
+        request.onblocked = () => reject(new Error('تعذر فتح مساحة ملفات PDF بسبب اتصال قاعدة بيانات مفتوح.'));
+    });
+}
+
+async function saveTransitPdfBlob(visaId, fileBlob, fileName) {
+    const database = await openTransitPdfDatabase();
+    return new Promise((resolve, reject) => {
+        let transaction;
+        try {
+            transaction = database.transaction(TRANSIT_PDF_STORE_NAME, 'readwrite');
+            transaction.objectStore(TRANSIT_PDF_STORE_NAME).put({
+                id: String(visaId),
+                blob: fileBlob,
+                fileName: fileName || `visa_${visaId}.pdf`,
+                savedAt: new Date().toISOString()
+            });
+        } catch (error) {
+            database.close();
+            reject(error);
+            return;
+        }
+        transaction.oncomplete = () => {
+            database.close();
+            resolve(true);
+        };
+        transaction.onerror = () => {
+            database.close();
+            reject(transaction.error || new Error('تعذر حفظ ملف PDF.'));
+        };
+        transaction.onabort = () => {
+            database.close();
+            reject(transaction.error || new Error('تم إلغاء حفظ ملف PDF.'));
+        };
+    });
+}
+
+async function getTransitPdfRecord(visaId) {
+    const database = await openTransitPdfDatabase();
+    return new Promise((resolve, reject) => {
+        let transaction;
+        try {
+            transaction = database.transaction(TRANSIT_PDF_STORE_NAME, 'readonly');
+            const request = transaction.objectStore(TRANSIT_PDF_STORE_NAME).get(String(visaId));
+            request.onsuccess = () => resolve(request.result || null);
+            request.onerror = () => reject(request.error || new Error('تعذر قراءة ملف PDF.'));
+        } catch (error) {
+            database.close();
+            reject(error);
+            return;
+        }
+        transaction.oncomplete = () => database.close();
+        transaction.onerror = () => {
+            database.close();
+            reject(transaction.error || new Error('تعذر قراءة ملف PDF.'));
+        };
+        transaction.onabort = () => {
+            database.close();
+            reject(transaction.error || new Error('تم إلغاء قراءة ملف PDF.'));
+        };
+    });
+}
+
+async function deleteTransitPdfRecord(visaId) {
+    const database = await openTransitPdfDatabase();
+    return new Promise((resolve, reject) => {
+        let transaction;
+        try {
+            transaction = database.transaction(TRANSIT_PDF_STORE_NAME, 'readwrite');
+            transaction.objectStore(TRANSIT_PDF_STORE_NAME).delete(String(visaId));
+        } catch (error) {
+            database.close();
+            reject(error);
+            return;
+        }
+        transaction.oncomplete = () => {
+            database.close();
+            resolve();
+        };
+        transaction.onerror = () => {
+            database.close();
+            reject(transaction.error || new Error('تعذر حذف ملف PDF.'));
+        };
+        transaction.onabort = () => {
+            database.close();
+            reject(transaction.error || new Error('تم إلغاء حذف ملف PDF.'));
+        };
+    });
+}
+
+async function moveTransitPdfRecord(oldId, newId) {
+    const database = await openTransitPdfDatabase();
+    return new Promise((resolve, reject) => {
+        let transaction;
+        let foundRecord = false;
+        try {
+            transaction = database.transaction(TRANSIT_PDF_STORE_NAME, 'readwrite');
+            const store = transaction.objectStore(TRANSIT_PDF_STORE_NAME);
+            const request = store.get(String(oldId));
+            request.onsuccess = () => {
+                if (!request.result) return;
+                foundRecord = true;
+                store.put({ ...request.result, id: String(newId) });
+                store.delete(String(oldId));
+            };
+            request.onerror = () => transaction.abort();
+        } catch (error) {
+            database.close();
+            reject(error);
+            return;
+        }
+        transaction.oncomplete = () => {
+            database.close();
+            resolve(foundRecord);
+        };
+        transaction.onerror = () => {
+            database.close();
+            reject(transaction.error || new Error('تعذر نقل ملف PDF إلى رقم السجل الجديد.'));
+        };
+        transaction.onabort = () => {
+            database.close();
+            reject(transaction.error || new Error('تم إلغاء نقل ملف PDF.'));
+        };
+    });
+}
+
+async function deleteTransitPdfRecords(visaIds) {
+    const ids = [...new Set((visaIds || []).filter(id => id !== undefined && id !== null).map(String))];
+    if (!ids.length) return;
+    const database = await openTransitPdfDatabase();
+    return new Promise((resolve, reject) => {
+        let transaction;
+        try {
+            transaction = database.transaction(TRANSIT_PDF_STORE_NAME, 'readwrite');
+            const store = transaction.objectStore(TRANSIT_PDF_STORE_NAME);
+            ids.forEach(id => store.delete(id));
+        } catch (error) {
+            database.close();
+            reject(error);
+            return;
+        }
+        transaction.oncomplete = () => {
+            database.close();
+            resolve();
+        };
+        transaction.onerror = () => {
+            database.close();
+            reject(transaction.error || new Error('تعذر حذف ملفات PDF المرتبطة بالسجلات.'));
+        };
+        transaction.onabort = () => {
+            database.close();
+            reject(transaction.error || new Error('تم إلغاء حذف ملفات PDF المرتبطة بالسجلات.'));
+        };
+    });
+}
+
+async function viewSavedVisaPdf(id) {
+    const item = (db.transitVisas || []).find(visa => String(visa.id) === String(id));
+    if (!item) return;
+    let pdfRecord;
+    try {
+        pdfRecord = await getTransitPdfRecord(id);
+    } catch (error) {
+        console.error('تعذر قراءة ملف PDF المحفوظ:', error);
+        alert('تعذر فتح ملف PDF المحفوظ على هذا الجهاز.');
+        return;
+    }
+    if (!pdfRecord || !pdfRecord.blob) {
+        alert('ملف PDF غير موجود في هذا المتصفح. يمكنك معاينة النص المستخرج أو إعادة إرفاق الملف.');
+        return;
+    }
+
+    if (currentActivePdfUrl) URL.revokeObjectURL(currentActivePdfUrl);
+    const blob = pdfRecord.blob instanceof Blob
+        ? pdfRecord.blob
+        : new Blob([pdfRecord.blob], { type: 'application/pdf' });
+    currentActivePdfUrl = URL.createObjectURL(blob);
+    document.getElementById('pdfViewerTitle').textContent = `تأشيرة: ${item.name || `#${item.id}`}`;
+    document.getElementById('pdfViewerSubtitle').textContent =
+        `رقم الطلب: ${item.requestNo || '-'} | الجواز: ${item.passport || '-'} | الملف: ${pdfRecord.fileName || ''}`;
+    const downloadLink = document.getElementById('pdfDownloadLink');
+    downloadLink.href = currentActivePdfUrl;
+    downloadLink.download = pdfRecord.fileName || `Visa_${item.id}.pdf`;
+    document.getElementById('transitPdfIframe').src = currentActivePdfUrl;
+    document.getElementById('transitPdfViewerModal').classList.remove('hidden');
+}
+
+function openCurrentPdfInNewTab() {
+    if (!currentActivePdfUrl) return;
+    const openedWindow = window.open(currentActivePdfUrl, '_blank');
+    if (!openedWindow) {
+        alert('تعذر فتح نافذة جديدة. اسمح بالنوافذ المنبثقة ثم أعد المحاولة.');
+        return;
+    }
+    openedWindow.opener = null;
+}
+
+function closeTransitPdfViewer() {
+    document.getElementById('transitPdfViewerModal').classList.add('hidden');
+    document.getElementById('transitPdfIframe').src = 'about:blank';
+    if (currentActivePdfUrl) {
+        URL.revokeObjectURL(currentActivePdfUrl);
+        currentActivePdfUrl = null;
+    }
+}
+
 function normalizeArabicExtractedText(raw) {
     if (!raw) return '';
     let cleaned = raw.normalize('NFKC').replace(/\u0640/g, '').replace(/\s+/g, ' ').trim();
@@ -3567,6 +3887,7 @@ async function processTransitPdfFileList(fileList) {
     const nowStr = getFormattedDateTime();
     const author = getCurrentUserName();
     let addedCount = 0;
+    let pdfSaveFailures = 0;
     const files = Array.from(fileList || []);
     try {
         for (let i = 0; i < files.length; i++) {
@@ -3608,6 +3929,13 @@ async function processTransitPdfFileList(fileList) {
                 const parsed = parseOmanEvisaText(fullText);
                 calculateNextSequenceNumbers();
                 const nextId = String(db.nextTransitNo || (db.transitVisas.length + 1));
+                let hasSavedPdf = false;
+                try {
+                    hasSavedPdf = await saveTransitPdfBlob(nextId, file, file.name);
+                } catch (error) {
+                    pdfSaveFailures++;
+                    console.error('تعذر حفظ ملف PDF محليًا:', file.name, error);
+                }
                 const newVisa = {
                     id: nextId,
                     agent: 'Oman eVisa',
@@ -3619,6 +3947,7 @@ async function processTransitPdfFileList(fileList) {
                     appStatus: parsed.appStatus,
                     amount: 150,
                     paymentStatus: parsed.approvalDate ? 'تم الدفع والاصدار' : 'غير مدفوع',
+                    hasSavedPdf,
                     rawText: parsed.rawText,
                     fileName: file.name,
                     date: new Date().toISOString().split('T')[0],
@@ -3644,6 +3973,9 @@ async function processTransitPdfFileList(fileList) {
         saveDB();
         refreshUI();
         alert(`تم تحليل واستخراج بيانات (${addedCount}) مستند بنجاح!`);
+    }
+    if (pdfSaveFailures > 0) {
+        alert(`تم استخراج البيانات، لكن تعذر حفظ ملف PDF محليًا لعدد ${pdfSaveFailures} من الملفات.`);
     }
 }
 
@@ -3721,7 +4053,7 @@ function onTransitIdentityChange() {
     }
 }
 
-function handleSaveTransit(e) {
+async function handleSaveTransit(e) {
     e.preventDefault();
     if (!db.transitVisas) db.transitVisas = [];
     const editId = document.getElementById('transitEditId').value;
@@ -3736,8 +4068,34 @@ function handleSaveTransit(e) {
     const amount = parseFloat(document.getElementById('transitAmount').value) || 0;
     const nowStr = getFormattedDateTime();
     const author = getCurrentUserName();
+    const existingVisa = editId
+        ? db.transitVisas.find(visa => String(visa.id) === String(editId))
+        : null;
 
     if (editId) {
+        if (!existingVisa) {
+            alert('تعذر العثور على سجل التأشيرة المراد تعديله.');
+            return;
+        }
+        if (db.transitVisas.some(visa =>
+            String(visa.id) === String(invNo) && String(visa.id) !== String(editId)
+        )) {
+            alert('رقم الفاتورة مسجل مسبقاً! يرجى اختيار رقم فاتورة آخر.');
+            return;
+        }
+        if (existingVisa.hasSavedPdf && String(editId) !== String(invNo)) {
+            try {
+                const pdfMoved = await moveTransitPdfRecord(editId, invNo);
+                if (!pdfMoved) {
+                    existingVisa.hasSavedPdf = false;
+                    alert('لم يتم العثور على ملف PDF في هذا المتصفح؛ سيتم حفظ التعديل دون إرفاق الملف.');
+                }
+            } catch (error) {
+                console.error('تعذر نقل ملف PDF إلى رقم الفاتورة الجديد:', error);
+                alert('تعذر نقل ملف PDF إلى رقم الفاتورة الجديد، لذلك لم يتم حفظ التعديل.');
+                return;
+            }
+        }
         const idx = db.transitVisas.findIndex(x => String(x.id) === String(editId));
         if (idx !== -1) {
             let oldObj = db.transitVisas[idx];
@@ -3983,15 +4341,21 @@ function printTransitTableOnly() {
     printWin.document.close();
 }
 
-function clearAllTransitRecords() {
+async function clearAllTransitRecords() {
     if (!isMahmoudOrGeneralManager()) {
         alert('عذراً، مسح جميع السجلات متاح للمدير العام أو محمود فقط!');
         return;
     }
-    if (confirm('هل أنت متأكد من مسح جميع سجلات تأشيرات العبور؟')) {
-        db.transitVisas = [];
+    if (!confirm('هل أنت متأكد من مسح جميع سجلات تأشيرات العبور وملفات PDF المحفوظة على هذا الجهاز؟')) return;
+    const ids = new Set((db.transitVisas || []).map(visa => String(visa.id)));
+    try {
+        await deleteTransitPdfRecords([...ids]);
+        db.transitVisas = db.transitVisas.filter(visa => !ids.has(String(visa.id)));
         saveDB();
         refreshUI();
+    } catch (error) {
+        console.error('تعذر حذف ملفات PDF المحفوظة:', error);
+        alert('تعذر حذف ملفات PDF المحفوظة؛ لم يتم حذف سجلات التأشيرات.');
     }
 }
 
@@ -4037,6 +4401,7 @@ function renderTransitTable() {
 
     list.forEach((item) => {
         const realIdx = (db.transitVisas || []).findIndex(x => String(x.id) === String(item.id));
+        const idArg = JSON.stringify(String(item.id)).replace(/</g, '\\u003c');
         const hasApproval = item.approvalDate && String(item.approvalDate).trim() !== '';
         const currentAppStatus = item.appStatus || 'قيد الانتظار';
 
@@ -4067,6 +4432,9 @@ function renderTransitTable() {
                             <option value="غير مدفوع" ${statusVal === 'غير مدفوع' ? 'selected' : ''}>غير مدفوع</option>
                        </select>`
             : `<span class="border rounded-lg px-2 py-1 text-xs font-bold inline-block ${payStyle}">${statusVal}</span>`;
+        const documentButton = item.hasSavedPdf
+            ? `<button type="button" onclick="viewSavedVisaPdf(${idArg})" title="عرض ملف PDF المحفوظ على هذا الجهاز" class="bg-rose-950 hover:bg-rose-900 text-rose-300 border border-rose-700/60 px-2 py-1 rounded text-xs"><i class="fa-solid fa-file-pdf"></i></button>`
+            : `<button type="button" onclick="viewTransitRawText(${idArg})" title="معاينة النص الخام للمستند" class="bg-zinc-800 hover:bg-zinc-700 text-sky-400 px-2 py-1 rounded text-xs"><i class="fa-solid fa-eye"></i></button>`;
 
         tbody.insertRow().innerHTML = `
                     <td><strong class="text-gold">#${item.id}</strong></td>
@@ -4086,9 +4454,9 @@ function renderTransitTable() {
                     </td>
                     <td>${payControl}</td>
                     <td class="space-x-1 space-x-reverse whitespace-nowrap no-print">
-                        <button type="button" onclick="viewTransitRawText('${item.id}')" title="معاينة النص الخام للمستند" class="bg-zinc-800 hover:bg-zinc-700 text-sky-400 px-2 py-1 rounded text-xs"><i class="fa-solid fa-eye"></i></button>
-                        <button type="button" onclick="copySingleTransitRow('${item.id}')" title="نسخ الصف" class="bg-zinc-800 hover:bg-zinc-700 text-indigo-400 px-2 py-1 rounded text-xs"><i class="fa-solid fa-copy"></i></button>
-                        <button type="button" onclick="editTransitVisa('${item.id}')" title="تعديل كامل" class="bg-amber-600 text-black px-2 py-1 rounded text-xs font-bold"><i class="fa-solid fa-pen"></i></button>
+                        ${documentButton}
+                        <button type="button" onclick="copySingleTransitRow(${idArg})" title="نسخ الصف" class="bg-zinc-800 hover:bg-zinc-700 text-indigo-400 px-2 py-1 rounded text-xs"><i class="fa-solid fa-copy"></i></button>
+                        <button type="button" onclick="editTransitVisa(${idArg})" title="تعديل كامل" class="bg-amber-600 text-black px-2 py-1 rounded text-xs font-bold"><i class="fa-solid fa-pen"></i></button>
                         <button type="button" onclick="deleteRecord('transitVisas', ${realIdx})" title="حذف" class="bg-red-900 text-white px-2 py-1 rounded text-xs"><i class="fa-solid fa-trash"></i></button>
                     </td>
                 `;
@@ -4674,6 +5042,8 @@ async function handleSaveUser(e) {
     if (!canManageSystemUsers()) { alert('إدارة الحسابات مخصصة للمالك والمدير العام.'); return; }
     const origName = document.getElementById('userEditOriginalName').value;
     const username = document.getElementById('manageUsername').value.trim();
+    const fullName = document.getElementById('manageFullName').value.trim() || username;
+    const phone = document.getElementById('managePhone').value.trim();
     const password = document.getElementById('managePassword')?.value.trim() || '';
     const role = document.getElementById('manageRole').value;
     const branch = document.getElementById('manageBranch').value;
@@ -4700,7 +5070,8 @@ async function handleSaveUser(e) {
         const users = [...systemUsers, {
             uid,
             username,
-            fullName: username,
+            fullName,
+            phone,
             role,
             branch,
             active: true,
@@ -4738,7 +5109,8 @@ async function handleSaveUser(e) {
     users[idx] = {
         ...previous,
         username,
-        fullName: previous.uid === currentUser.uid ? previous.fullName : (previous.fullName || username),
+        fullName,
+        phone,
         role,
         branch
     };
@@ -4774,6 +5146,9 @@ function editUser(username) {
     if (!u) return;
     document.getElementById('userEditOriginalName').value = u.username;
     document.getElementById('manageUsername').value = u.username;
+    document.getElementById('manageFullName').value = u.fullName || u.username;
+    document.getElementById('managePhone').value = u.phone || '';
+    document.getElementById('managePassword').value = '';
     document.getElementById('manageRole').value = u.role || 'موظف';
     document.getElementById('manageBranch').value = u.branch || 'فرع عجمان';
     document.getElementById('userSubmitBtn').innerText = 'حفظ التعديلات';
@@ -4829,6 +5204,7 @@ function resetUserForm() {
     document.getElementById('userForm').reset();
     document.getElementById('userEditOriginalName').value = '';
     document.getElementById('userSubmitBtn').innerText = 'حفظ ملف المستخدم';
+    document.getElementById('managePasswordLabel').textContent = 'كلمة المرور';
 }
 
 function renderUsersTable() {
@@ -4977,6 +5353,23 @@ function deleteRecord(col, idx) {
     }
     if ((col === 'vouchers' || col === 'debtInvoices') && !canModifyFinancialsOrAccounts()) {
         alert('عذراً، حذف السندات والفواتير الآجلة مسموح فقط للإدارة المالية!');
+        return;
+    }
+    const deletedRecord = db[col][idx];
+    if (!deletedRecord) return;
+    if (col === 'transitVisas' && deletedRecord.hasSavedPdf && deletedRecord.id) {
+        deleteTransitPdfRecord(deletedRecord.id)
+            .then(() => {
+                const currentIdx = db[col].indexOf(deletedRecord);
+                if (currentIdx === -1) return;
+                db[col].splice(currentIdx, 1);
+                saveDB();
+                refreshUI();
+            })
+            .catch(error => {
+                console.error('تعذر حذف ملف PDF المحلي المرتبط بالتأشيرة:', error);
+                alert('تعذر حذف ملف PDF المحلي؛ لم يتم حذف سجل التأشيرة.');
+            });
         return;
     }
     db[col].splice(idx, 1);
@@ -5384,7 +5777,8 @@ Object.assign(window, {
     handleSaveCargo, editCargo, resetCargoForm, addCargoItemRow, calculateCargoTotal,
     handleCargoImagesSelect, removeCargoAttachment, renderCargoFormImagesPreview, viewCargoPhotos,
     toggleManualTransitForm, handleTransitDragOver, handleTransitDragLeave, handleTransitDrop, handleTransitPdfFiles,
-    loadSampleTransitVisas, updateTransitInlineField, viewTransitRawText, copySingleTransitRow,
+    loadSampleTransitVisas, updateTransitInlineField, viewTransitRawText, viewSavedVisaPdf, openCurrentPdfInNewTab,
+    closeTransitPdfViewer, copySingleTransitRow,
     copyTransitTableToClipboard, exportTransitCSV, printTransitTableOnly, clearAllTransitRecords, renderTransitTable,
     onTransitIdentityChange, handleSaveTransit, updateTransitPaymentStatus, editTransitVisa, resetTransitForm, exportTransitExcel,
     handleSaveVoucher, handleSaveDebtInvoice,
