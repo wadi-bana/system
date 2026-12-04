@@ -15686,28 +15686,28 @@
     ],
     "users": [
       {
-        "branch": "فرع عجمان",
-        "password": "102030",
+        "branch": "كل الافرع",
+        "password": "056054",
         "role": "مدير عام",
-        "username": "محمود"
+        "username": "خالد"
       },
       {
-        "branch": "فرع عجمان",
-        "password": "708089",
+        "branch": "كل الافرع",
+        "password": "708090",
         "role": "مدير عام",
         "username": "وليد السيد"
       },
       {
         "branch": "فرع اليمن",
-        "password": "405059",
-        "role": "موظف",
+        "password": "405060",
+        "role": "مدير عام",
         "username": "يوسف"
       },
       {
         "branch": "فرع عجمان",
-        "password": "056053",
+        "password": "102030",
         "role": "مدير عام",
-        "username": "خالد"
+        "username": "محمود"
       }
     ],
     "vouchers": [
