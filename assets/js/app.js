@@ -1,4 +1,4 @@
-import { addsystemRecord, listensystem } from './firebase-system.js';
+import { saveSystemData, listensystem } from './firebase-system.js';
 
 const { jsPDF } = window.jspdf;
 const DB_STORAGE_KEY = 'WADI_BINA_UNIFIED_DB';
@@ -56,7 +56,7 @@ async function loadBundledSystemData() {
 }
 
 function persistSystemDBToFirebase() {
-    addsystemRecord(db).catch(error => {
+    saveSystemData(db).catch(error => {
         console.error('تعذر مزامنة بيانات النظام مع Firebase:', error);
         showAppMessage('تعذر مزامنة البيانات مع Firebase. ستبقى البيانات محفوظة محلياً.');
     });
@@ -72,12 +72,16 @@ function applyRemoteSystemData(records) {
     }
 
     hasInitializedSystemSync = true;
-    const latestRecord = Object.values(records).reduce((latest, record) => {
-        if (!record || typeof record !== 'object') return latest;
-        return !latest || (Number(record._lastUpdated) || 0) >= (Number(latest._lastUpdated) || 0)
-            ? record
-            : latest;
-    }, null);
+    const latestRecord = records.current && typeof records.current === 'object'
+        ? records.current
+        : (Array.isArray(records.buses) || Object.prototype.hasOwnProperty.call(records, '_lastUpdated')
+            ? records
+            : Object.values(records).reduce((latest, record) => {
+                if (!record || typeof record !== 'object') return latest;
+                return !latest || (Number(record._lastUpdated) || 0) >= (Number(latest._lastUpdated) || 0)
+                    ? record
+                    : latest;
+            }, null));
     if (!latestRecord) return;
 
     const localUpdatedAt = Number(db._lastUpdated) || 0;
@@ -916,7 +920,10 @@ function loadLocalDB() {
     }
     refreshUI();
     checkAutoDownloadFromUrl();
-    listensystem(applyRemoteSystemData);
+    listensystem(applyRemoteSystemData, error => {
+        console.error('تعذر قراءة بيانات النظام من Firebase:', error);
+        showAppMessage('تعذر الاتصال ببيانات Firebase. ستبقى البيانات محفوظة محلياً.');
+    });
 }
 
 function saveDB(forceImmediate = false) {

@@ -7,19 +7,17 @@ export const app = initializeApp(firebaseConfig, APP_KEY);
 export const db = getDatabase(app);
 export const systemRef = ref(db, APP_KEY);
 export const sectionRef = systemRef;
+const currentSystemRef = ref(db, `${APP_KEY}/current`);
 
-// مثال لحفظ سجل جديد داخل قسم system
-export async function addsystemRecord(data) {
-  const newRef = push(systemRef);
-  await set(newRef, data);
-  return newRef.key;
+export async function saveSystemData(data) {
+  await set(currentSystemRef, data);
 }
 
 // مثال للاستماع للتحديثات الفورية داخل قسم system
-export function listensystem(callback) {
+export function listensystem(callback, onError) {
   return onValue(systemRef, (snapshot) => {
     callback(snapshot.val());
-  });
+  }, onError);
 }
 
 export { ref, get, set, push, update, remove, onValue };
