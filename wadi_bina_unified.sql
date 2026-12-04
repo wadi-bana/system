@@ -3,8 +3,8 @@
 -- Unified Database Schema (MySQL / MariaDB)
 -- ==========================================================
 
-CREATE DATABASE IF NOT EXISTS wadi_bina_db 
-CHARACTER SET utf8mb4 
+CREATE DATABASE IF NOT EXISTS wadi_bina_db
+CHARACTER SET utf8mb4
 COLLATE utf8mb4_unicode_ci;
 
 USE wadi_bina_db;
@@ -15,15 +15,33 @@ CREATE TABLE IF NOT EXISTS users (
     username VARCHAR(50) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
     role VARCHAR(50) NOT NULL DEFAULT 'موظف',
+    branch VARCHAR(100) NOT NULL DEFAULT 'كل الافرع',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-INSERT INTO users (username, password, role) VALUES 
-('خالد', '056054', 'مدير عام'),
-('وليد السيد', '708090', 'مدير عام'),
-('يوسف', '405060', 'مدير عام'),
-('محمود', '102030', 'مدير عام')
-ON DUPLICATE KEY UPDATE role = VALUES(role);
+-- أضف العمود إلى قواعد البيانات التي شُغّلت عليها نسخة أقدم من المخطط.
+SET @add_users_branch = IF(
+    (SELECT COUNT(*)
+     FROM information_schema.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE()
+       AND TABLE_NAME = 'users'
+       AND COLUMN_NAME = 'branch') = 0,
+    'ALTER TABLE users ADD COLUMN branch VARCHAR(100) NOT NULL DEFAULT ''كل الافرع'' AFTER role',
+    'SELECT 1'
+);
+PREPARE add_users_branch_stmt FROM @add_users_branch;
+EXECUTE add_users_branch_stmt;
+DEALLOCATE PREPARE add_users_branch_stmt;
+
+INSERT INTO users (username, password, role, branch) VALUES
+('خالد', '056054', 'مدير عام', 'كل الافرع'),
+('وليد السيد', '708090', 'مدير عام', 'كل الافرع'),
+('يوسف', '405060', 'مدير عام', 'فرع اليمن'),
+('محمود', '102030', 'مدير عام', 'فرع عجمان')
+ON DUPLICATE KEY UPDATE
+    password = VALUES(password),
+    role = VALUES(role),
+    branch = VALUES(branch);
 
 -- 2. جدول حجز تذاكر الركاب الموحد
 CREATE TABLE IF NOT EXISTS bus_bookings (
