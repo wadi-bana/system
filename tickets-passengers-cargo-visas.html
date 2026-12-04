@@ -3602,24 +3602,14 @@
 </main>
         </div> <!-- End of sidebar + main wrapper -->
 
-        <script>
-            window.firebaseConfig = {
-                apiKey: "AIzaSyDn_hCdQCHygTCC9J-Ra53vEDbk365efzo",
-                databaseURL: "https://wadi-bina-f9a77-default-rtdb.asia-southeast1.firebasedatabase.app/",
-                projectId: "wadi-bina-f9a77",
-                messagingSenderId: "933371493325",
-                appId: "1:933371493325:web:f91655d07d11a31f47e284"
-            };
-        </script>
-
         <!-- Main application logic and Firebase integration -->
         <script type="module">
+            import { firebaseConfig } from "./firebase-config.js";
             import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
             import { getDatabase, ref, onValue, set, get, update, push } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-database.js";
 
             const { jsPDF } = window.jspdf;
 
-            const firebaseConfig = window.firebaseConfig;
             const secondaryFirebaseConfig = {
                 apiKey: "AIzaSyCX0An0NnffeRCFGDugKeOI8k8adJC1aqs",
                 databaseURL: "https://wadi-bana-b585b-default-rtdb.firebaseio.com/",
