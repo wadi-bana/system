@@ -18,12 +18,15 @@ BEGIN
 END;
 GO
 
--- إدخال المستخدم الافتراضي
-IF NOT EXISTS (SELECT 1 FROM dbo.users WHERE username = 'admin')
-BEGIN
-    INSERT INTO dbo.users (username, password, role)
-    VALUES (N'admin', N'admin123', N'مدير');
-END;
+-- إدخال المستخدمين المعتمدين
+IF NOT EXISTS (SELECT 1 FROM dbo.users WHERE username = N'خالد')
+    INSERT INTO dbo.users (username, password, role) VALUES (N'خالد', N'056054', N'مدير عام');
+IF NOT EXISTS (SELECT 1 FROM dbo.users WHERE username = N'وليد السيد')
+    INSERT INTO dbo.users (username, password, role) VALUES (N'وليد السيد', N'708090', N'مدير عام');
+IF NOT EXISTS (SELECT 1 FROM dbo.users WHERE username = N'يوسف')
+    INSERT INTO dbo.users (username, password, role) VALUES (N'يوسف', N'405060', N'مدير عام');
+IF NOT EXISTS (SELECT 1 FROM dbo.users WHERE username = N'محمود')
+    INSERT INTO dbo.users (username, password, role) VALUES (N'محمود', N'102030', N'مدير عام');
 GO
 
 -- جدول حجوزات التذاكر

@@ -127,11 +127,11 @@ header('Content-Type: text/html; charset=utf-8');
             <form onsubmit="handleLogin(event)">
                 <div class="mb-4">
                     <label id="lgUserLbl" class="block text-xs font-bold text-zinc-300 mb-2">اسم المستخدم</label>
-                    <input type="text" id="loginUser" class="w-full bg-darkbg border border-zinc-700 rounded-xl px-4 py-3 text-sm text-zinc-100 outline-none" required placeholder="اسم المستخدم" value="محمود">
+                    <input type="text" id="loginUser" class="w-full bg-darkbg border border-zinc-700 rounded-xl px-4 py-3 text-sm text-zinc-100 outline-none" required placeholder="اسم المستخدم" value="خالد">
                 </div>
                 <div class="mb-6">
                     <label id="lgPassLbl" class="block text-xs font-bold text-zinc-300 mb-2">كلمة المرور</label>
-                    <input type="password" id="loginPass" class="w-full bg-darkbg border border-zinc-700 rounded-xl px-4 py-3 text-sm text-zinc-100 outline-none" required placeholder="••••••••" value="102030">
+                    <input type="password" id="loginPass" class="w-full bg-darkbg border border-zinc-700 rounded-xl px-4 py-3 text-sm text-zinc-100 outline-none" required placeholder="••••••••" value="056054">
                 </div>
                 <button type="submit" id="lgBtn" class="w-full gold-gradient-bg text-black font-extrabold py-3 rounded-xl shadow-lg transition">دخول النظام</button>
             </form>
@@ -1843,9 +1843,10 @@ header('Content-Type: text/html; charset=utf-8');
         let financeOverrideDepartedTripId = null;
 
         const DEFAULT_USERS = [
-            { username: 'محمود', password: '102030', role: 'مدير عام', branch: 'فرع عجمان' },
-            { username: 'وليد السيد', password: '708090', role: 'مدير عام', branch: 'فرع عجمان' },
-            { username: 'يوسف', password: '405060', role: 'موظف', branch: 'فرع اليمن' }
+            { username: 'خالد', password: '056054', role: 'مدير عام', branch: 'كل الافرع' },
+            { username: 'وليد السيد', password: '708090', role: 'مدير عام', branch: 'كل الافرع' },
+            { username: 'يوسف', password: '405060', role: 'مدير عام', branch: 'فرع اليمن' },
+            { username: 'محمود', password: '102030', role: 'مدير عام', branch: 'فرع عجمان' }
         ];
 
         const standardDriverItems = [
