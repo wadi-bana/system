@@ -4,7 +4,7 @@ import {
   ref,
   get,
   set, push,update,remove,onValue} from "firebase/database";
-import { firebaseConfig } from "../../firebase-config";
+import { firebaseConfig } from "./firebase-config.js";
 
 export const APP_KEY = "system";
 export const app = initializeApp(firebaseConfig, APP_KEY);

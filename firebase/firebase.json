@@ -3,12 +3,12 @@
     "source": "functions"
   },
   "database": {
-    "rules": "database.rules.json"
+    "rules": "firebase/database.rules.json"
   },
   "hosting": {
     "public": ".",
     "ignore": [
-      "firebase.json",
+      "firebase/firebase.json",
       "**/.*",
       "**/node_modules/**",
       "**/*.sql",
@@ -17,7 +17,7 @@
       "**/package*.json",
       "functions/**",
       "assets/js/**",
-      "database.rules.json",
+      "firebase/database.rules.json",
       "data.json",
       "scripts/**",
       "wadi_bina_unified_data.json"
