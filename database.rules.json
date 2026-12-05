@@ -2,24 +2,53 @@
   "rules": {
     ".read": false,
     ".write": false,
+    "system": {
+      "current": {
+        ".read": "auth != null && root.child('system/access').child(auth.uid).child('enabled').val() === true",
+        ".write": "auth != null && root.child('system/access').child(auth.uid).child('enabled').val() === true && root.child('system/access').child(auth.uid).child('canWrite').val() === true"
+      },
+      "access": {
+        "$uid": {
+          ".read": "auth != null && (auth.uid === $uid || root.child('system/access').child(auth.uid).child('canManageUsers').val() === true)",
+          ".write": "auth != null && root.child('system/access').child(auth.uid).child('canManageUsers').val() === true"
+        }
+      },
+      "users": {
+        ".read": "auth != null && root.child('system/access').child(auth.uid).child('canManageUsers').val() === true",
+        ".write": "auth != null && root.child('system/access').child(auth.uid).child('canManageUsers').val() === true",
+        "$uid": {
+          ".read": "auth != null && (auth.uid === $uid || root.child('system/access').child(auth.uid).child('canManageUsers').val() === true)",
+          ".write": "auth != null && (root.child('system/access').child(auth.uid).child('canManageUsers').val() === true || (auth.uid === $uid && newData.child('username').val() === data.child('username').val() && newData.child('role').val() === data.child('role').val() && newData.child('branchId').val() === data.child('branchId').val() && newData.child('active').val() === data.child('active').val()))"
+        }
+      },
+      "audit": {
+        ".read": "auth != null && root.child('system/access').child(auth.uid).child('canManageUsers').val() === true",
+        ".write": "auth != null && root.child('system/access').child(auth.uid).child('enabled').val() === true",
+        ".indexOn": ["timestamp"]
+      },
+      "transitPdfs": {
+        ".read": "auth != null && root.child('system/access').child(auth.uid).child('enabled').val() === true",
+        ".write": "auth != null && root.child('system/access').child(auth.uid).child('canWrite').val() === true"
+      }
+    },
     "branches": {
-      ".read": "auth != null",
-      ".write": "auth != null && (auth.token.role === 'admin' || auth.token.admin === true)",
+      ".read": "auth != null && root.child('system/access').child(auth.uid).child('enabled').val() === true",
+      ".write": "auth != null && root.child('system/access').child(auth.uid).child('canManageUsers').val() === true",
       "$branchId": {
         ".validate": "newData.hasChild('name') && newData.child('name').isString() && newData.child('name').val().length > 0"
       }
     },
     "systemAuditLogs": {
-      ".read": "auth != null",
-      ".write": "auth != null && (auth.token.role === 'admin' || auth.token.admin === true)",
+      ".read": "auth != null && root.child('system/access').child(auth.uid).child('canManageUsers').val() === true",
+      ".write": "auth != null && root.child('system/access').child(auth.uid).child('enabled').val() === true",
       ".indexOn": ["timestamp"],
       "$logId": {
         ".validate": "newData.hasChildren(['action', 'timestamp']) && newData.child('action').isString() && newData.child('timestamp').isNumber()"
       }
     },
     "systemUnifiedData": {
-      ".read": "auth != null",
-      ".write": "auth != null && (auth.token.role === 'admin' || auth.token.admin === true)",
+      ".read": "auth != null && root.child('system/access').child(auth.uid).child('enabled').val() === true",
+      ".write": "auth != null && root.child('system/access').child(auth.uid).child('canWrite').val() === true",
       "_lastUpdated": {
         ".validate": "newData.isNumber()"
       },
@@ -49,8 +78,8 @@
       }
     },
     "systemusers": {
-      ".read": "auth != null && (auth.token.role === 'admin' || auth.token.admin === true)",
-      ".write": "auth != null && (auth.token.role === 'admin' || auth.token.admin === true)",
+      ".read": "auth != null && root.child('system/access').child(auth.uid).child('canManageUsers').val() === true",
+      ".write": "auth != null && root.child('system/access').child(auth.uid).child('canManageUsers').val() === true",
       "$userIndex": {
         ".validate": "newData.hasChildren(['username', 'password', 'role', 'branch']) && newData.child('username').isString() && newData.child('password').isString() && newData.child('role').isString() && newData.child('branch').isString()"
       }

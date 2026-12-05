@@ -1030,6 +1030,8 @@
         </div>
     </div>
 
+    <div id="firebaseSyncStatus" class="hidden fixed bottom-4 left-4 z-[200] max-w-sm rounded-xl border px-4 py-3 text-sm shadow-xl" role="status" aria-live="polite"></div>
+
     <!-- PREVIEW TICKET MODAL (A5) -->
     <div class="modal-overlay hidden" id="ticketPreviewModal">
         <div class="modal-card" style="max-width: 560px;">
@@ -3807,9 +3809,18 @@
 
     <!-- Application logic -->
     <script type="module">
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js';
+import { initializeApp, deleteApp } from 'https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js';
 import { getDatabase, ref, get, set, update, push, onValue } from 'https://www.gstatic.com/firebasejs/13.2.0/firebase-database.js';
-import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js';
+import {
+    createUserWithEmailAndPassword,
+    deleteUser,
+    getAuth,
+    inMemoryPersistence,
+    setPersistence,
+    signInWithEmailAndPassword,
+    signOut,
+    updatePassword
+} from 'https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js';
 
 const firebaseConfig = Object.freeze({
     apiKey: 'AIzaSyDn_hCdQCHygTCC9J-Ra53vEDbk365efzo',
@@ -3824,40 +3835,74 @@ const firebaseConfig = Object.freeze({
 const firebaseApp = initializeApp(firebaseConfig, 'system');
 const firebaseDatabase = getDatabase(firebaseApp);
 const firebaseAuth = getAuth(firebaseApp);
-const firebaseSystemRef = ref(firebaseDatabase, 'system');
 const currentSystemRef = ref(firebaseDatabase, 'system/current');
+const systemUsersRef = ref(firebaseDatabase, 'system/users');
 
-async function ensureFirebaseAuth() {
-    await firebaseAuth.authStateReady();
-    if (firebaseAuth.currentUser) return firebaseAuth.currentUser;
+async function getFirebaseLoginEmail(username) {
+    const normalizedUsername = String(username || '').trim().normalize('NFC').toLocaleLowerCase('ar');
+    const digest = await crypto.subtle.digest(
+        'SHA-256',
+        new TextEncoder().encode(normalizedUsername)
+    );
+    const usernameHash = Array.from(new Uint8Array(digest))
+        .map(byte => byte.toString(16).padStart(2, '0'))
+        .join('')
+        .slice(0, 40);
+    return `u-${usernameHash}@${firebaseConfig.projectId}.firebaseapp.com`;
+}
+
+async function withNewFirebaseUser(username, password, saveProfile) {
+    const appName = `account-provision-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    const userApp = initializeApp(firebaseConfig, appName);
+    const userAuth = getAuth(userApp);
+    let createdUser = null;
 
     try {
-        const credential = await signInAnonymously(firebaseAuth);
-        return credential.user;
+        await setPersistence(userAuth, inMemoryPersistence);
+        const email = await getFirebaseLoginEmail(username);
+        const credential = await createUserWithEmailAndPassword(userAuth, email, password);
+        createdUser = credential.user;
+        return await saveProfile(createdUser.uid);
     } catch (error) {
-        console.error('تعذر تسجيل الدخول المجهول إلى Firebase:', error);
-        showAppMessage('تعذر تسجيل الدخول إلى Firebase. تحقق من تفعيل طريقة Anonymous.');
-        return null;
+        if (createdUser) {
+            try {
+                await deleteUser(createdUser);
+            } catch (cleanupError) {
+                console.error('تعذر حذف حساب Firebase الذي لم يكتمل إنشاؤه:', cleanupError);
+            }
+        }
+        throw error;
+    } finally {
+        await signOut(userAuth).catch(error => {
+            console.error('تعذر إنهاء جلسة إنشاء حساب Firebase:', error);
+        });
+        await deleteApp(userApp);
     }
 }
 
 async function saveSystemData(data) {
-    await set(currentSystemRef, data);
+    if (!firebaseAuth.currentUser || currentFirebaseAccess?.enabled !== true || currentFirebaseAccess?.canWrite !== true) {
+        throw new Error('هذا الحساب لا يملك صلاحية الحفظ في قاعدة البيانات.');
+    }
+    const updates = {};
+    for (const [key, value] of Object.entries(data)) {
+        if (JSON.stringify(value) !== JSON.stringify(lastRemoteSystemData?.[key])) {
+            updates[key] = value;
+        }
+    }
+    updates._lastUpdated = Date.now();
+    await update(currentSystemRef, updates);
 }
 
-function listensystem(callback, onError) {
-    return onValue(firebaseSystemRef, snapshot => callback(snapshot.val()), onError);
+function listenSystemData(callback, onError) {
+    return onValue(currentSystemRef, snapshot => callback(snapshot.val()), onError);
 }
 
 const { jsPDF } = window.jspdf;
-const DB_STORAGE_KEY = 'WADI_BINA_UNIFIED_DB';
-const USERS_STORAGE_KEY = 'WADI_BINA_AUTH_USERS';
-const USERS_ACCOUNTS_VERSION = '2026-12-04-v1';
-const USERS_ACCOUNTS_VERSION_KEY = 'WADI_BINA_AUTH_ACCOUNTS_VERSION';
-const AUDIT_STORAGE_KEY = 'WADI_BINA_AUTH_AUDIT';
 
 let currentUser = null;
 let activeAuthUid = null;
+let currentFirebaseAccess = null;
 let currentLang = 'ar';
 let systemUsers = [];
 let systemUsersLoaded = false;
@@ -3869,70 +3914,29 @@ let currentPreviewCargo = null;
 let currentPreviewDebt = null;
 let financeOverrideDepartedTripId = null;
 let isApplyingRemoteSystemData = false;
-let hasInitializedSystemSync = false;
-
-async function loadBundledSystemData() {
-    try {
-        const response = await fetch('./data.json', { cache: 'no-store' });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-
-        const bundledRoot = await response.json();
-        if (!bundledRoot || typeof bundledRoot !== 'object' || Array.isArray(bundledRoot)) {
-            throw new Error('بنية بيانات JSON غير صالحة');
-        }
-        const bundled = bundledRoot.systemUnifiedData &&
-            typeof bundledRoot.systemUnifiedData === 'object' &&
-            !Array.isArray(bundledRoot.systemUnifiedData)
-            ? bundledRoot.systemUnifiedData
-            : bundledRoot;
-
-        db = {
-            ...db,
-            ...bundled,
-            buses: Array.isArray(bundled.buses) ? bundled.buses : [],
-            trips: Array.isArray(bundled.trips) ? bundled.trips : [],
-            drivers: Array.isArray(bundled.drivers) ? bundled.drivers : [],
-            employees: Array.isArray(bundled.employees) ? bundled.employees : [],
-            passengers: Array.isArray(bundled.passengers) ? bundled.passengers : [],
-            cargo: Array.isArray(bundled.cargo) ? bundled.cargo : [],
-            vouchers: Array.isArray(bundled.vouchers) ? bundled.vouchers : [],
-            debtInvoices: Array.isArray(bundled.debtInvoices) ? bundled.debtInvoices : [],
-            transitVisas: Array.isArray(bundled.transitVisas) ? bundled.transitVisas : []
-        };
-        validateAndRepairDB();
-    } catch (error) {
-        console.warn('تعذر تحميل بيانات data.json الأولية:', error);
-    }
-}
+let unsubscribeSystemData = null;
+let syncStatusTimeout = null;
+let lastRemoteSystemData = null;
 
 function persistSystemDBToFirebase() {
-    saveSystemData(db).catch(error => {
+    saveSystemData(db).then(() => {
+        showFirebaseSyncStatus('تم حفظ التغييرات في قاعدة البيانات.', 'success');
+    }).catch(error => {
         console.error('تعذر مزامنة بيانات النظام مع Firebase:', error);
-        showAppMessage('تعذر مزامنة البيانات مع Firebase. لم يتم حفظ التغيير.');
+        showFirebaseSyncStatus(error.message || 'تعذر حفظ التغييرات في قاعدة البيانات.', 'error');
     });
 }
 
 function applyRemoteSystemData(records) {
     if (!records || typeof records !== 'object' || Object.keys(records).length === 0) {
-        if (!hasInitializedSystemSync) {
-            hasInitializedSystemSync = true;
-            persistSystemDBToFirebase();
-        }
+        lastRemoteSystemData = null;
+        showFirebaseSyncStatus('لا توجد بيانات محفوظة في قاعدة البيانات بعد.', 'info');
         return;
     }
 
-    hasInitializedSystemSync = true;
     const latestRecord = records.current && typeof records.current === 'object'
         ? records.current
-        : (Array.isArray(records.buses) || Object.prototype.hasOwnProperty.call(records, '_lastUpdated')
-            ? records
-            : Object.values(records).reduce((latest, record) => {
-                if (!record || typeof record !== 'object') return latest;
-                return !latest || (Number(record._lastUpdated) || 0) >= (Number(latest._lastUpdated) || 0)
-                    ? record
-                    : latest;
-            }, null));
-    if (!latestRecord) return;
+        : records;
 
     isApplyingRemoteSystemData = true;
     try {
@@ -3950,6 +3954,7 @@ function applyRemoteSystemData(records) {
             transitVisas: normalizeArray(latestRecord.transitVisas)
         };
         validateAndRepairDB();
+        lastRemoteSystemData = JSON.parse(JSON.stringify(db));
         refreshUI();
         checkAutoDownloadFromUrl();
     } catch (error) {
@@ -4025,8 +4030,9 @@ ROLE_CODES['محاسب'] = 'chief_accountant';
 
 function normalizeUserProfile(profile, uid) {
     const role = profile.role || 'employee';
+    const { password, passwordHash, ...safeProfile } = profile;
     return {
-        ...profile,
+        ...safeProfile,
         uid,
         username: profile.username || profile.fullName || profile.name || uid,
         fullName: profile.fullName || profile.name || profile.username || '',
@@ -4056,93 +4062,23 @@ function serializeUserProfile(profile) {
         hidden: profile.hidden === true,
         email: String(profile.email || '').trim(),
         phone: String(profile.phone || '').trim(),
-        photoBase64: String(profile.photoBase64 || ''),
-        passwordHash: profile.passwordHash || null
+        photoBase64: String(profile.photoBase64 || '')
     };
 }
 
-async function hashPassword(password) {
-    const bytes = new TextEncoder().encode(password);
-    const digest = await crypto.subtle.digest('SHA-256', bytes);
-    return Array.from(new Uint8Array(digest))
-        .map(byte => byte.toString(16).padStart(2, '0'))
-        .join('');
-}
-
-const INITIAL_ACCOUNTS = [
-    { uid: 'khaled', username: 'خالد', fullName: 'خالد', passwordHash: '565699a978ccd96c3414123f607975aeeaa051b7780d8e387f4195324fb59e03', role: 'gm', branchId: 'all', active: true, hidden: false },
-    { uid: 'waleed', username: 'وليد السيد', fullName: 'وليد السيد', passwordHash: 'b7c3dcf3bb9a9eeefec921a03819e07c9bad0ce8dd371e530261c03cf7150869', role: 'gm', branchId: 'all', active: true, hidden: false },
-    { uid: 'yusef', username: 'يوسف', fullName: 'يوسف', passwordHash: 'f5dfd31b60d8dc4679de7826a5439b063611e4092bdd97cde54da57fa74c2adf', role: 'gm', branchId: 'yemen', active: true, hidden: false },
-    { uid: 'mahmoud', username: 'محمود', fullName: 'محمود', passwordHash: 'a76b7f25b6ba5ec51bd9fa42f4143b63c2495996e783baa4d9f8459d314f6ad2', role: 'gm', branchId: 'ajman', active: true, hidden: false }
-];
-
-async function loadLocalUsers() {
-    systemUsers = INITIAL_ACCOUNTS.map(profile => normalizeUserProfile(profile, profile.uid));
-
-    try {
-        const response = await fetch('./data.json', { cache: 'no-store' });
-        if (response.ok) {
-            const bundled = await response.json();
-            const bundledUsers = Array.isArray(bundled.users)
-                ? bundled.users
-                : (Array.isArray(bundled.systemusers) ? bundled.systemusers : []);
-            if (bundledUsers.length) {
-                for (const [index, sourceUser] of bundledUsers.entries()) {
-                    const username = String(sourceUser.username || '').trim();
-                    if (!username) continue;
-
-                    const existing = systemUsers.find(profile =>
-                        String(profile.username || '').trim().toLocaleLowerCase('ar') === username.toLocaleLowerCase('ar')
-                    );
-                    if (existing) continue;
-
-                    const passwordHash = await hashPassword(String(sourceUser.password || ''));
-                    const uid = `bundled_${username.toLocaleLowerCase('ar').replace(/[^a-z0-9\u0600-\u06ff]+/gi, '_')}_${index}`;
-                    systemUsers.push(normalizeUserProfile({
-                        uid,
-                        username,
-                        fullName: username,
-                        role: sourceUser.role || 'موظف',
-                        branch: sourceUser.branch || 'فرع عجمان',
-                        active: true,
-                        hidden: false,
-                        passwordHash
-                    }, uid));
-                }
-            }
-        }
-    } catch (error) {
-        console.warn('تعذر تحميل المستخدمين من data.json:', error);
+async function loadFirebaseUsers() {
+    if (!currentFirebaseAccess?.canManageUsers) {
+        systemUsers = currentUser ? [currentUser] : [];
+        systemUsersLoaded = true;
+        return;
     }
 
-    try {
-        const usersRef = ref(firebaseDatabase, 'system/users');
-        const snapshot = await get(usersRef);
-        if (snapshot.exists()) {
-            const remoteUsers = snapshot.val();
-            const usersArray = Array.isArray(remoteUsers) ? remoteUsers : Object.values(remoteUsers || {});
-            if (usersArray.length) {
-                const normalizedUsers = usersArray.map((profile, index) =>
-                    normalizeUserProfile(profile, profile.uid || `firebase_${index}`)
-                );
-                systemUsers = [];
-                normalizedUsers.forEach(profile => {
-                    if (ensureUniqueRecord(systemUsers, profile, {
-                        idKeys: ['uid'],
-                        compositeKeys: [['username'], ['email']],
-                        silent: true
-                    })) {
-                        systemUsers.push(profile);
-                    }
-                });
-            }
-        } else {
-            await set(usersRef, systemUsers.map(user => ({ uid: user.uid, ...serializeUserProfile(user) })));
-        }
-    } catch (error) {
-        console.warn('تعذر مزامنة الحسابات من Firebase:', error);
-        showAppMessage('تعذر تحميل الحسابات من Firebase.');
-    }
+    const snapshot = await get(systemUsersRef);
+    const remoteUsers = snapshot.exists() ? snapshot.val() : {};
+    systemUsers = Object.entries(remoteUsers || {})
+        .filter(([uid, profile]) => profile && !/^\d+$/.test(uid))
+        .map(([uid, profile]) => normalizeUserProfile(profile, uid))
+        .filter(profile => profile.username);
     systemUsersLoaded = true;
 }
 const standardDriverItems = [
@@ -4150,46 +4086,25 @@ const standardDriverItems = [
     "استلام امانات", "تسليم امانات", "ركاب عمان/العين", "ركاب اليمن", "متفرقات", "صيانة", "متبقي حساب"
 ];
 
-let db = {
-    buses: [],
-    trips: [
-        { id: "trip_1794143414766", date: "2026-11-11", route: "من الامارات لليمن", busInfo: "باص الرحلة الأساسي (الأربعاء)", status: "مجدولة", createdBy: "محمود" }
-    ],
-    drivers: [],
-    employees: [],
-    passengers: [
-        { id: "140", tripId: "trip_1794143414766", agent: "النظام", name: "محسن فيصل احمد", phone: "0508200749", passport: "12605475", passengerCount: 1, extraPassengers: [], origin: "عجمان", destination: "عدن", date: "2026-11-11", reportingTime: "4:00 عصراً", fare: 350, payMethod: "مدفوع", branch: "فرع عجمان", createdBy: "محمود", createdAt: "2026-11-11 10:00", auditLog: [{ action: "إنشاء التذكرة", user: "محمود", time: "2026-11-11 10:00" }] }
-    ],
-    cargo: [
-        {
-            "id": "150",
-            "tripId": "trip_1794143414766",
-            "date": "2026-11-11",
-            "sender": "احمد منصور",
-            "senderPhone": "0505030704",
-            "senderAddress": "عجمان",
-            "receiver": "عيسى رياض",
-            "receiverPhone": "779883337-783256789",
-            "receiverAddress": "عدن",
-            "items": [
-                { "desc": "كيس فيه فلتر سيارة", "qty": 1, "price": 50 }
-            ],
-            "grandTotal": 50,
-            "paymentStatus": "مدفوع",
-            "branch": "فرع عجمان",
-            "createdBy": "محمود",
-            "createdAt": "2026-11-11 09:00",
-            "auditLog": [{ "action": "إنشاء الفاتورة", "user": "محمود", "time": "2026-11-11 09:00" }]
-        }
-    ],
-    vouchers: [],
-    debtInvoices: [],
-    transitVisas: [],
-    nextTicketNo: 141,
-    nextCargoNo: 158,
-    nextDebtInvNo: 2,
-    nextTransitNo: 1
-};
+function createEmptySystemData() {
+    return {
+        buses: [],
+        trips: [],
+        drivers: [],
+        employees: [],
+        passengers: [],
+        cargo: [],
+        vouchers: [],
+        debtInvoices: [],
+        transitVisas: [],
+        nextTicketNo: 1,
+        nextCargoNo: 1,
+        nextDebtInvNo: 1,
+        nextTransitNo: 1
+    };
+}
+
+let db = createEmptySystemData();
 
 const translations = {
     ar: {
@@ -4487,15 +4402,19 @@ function applyLanguage() {
     refreshUI();
 }
 
-async function activateAuthenticatedUser(profileUid) {
-    const profile = systemUsers.find(user => user.uid === profileUid);
-    if (!profile) throw new Error('لا يوجد ملف صلاحيات لهذا الحساب.');
-    if (profile.active !== true) throw new Error('هذا الحساب موقوف أو غير مفعّل.');
+async function activateAuthenticatedUser(profile, access) {
+    if (!profile || profile.active !== true || access?.enabled !== true) {
+        throw new Error('الحساب غير مفعّل. تواصل مع مسؤول النظام.');
+    }
+
     currentUser = { ...profile };
-    activeAuthUid = profileUid;
+    activeAuthUid = profile.uid;
+    currentFirebaseAccess = access;
+    await loadFirebaseUsers();
     document.getElementById('appMessage')?.classList.add('hidden');
     document.getElementById('loginOverlay')?.classList.add('hidden');
     updateUserBadge();
+    loadLocalDB();
 }
 
 async function handleLogin(event) {
@@ -4513,33 +4432,58 @@ async function handleLogin(event) {
 
     if (loginButton) loginButton.disabled = true;
     try {
-        const profile = systemUsers.find(user =>
-            String(user.username || '').trim().toLocaleLowerCase('ar') === username.toLocaleLowerCase('ar')
-        );
-        if (!profile) throw new Error('اسم المستخدم أو كلمة المرور غير صحيحة.');
-        if (profile.active !== true) throw new Error('هذا الحساب موقوف.');
-
-        const passwordHash = await hashPassword(password);
-        if (profile.passwordHash !== passwordHash) {
-            throw new Error('اسم المستخدم أو كلمة المرور غير صحيحة.');
+        const email = await getFirebaseLoginEmail(username);
+        const credential = await signInWithEmailAndPassword(firebaseAuth, email, password);
+        const uid = credential.user.uid;
+        const [accessSnapshot, profileSnapshot] = await Promise.all([
+            get(ref(firebaseDatabase, `system/access/${uid}`)),
+            get(ref(firebaseDatabase, `system/users/${uid}`))
+        ]);
+        if (!accessSnapshot.exists() || !profileSnapshot.exists()) {
+            throw new Error('الحساب غير مهيأ في قاعدة البيانات. تواصل مع مسؤول النظام.');
         }
 
-        await activateAuthenticatedUser(profile.uid);
+        const access = accessSnapshot.val();
+        const profile = normalizeUserProfile(profileSnapshot.val(), uid);
+        const normalizedUsername = value =>
+            String(value || '').trim().normalize('NFC').toLocaleLowerCase('ar');
+        if (normalizedUsername(profile.username) !== normalizedUsername(username)) {
+            throw new Error('اسم المستخدم غير مرتبط بهذا الحساب.');
+        }
+
+        await activateAuthenticatedUser(profile, access);
         if (passwordInput) passwordInput.value = '';
+        showFirebaseSyncStatus('تم الاتصال بقاعدة البيانات المباشرة.', 'success');
     } catch (error) {
-        showAppMessage(error.message || 'تعذر تسجيل الدخول.');
+        if (firebaseAuth.currentUser) {
+            await signOut(firebaseAuth).catch(signOutError => {
+                console.error('تعذر إنهاء جلسة Firebase بعد فشل تسجيل الدخول:', signOutError);
+            });
+        }
+        console.error('Firebase sign-in failed:', error);
+        showAppMessage(getLoginErrorMessage(error));
     } finally {
         if (loginButton) loginButton.disabled = false;
     }
 }
 
 function handleLogout() {
+    unsubscribeSystemData?.();
+    unsubscribeSystemData = null;
+    signOut(firebaseAuth).catch(error => {
+        console.error('تعذر تسجيل الخروج من Firebase:', error);
+    });
     currentUser = null;
     activeAuthUid = null;
+    currentFirebaseAccess = null;
+    systemUsers = [];
+    systemUsersLoaded = false;
+    db = createEmptySystemData();
     const usersTab = document.getElementById('tab-users');
     if (usersTab) usersTab.classList.add('hidden');
     document.getElementById('loginOverlay')?.classList.remove('hidden');
     updateUserBadge();
+    refreshUI();
 }
 
 function loadPersonalProfile() {
@@ -4594,6 +4538,15 @@ async function savePersonalProfile(event) {
         alert('اسم المستخدم والاسم الكامل مطلوبان.');
         return;
     }
+    if (username.normalize('NFC').toLocaleLowerCase('ar') !==
+        String(currentUser.username).normalize('NFC').toLocaleLowerCase('ar')) {
+        alert('اسم المستخدم مرتبط بحساب Firebase ولا يمكن تغييره من هنا.');
+        return;
+    }
+    if (branch !== currentUser.branch) {
+        alert('لتغيير الفرع، تواصل مع مسؤول النظام.');
+        return;
+    }
     if (password && password.length < 6) {
         alert('كلمة المرور يجب ألا تقل عن 6 أحرف.');
         return;
@@ -4629,11 +4582,15 @@ async function savePersonalProfile(event) {
         return updated;
     });
     const targetIndex = users.findIndex(user => user.uid === activeAuthUid);
-    if (password) users[targetIndex].passwordHash = await hashPassword(password);
+    if (targetIndex < 0) {
+        alert('تعذر العثور على ملف المستخدم الحالي.');
+        return;
+    }
 
     try {
+        if (password) await updatePassword(firebaseAuth.currentUser, password);
+        await set(ref(systemUsersRef, activeAuthUid), serializeUserProfile(users[targetIndex]));
         systemUsers = users;
-        await persistLocalUsers();
         await writeUserAuditLog('UPDATE_PROFILE', username, { email, phone, branch });
         currentUser = { ...users[targetIndex] };
         delete preview.dataset.pendingPhoto;
@@ -4652,6 +4609,45 @@ function showAppMessage(message) {
     errorEl.textContent = message;
     errorEl.classList.remove('hidden');
 }
+
+function showFirebaseSyncStatus(message, type = 'info') {
+    const statusEl = document.getElementById('firebaseSyncStatus');
+    if (!statusEl) return;
+
+    window.clearTimeout(syncStatusTimeout);
+    statusEl.textContent = message;
+    statusEl.className = 'fixed bottom-4 left-4 z-[200] max-w-sm rounded-xl border px-4 py-3 text-sm shadow-xl';
+    if (type === 'error') {
+        statusEl.classList.add('border-red-700', 'bg-red-950', 'text-red-200');
+    } else if (type === 'success') {
+        statusEl.classList.add('border-emerald-700', 'bg-emerald-950', 'text-emerald-200');
+    } else {
+        statusEl.classList.add('border-amber-700', 'bg-zinc-900', 'text-amber-100');
+    }
+
+    if (type !== 'error') {
+        syncStatusTimeout = window.setTimeout(() => statusEl.classList.add('hidden'), 4500);
+    }
+}
+
+function getLoginErrorMessage(error) {
+    switch (error?.code) {
+        case 'auth/invalid-credential':
+        case 'auth/invalid-email':
+        case 'auth/user-not-found':
+        case 'auth/wrong-password':
+            return 'اسم المستخدم أو كلمة المرور غير صحيحة.';
+        case 'auth/too-many-requests':
+            return 'تم إيقاف المحاولات مؤقتًا. حاول لاحقًا.';
+        case 'auth/network-request-failed':
+            return 'تعذر الاتصال بخدمة تسجيل الدخول. تحقق من اتصال الإنترنت.';
+        case 'auth/operation-not-allowed':
+            return 'تسجيل الدخول بالبريد وكلمة المرور غير مفعّل في Firebase.';
+        default:
+            return error?.message || 'تعذر تسجيل الدخول إلى Firebase.';
+    }
+}
+
 function updateUserBadge() {
     if (currentUser) {
         const identity = `${currentUser.fullName || currentUser.username} — ${currentUser.username} (${currentUser.role} - ${currentUser.branch || 'فرع عجمان'})`;
@@ -4849,22 +4845,46 @@ function normalizeArray(value) {
     return [];
 }
 
-function persistLocalUsers() {
-    const payload = systemUsers.map(user => ({ uid: user.uid, ...serializeUserProfile(user) }));
+async function persistLocalUsers(users = systemUsers) {
+    const previousUsers = systemUsers;
+    const payload = Object.fromEntries(users.map(user => [
+        user.uid,
+        serializeUserProfile(user)
+    ]));
+    const updates = { 'system/users': payload };
+    users.forEach(user => {
+        const enabled = user.active !== false;
+        updates[`system/access/${user.uid}`] = {
+            enabled,
+            canWrite: enabled,
+            canManageUsers: enabled && user.role === 'مالك'
+        };
+    });
+    previousUsers
+        .filter(user => !users.some(nextUser => nextUser.uid === user.uid))
+        .forEach(user => {
+            updates[`system/access/${user.uid}`] = {
+                enabled: false,
+                canWrite: false,
+                canManageUsers: false
+            };
+        });
+
+    await update(ref(firebaseDatabase), updates);
+    systemUsers = users;
     systemUsersLoaded = true;
     if (currentTab === 'users') renderUsersTable();
-    return set(ref(firebaseDatabase, 'system/users'), payload);
+    return true;
 }
 
 function saveLocalUsers(users) {
-    if (!activeAuthUid || currentUser?.role !== 'مالك') {
+    if (!activeAuthUid || currentFirebaseAccess?.canManageUsers !== true) {
         return Promise.reject(new Error('لا تملك صلاحية إدارة المستخدمين.'));
     }
     if (users.some(user => !user.uid)) {
         return Promise.reject(new Error('تعذر حفظ مستخدم دون معرّف داخلي صالح.'));
     }
-    systemUsers = users;
-    return persistLocalUsers();
+    return persistLocalUsers(users);
 }
 
 function writeUserAuditLog(action, targetUsername, details = {}) {
@@ -4889,9 +4909,11 @@ function writeUserAuditLog(action, targetUsername, details = {}) {
 function loadLocalDB() {
     refreshUI();
     checkAutoDownloadFromUrl();
-    listensystem(applyRemoteSystemData, error => {
+    if (!firebaseAuth.currentUser || currentFirebaseAccess?.enabled !== true) return;
+    unsubscribeSystemData?.();
+    unsubscribeSystemData = listenSystemData(applyRemoteSystemData, error => {
         console.error('تعذر قراءة بيانات النظام من Firebase:', error);
-        showAppMessage('تعذر الاتصال ببيانات Firebase.');
+        showFirebaseSyncStatus('تعذر الاتصال ببيانات Firebase.', 'error');
     });
 }
 
@@ -4899,7 +4921,7 @@ function saveDB(forceImmediate = false) {
     calculateNextSequenceNumbers();
     db._lastUpdated = Date.now();
     if (isMahmoud()) db._lastMahmoudOverride = Date.now();
-    if (!isApplyingRemoteSystemData) persistSystemDBToFirebase();
+    if (!isApplyingRemoteSystemData && firebaseAuth.currentUser) persistSystemDBToFirebase();
 }
 
 function normalizeDuplicateValue(value) {
@@ -5049,12 +5071,15 @@ window.onload = async function () {
     addCargoItemRow();
     buildDriverItemsRows();
     checkAutoDownloadFromUrl();
-    await ensureFirebaseAuth();
-    await loadBundledSystemData();
-    await loadLocalUsers();
-    loadLocalDB();
+    try {
+        await setPersistence(firebaseAuth, inMemoryPersistence);
+    } catch (error) {
+        console.error('تعذر إعداد جلسة Firebase المؤقتة:', error);
+        showAppMessage('تعذر تهيئة جلسة Firebase. أعد تحميل الصفحة.');
+    }
+    refreshUI();
     updateUserBadge();
-    switchTab(getSpaTabFromLocation(), false);
+    switchTab('dashboard', false);
 };
 
 let autoDownloadHandled = false;
@@ -9026,25 +9051,24 @@ async function handleSaveUser(e) {
             alert('البريد الإلكتروني مسجل لحساب مستخدم آخر.');
             return;
         }
-        const uid = `local_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
-        const passwordHash = await hashPassword(password);
-        const users = [...systemUsers, {
-            uid,
-            username,
-            fullName,
-            phone,
-            email,
-            role,
-            branch,
-            active: true,
-            passwordHash
-        }];
         try {
-            await saveLocalUsers(users);
+            await withNewFirebaseUser(username, password, async uid => {
+                const users = [...systemUsers, {
+                    uid,
+                    username,
+                    fullName,
+                    phone,
+                    email,
+                    role,
+                    branch,
+                    active: true
+                }];
+                await saveLocalUsers(users);
+            });
             await writeUserAuditLog('CREATE_USER', username, { role, branch });
             resetUserForm();
             renderUsersTable();
-            alert('تم إنشاء الحساب بنجاح.');
+            alert('تم إنشاء حساب Firebase وحفظ ملف المستخدم.');
         } catch (error) {
             console.error('User creation failed:', error);
             alert(error.message || 'تعذر إنشاء الحساب.');
@@ -9066,6 +9090,15 @@ async function handleSaveUser(e) {
         alert('اسم المستخدم موجود بالفعل.');
         return;
     }
+    if (username.normalize('NFC').toLocaleLowerCase('ar') !==
+        String(origName).normalize('NFC').toLocaleLowerCase('ar')) {
+        alert('اسم المستخدم مرتبط بحساب Firebase ولا يمكن تغييره.');
+        return;
+    }
+    if (password) {
+        alert('لا يمكن تغيير كلمة مرور مستخدم آخر من هنا. غيّرها من Firebase Authentication.');
+        return;
+    }
     if (email && users.some((user, userIdx) =>
         userIdx !== idx && normalizeDuplicateValue(user.email) === normalizeDuplicateValue(email)
     )) {
@@ -9083,15 +9116,6 @@ async function handleSaveUser(e) {
         role,
         branch
     };
-    if (password) {
-        if (password.length < 6) {
-            alert('كلمة المرور يجب ألا تقل عن 6 أحرف.');
-            return;
-        }
-        users[idx].passwordHash = await hashPassword(password);
-        users[idx].password = null;
-    }
-
     try {
         const saved = await saveLocalUsers(users);
         if (!saved) throw new Error('تعذر حفظ التغييرات في Firebase.');
