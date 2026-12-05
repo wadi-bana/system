@@ -120,6 +120,17 @@ function buildMigrationPlan(source) {
         }
         currentData[sequence] = legacyData[sequence];
     }
+    const busesById = new Map(currentData.buses
+        .filter(bus => bus && bus.id !== undefined && typeof bus.branch === 'string')
+        .map(bus => [String(bus.id), bus]));
+    currentData.trips = currentData.trips.map(trip => {
+        if (!trip || typeof trip !== 'object' || Array.isArray(trip) ||
+            (typeof trip.branch === 'string' && trip.branch.trim())) {
+            return trip;
+        }
+        const bus = trip.busId ? busesById.get(String(trip.busId)) : null;
+        return bus ? { ...trip, branch: bus.branch } : trip;
+    });
     if (Number.isFinite(legacyData._lastUpdated)) {
         currentData._lastUpdated = legacyData._lastUpdated;
     }

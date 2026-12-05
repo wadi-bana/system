@@ -5,8 +5,8 @@ const { buildMigrationPlan, mapLegacyBranch, mapLegacyRole } = require('./migrat
 function sampleExport() {
     return {
         systemUnifiedData: {
-            buses: [],
-            trips: [],
+            buses: [{ id: 'bus-example', branch: 'كل الفروع - الفرع الرئيسي' }],
+            trips: [{ id: 'trip-example', busId: 'bus-example' }],
             drivers: [],
             employees: [],
             passengers: [{ id: 'ticket-example', branch: 'كل الفروع - الفرع الرئيسي' }],
@@ -49,6 +49,7 @@ test('migration maps the legacy data and profiles without copying password field
     assert.equal(plan.access[Object.keys(plan.users)[1]].canManageUsers, false);
     assert.equal(plan.currentData.passengers[0].branch, 'جميع الفروع');
     assert.equal(plan.currentData.cargo[0].branch, 'فرع عجمان');
+    assert.equal(plan.currentData.trips[0].branch, 'جميع الفروع');
     assert.equal(serialized.includes('legacy-password-must-not-be-copied'), false);
     assert.equal(serialized.includes('another-legacy-password'), false);
     assert.equal(serialized.includes('"password"'), false);
