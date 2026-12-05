@@ -148,6 +148,11 @@ async function recordFailedLogin(attemptRef) {
 }
 
 function validateProfile(input) {
+    if (!input || typeof input !== 'object' || Array.isArray(input) ||
+        (input.active !== undefined && typeof input.active !== 'boolean') ||
+        (input.hidden !== undefined && typeof input.hidden !== 'boolean')) {
+        throw new ApiError(400, 'invalid-profile', 'بيانات المستخدم أو الصلاحية غير صالحة.');
+    }
     const profile = {
         username: String(input?.username || '').trim(),
         fullName: String(input?.fullName || '').trim(),
@@ -164,8 +169,10 @@ function validateProfile(input) {
         'branch_manager', 'branch_accountant', 'employee'
     ];
     const branches = ['all', 'ajman', 'abudhabi', 'yemen', 'muscat', 'oman', 'ain', 'mukalla', 'aden'];
-    if (!profile.username || !profile.fullName || !roles.includes(profile.role) ||
-        !branches.includes(profile.branchId)) {
+    if (!profile.username || profile.username.length > 64 ||
+        !profile.fullName || profile.fullName.length > 120 ||
+        profile.email.length > 160 || profile.phone.length > 40 ||
+        !roles.includes(profile.role) || !branches.includes(profile.branchId)) {
         throw new ApiError(400, 'invalid-profile', 'بيانات المستخدم أو الصلاحية غير صالحة.');
     }
     return profile;
@@ -372,6 +379,31 @@ async function createManagedUser(input, password, actor) {
     });
 }
 
+async function replaceCredential(uid, password) {
+    const passwordHash = await hashPassword(password);
+    const credentialRef = database.ref(`system/credentials/${uid}`);
+    const result = await credentialRef.transaction(current => ({
+        ...passwordHash,
+        updatedAt: Math.max(Date.now(), Number(current?.updatedAt || 0) + 1)
+    }));
+    if (!result.committed) throw new Error('Could not update the internal credential.');
+    return result.snapshot.val();
+}
+
+async function setManagedUserPassword(uid, password, actor) {
+    requireManager(actor);
+    if (!/^[A-Za-z0-9_-]{1,128}$/.test(String(uid || '')) || !validatePassword(password)) {
+        throw new ApiError(400, 'invalid-password-reset', 'معرّف المستخدم أو كلمة المرور غير صالحة.');
+    }
+    const profileSnapshot = await database.ref(`system/users/${uid}`).once('value');
+    const profile = profileSnapshot.val();
+    if (!profile) throw new ApiError(404, 'user-not-found', 'المستخدم غير موجود.');
+    if (isOwner(profile)) {
+        throw new ApiError(403, 'owner-protected', 'لا يمكن تغيير كلمة مرور حساب المالك من شاشة الإدارة.');
+    }
+    await replaceCredential(uid, password);
+}
+
 async function handleAction(action, body, req) {
     if (action === 'auth/login') {
         const username = String(body.username || '').trim();
@@ -433,6 +465,10 @@ async function handleAction(action, body, req) {
         await createManagedUser(body.profile, body.password, user);
         return { ok: true };
     }
+    if (action === 'users/set-password') {
+        await setManagedUserPassword(body.uid, body.password, user);
+        return { ok: true };
+    }
     if (action === 'users/save') {
         await saveManagedUsers(body.users, body.removedUids, user);
         return { ok: true };
@@ -441,11 +477,10 @@ async function handleAction(action, body, req) {
         if (!validatePassword(body.password)) {
             throw new ApiError(400, 'weak-password', 'كلمة المرور يجب ألا تقل عن 12 حرفًا.');
         }
-        await database.ref(`system/credentials/${user.uid}`).set({
-            ...await hashPassword(body.password),
-            updatedAt: Date.now()
-        });
-        return { ok: true };
+        const credential = await replaceCredential(user.uid, body.password);
+        return {
+            token: signSession(user.uid, getSessionSecret(), credential.updatedAt)
+        };
     }
     throw new ApiError(404, 'unknown-action', 'العملية المطلوبة غير معروفة.');
 }

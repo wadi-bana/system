@@ -13,12 +13,14 @@
 يتطلب هذا الإعداد Node.js 22 أو أحدث، وFirebase CLI، ومشروع Firebase الحالي. نشر Cloud Functions يتطلب تفعيل الفوترة في المشروع.
 
 1. أضف Secret قويًا للجلسات؛ ولتوليد قيمة عشوائية محليًا استخدم `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`، ثم شغّل `firebase functions:secrets:set SYSTEM_SESSION_SECRET --project wadi-bina-f9a77` وأدخل القيمة عند الطلب. لا تحفظها في Git.
-2. انشر الواجهة الخلفية وقواعد قاعدة البيانات: `firebase deploy --only functions:systemApi,database --project wadi-bina-f9a77`.
+2. انشر الواجهة الخلفية أولًا: `firebase deploy --only functions:systemApi --project wadi-bina-f9a77`. إذا كان نطاق الواجهة مختلفًا عن الافتراضي، اضبط `SYSTEM_ALLOWED_ORIGINS` في `functions/.env.wadi-bina-f9a77` قبل النشر.
 3. صِل Firebase Admin SDK محليًا بهوية إدارية موثوقة (مثل `GOOGLE_APPLICATION_CREDENTIALS` لملف خدمة محفوظ خارج المستودع، أو Application Default Credentials).
 4. هيّئ حساب المالك مرة واحدة. في PowerShell، عيّن `SYSTEM_OWNER_USERNAME` و`SYSTEM_OWNER_PASSWORD` (12 حرفًا على الأقل) كمتغيري بيئة، ثم شغّل `node scripts/bootstrap-internal-owner.js`. يمكن تعيين `SYSTEM_OWNER_FULL_NAME` اختياريًا. إذا كان ملف المالك موجودًا في قاعدة البيانات، استخدم اسم المستخدم نفسه؛ وإلا ينشئ البرنامج ملف المالك الأول. لا تضع كلمة المرور في الأمر أو في ملف متعقّب.
-5. انشر الواجهة على GitHub Pages. يسمح API افتراضيًا بالنطاق `https://wadi-bana.github.io`. لتغييره، اضبط `SYSTEM_ALLOWED_ORIGINS` في ملف `.env.wadi-bina-f9a77` غير المتعقّب، ثم أعد نشر الدالة.
+5. انشر الواجهة على GitHub Pages. يسمح API افتراضيًا بالنطاق `https://wadi-bana.github.io`.
+6. بعد التأكد من عمل الدخول والبيانات في النسخة الجديدة، انشر القواعد التي تمنع اتصال المتصفح المباشر: `firebase deploy --only database --project wadi-bina-f9a77`.
+7. عطّل موفر Email/Password في Firebase Authentication إذا لم تعد هناك تطبيقات أخرى تعتمد عليه. بعد نشر القواعد، لن تتمكن حسابات Firebase القديمة من الوصول مباشرة إلى Realtime Database.
 
-أنشئ الحسابات اللاحقة من شاشة إدارة المستخدمين، أو غيّر كلمة مرورك من الملف الشخصي. الحد الأدنى لكلمات المرور الجديدة 12 حرفًا. كلمات المرور القديمة في Firebase Authentication لا يمكن استخراجها أو تحويلها؛ هيّئ كلمة مرور داخلية جديدة للمالك، ثم أنشئ/أعد ضبط الحسابات الأخرى من داخل النظام.
+أنشئ الحسابات اللاحقة من شاشة إدارة المستخدمين، أو غيّر كلمة مرورك من الملف الشخصي. يستطيع المالك تعيين كلمة مرور جديدة للمستخدمين الآخرين من شاشة الإدارة. الحد الأدنى لكلمات المرور الجديدة 12 حرفًا. كلمات المرور القديمة في Firebase Authentication لا يمكن استخراجها أو تحويلها؛ هيّئ كلمة مرور داخلية جديدة للمالك، ثم عيّن كلمات مرور جديدة للحسابات الأخرى.
 
 المسار `/system/credentials` مخصص لـ hashes فقط، وتمنع قواعد Realtime Database قراءته وكتابته مباشرة. يستخدم Admin SDK داخل الدالة لتجاوز القواعد، لذلك يجب أن تظل صلاحيات API محدودة إلى المسارات المسموح بها. لا تفتح قواعد قاعدة البيانات للجميع ولا تنشر بيانات اعتماد Admin SDK.
 

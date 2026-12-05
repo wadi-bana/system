@@ -1,0 +1,17 @@
+{
+  "": {
+    "swift-dependencies": "C:\\Users\\user\\Pictures\\المسح الضوئي\\system\\.build\\index-build\\x86_64-unknown-windows-msvc\\debug\\MyCLIPackageDiscoveredTests.build\\primary.swiftdeps"
+  },
+  "C:\\Users\\user\\Pictures\\المسح الضوئي\\system\\.build\\index-build\\x86_64-unknown-windows-msvc\\debug\\MyCLIPackageDiscoveredTests.derived\\MyCLITests.swift": {
+    "dependencies": "C:\\Users\\user\\Pictures\\المسح الضوئي\\system\\.build\\index-build\\x86_64-unknown-windows-msvc\\debug\\MyCLIPackageDiscoveredTests.build\\MyCLITests.d",
+    "object": "C:\\Users\\user\\Pictures\\المسح الضوئي\\system\\.build\\index-build\\x86_64-unknown-windows-msvc\\debug\\MyCLIPackageDiscoveredTests.build\\MyCLITests.swift.o",
+    "swiftmodule": "C:\\Users\\user\\Pictures\\المسح الضوئي\\system\\.build\\index-build\\x86_64-unknown-windows-msvc\\debug\\MyCLIPackageDiscoveredTests.build\\MyCLITests~partial.swiftmodule",
+    "swift-dependencies": "C:\\Users\\user\\Pictures\\المسح الضوئي\\system\\.build\\index-build\\x86_64-unknown-windows-msvc\\debug\\MyCLIPackageDiscoveredTests.build\\MyCLITests.swiftdeps",
+    "diagnostics": "C:\\Users\\user\\Pictures\\المسح الضوئي\\system\\.build\\index-build\\x86_64-unknown-windows-msvc\\debug\\MyCLIPackageDiscoveredTests.build\\MyCLITests.dia"  },
+  "C:\\Users\\user\\Pictures\\المسح الضوئي\\system\\.build\\index-build\\x86_64-unknown-windows-msvc\\debug\\MyCLIPackageDiscoveredTests.derived\\all-discovered-tests.swift": {
+    "dependencies": "C:\\Users\\user\\Pictures\\المسح الضوئي\\system\\.build\\index-build\\x86_64-unknown-windows-msvc\\debug\\MyCLIPackageDiscoveredTests.build\\all-discovered-tests.d",
+    "object": "C:\\Users\\user\\Pictures\\المسح الضوئي\\system\\.build\\index-build\\x86_64-unknown-windows-msvc\\debug\\MyCLIPackageDiscoveredTests.build\\all-discovered-tests.swift.o",
+    "swiftmodule": "C:\\Users\\user\\Pictures\\المسح الضوئي\\system\\.build\\index-build\\x86_64-unknown-windows-msvc\\debug\\MyCLIPackageDiscoveredTests.build\\all-discovered-tests~partial.swiftmodule",
+    "swift-dependencies": "C:\\Users\\user\\Pictures\\المسح الضوئي\\system\\.build\\index-build\\x86_64-unknown-windows-msvc\\debug\\MyCLIPackageDiscoveredTests.build\\all-discovered-tests.swiftdeps",
+    "diagnostics": "C:\\Users\\user\\Pictures\\المسح الضوئي\\system\\.build\\index-build\\x86_64-unknown-windows-msvc\\debug\\MyCLIPackageDiscoveredTests.build\\all-discovered-tests.dia"  }
+}

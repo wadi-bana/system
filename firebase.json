@@ -15,6 +15,7 @@
       "**/*.php",
       "**/*.md",
       "**/package*.json",
+      "functions/**",
       "assets/js/**",
       "database.rules.json",
       "data.json",

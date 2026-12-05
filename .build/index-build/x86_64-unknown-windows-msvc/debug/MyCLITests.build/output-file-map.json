@@ -1,0 +1,11 @@
+{
+  "": {
+    "swift-dependencies": "C:\\Users\\user\\Pictures\\المسح الضوئي\\system\\.build\\index-build\\x86_64-unknown-windows-msvc\\debug\\MyCLITests.build\\primary.swiftdeps"
+  },
+  "C:\\Users\\user\\Pictures\\المسح الضوئي\\system\\Tests\\MyCLITests\\MyCLITests.swift": {
+    "dependencies": "C:\\Users\\user\\Pictures\\المسح الضوئي\\system\\.build\\index-build\\x86_64-unknown-windows-msvc\\debug\\MyCLITests.build\\MyCLITests.d",
+    "object": "C:\\Users\\user\\Pictures\\المسح الضوئي\\system\\.build\\index-build\\x86_64-unknown-windows-msvc\\debug\\MyCLITests.build\\MyCLITests.swift.o",
+    "swiftmodule": "C:\\Users\\user\\Pictures\\المسح الضوئي\\system\\.build\\index-build\\x86_64-unknown-windows-msvc\\debug\\MyCLITests.build\\MyCLITests~partial.swiftmodule",
+    "swift-dependencies": "C:\\Users\\user\\Pictures\\المسح الضوئي\\system\\.build\\index-build\\x86_64-unknown-windows-msvc\\debug\\MyCLITests.build\\MyCLITests.swiftdeps",
+    "diagnostics": "C:\\Users\\user\\Pictures\\المسح الضوئي\\system\\.build\\index-build\\x86_64-unknown-windows-msvc\\debug\\MyCLITests.build\\MyCLITests.dia"  }
+}
