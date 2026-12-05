@@ -7,4 +7,31 @@ src/
 pom.xml
 bin/
 secrets/
-node_modules
+node_modules/
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+*.local
+serviceAccountKey*.json
+*service-account*.json
+
+# Firebase CLI state and logs
+.firebase/
+firebase-debug.log
+firebase-debug.*.log
+database-debug.log
+firestore-debug.log
+ui-debug.log
+.runtimeconfig.json
+
+# Package manager logs
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
