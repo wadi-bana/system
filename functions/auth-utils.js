@@ -32,9 +32,10 @@ async function verifyPassword(password, credential) {
     return timingSafeEqual(actual, expected);
 }
 
-function signSession(uid, secret, now = Date.now()) {
+function signSession(uid, secret, credentialUpdatedAt, now = Date.now()) {
     const payload = Buffer.from(JSON.stringify({
         uid,
+        credentialUpdatedAt,
         expiresAt: now + 12 * 60 * 60 * 1000
     })).toString('base64url');
     const signature = createHmac('sha256', secret).update(payload).digest('base64url');
