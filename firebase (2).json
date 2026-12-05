@@ -1,0 +1,32 @@
+{
+  "functions": {
+    "source": "functions"
+  },
+  "database": {
+    "rules": "firebase/database.rules.json"
+  },
+  "hosting": {
+    "public": ".",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "**/*.sql",
+      "**/*.php",
+      "**/*.md",
+      "**/package*.json",
+      "functions/**",
+      "assets/js/**",
+      "firebase/database.rules.json",
+      "data.json",
+      "scripts/**",
+      "wadi_bina_unified_data.json"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}
