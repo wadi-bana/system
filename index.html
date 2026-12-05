@@ -3813,7 +3813,7 @@
 
     <!-- Application logic -->
     <script type="module">
-const systemApiUrl = 'https://asia-southeast1-wadi-bina-f9a77.cloudfunctions.net/systemApi';
+const systemApiUrl = 'https://asia-southeast1-wadi-bana-b585b.cloudfunctions.net/systemApi';
 const internalDatabase = Object.freeze({});
 
 let internalSessionToken = null;
@@ -3830,8 +3830,11 @@ async function callSystemApi(action, payload = {}) {
     });
     const result = await response.json().catch(() => ({}));
     if (!response.ok) {
-        const error = new Error(result.message || 'تعذر إكمال الطلب إلى خادم النظام.');
-        error.code = result.error || 'request-failed';
+        const fallbackMessage = response.status === 404
+            ? 'خدمة النظام systemApi غير موجودة (HTTP 404). تحقق من نشرها على المشروع والمنطقة الصحيحين.'
+            : `تعذر إكمال الطلب إلى خادم النظام (HTTP ${response.status}).`;
+        const error = new Error(result.message || fallbackMessage);
+        error.code = result.error || (response.status === 404 ? 'service-not-found' : 'request-failed');
         if (hadSession && (response.status === 401 || error.code === 'account-disabled')) {
             handleLogout();
         }

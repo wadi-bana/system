@@ -10,7 +10,7 @@ const {
     verifySession
 } = require('./auth-utils');
 
-const databaseURL = 'https://wadi-bina-f9a77-default-rtdb.asia-southeast1.firebasedatabase.app';
+const databaseURL = 'https://wadi-bana-b585b-default-rtdb.firebaseio.com';
 const sessionSecret = defineSecret('SYSTEM_SESSION_SECRET');
 const appOrigins = (process.env.SYSTEM_ALLOWED_ORIGINS || 'https://wadi-bana.github.io')
     .split(',')

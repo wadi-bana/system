@@ -5,7 +5,7 @@ const { applicationDefault, initializeApp } = requireFromFunctions('firebase-adm
 const { getDatabase } = requireFromFunctions('firebase-admin/database');
 const { hashPassword, normalizeUsername } = require('../functions/auth-utils');
 
-const databaseURL = 'https://wadi-bina-f9a77-default-rtdb.asia-southeast1.firebasedatabase.app';
+const databaseURL = 'https://wadi-bana-b585b-default-rtdb.firebaseio.com';
 const username = String(process.env.SYSTEM_OWNER_USERNAME || '').trim();
 const password = String(process.env.SYSTEM_OWNER_PASSWORD || '');
 const fullName = String(process.env.SYSTEM_OWNER_FULL_NAME || username).trim();
