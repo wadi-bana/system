@@ -1835,8 +1835,14 @@ header('Content-Type: text/html; charset=utf-8');
 
     <!-- Application logic -->
     <script>
-        let currentUser = JSON.parse(localStorage.getItem('WADI_BINA_USER')) || null;
-        let currentLang = localStorage.getItem('WADI_BINA_LANG') || 'ar';
+        const memoryStore = new Map();
+        const memoryStorage = {
+            getItem: key => memoryStore.has(key) ? memoryStore.get(key) : null,
+            setItem: (key, value) => memoryStore.set(key, String(value)),
+            removeItem: key => memoryStore.delete(key)
+        };
+        let currentUser = JSON.parse(memoryStorage.getItem('WADI_BINA_USER')) || null;
+        let currentLang = memoryStorage.getItem('WADI_BINA_LANG') || 'ar';
         let currentTab = 'dashboard';
         let currentPreviewTicket = null;
         let currentPreviewCargo = null;
@@ -2052,7 +2058,7 @@ header('Content-Type: text/html; charset=utf-8');
 
         function toggleLanguage() {
             currentLang = currentLang === 'ar' ? 'en' : 'ar';
-            localStorage.setItem('WADI_BINA_LANG', currentLang);
+            memoryStorage.setItem('WADI_BINA_LANG', currentLang);
             applyLanguage();
         }
 
@@ -2082,17 +2088,17 @@ header('Content-Type: text/html; charset=utf-8');
             e.preventDefault();
             const uInput = document.getElementById('loginUser').value.trim();
             const pInput = document.getElementById('loginPass').value.trim();
-            let users = JSON.parse(localStorage.getItem('WADI_BINA_USERS')) || DEFAULT_USERS;
+            let users = JSON.parse(memoryStorage.getItem('WADI_BINA_USERS')) || DEFAULT_USERS;
             const found = users.find(u => u.username === uInput && u.password === pInput);
             if(found) {
                 currentUser = found;
-                localStorage.setItem('WADI_BINA_USER', JSON.stringify(currentUser));
+                memoryStorage.setItem('WADI_BINA_USER', JSON.stringify(currentUser));
                 document.getElementById('loginOverlay').style.display = 'none';
                 updateUserBadge();
             } else { alert('بيانات الدخول غير صحيحة!'); }
         }
 
-        function handleLogout() { localStorage.removeItem('WADI_BINA_USER'); location.reload(); }
+        function handleLogout() { memoryStorage.removeItem('WADI_BINA_USER'); location.reload(); }
         
         function updateUserBadge() {
             if(currentUser) {
@@ -2145,7 +2151,7 @@ header('Content-Type: text/html; charset=utf-8');
             const newPass = document.getElementById('newPassInput').value.trim();
             if(!newPass) return;
 
-            let users = JSON.parse(localStorage.getItem('WADI_BINA_USERS')) || DEFAULT_USERS;
+            let users = JSON.parse(memoryStorage.getItem('WADI_BINA_USERS')) || DEFAULT_USERS;
             const userObj = users.find(u => u.username === currentUser.username);
             if(userObj) {
                 userObj.password = newPass;
@@ -2153,9 +2159,9 @@ header('Content-Type: text/html; charset=utf-8');
                 currentUser.password = newPass;
                 users.push(currentUser);
             }
-            localStorage.setItem('WADI_BINA_USERS', JSON.stringify(users));
+            memoryStorage.setItem('WADI_BINA_USERS', JSON.stringify(users));
             currentUser.password = newPass;
-            localStorage.setItem('WADI_BINA_USER', JSON.stringify(currentUser));
+            memoryStorage.setItem('WADI_BINA_USER', JSON.stringify(currentUser));
             
             alert('تم تغيير كلمة المرور بنجاح!');
             closeModal('changePassModal');
@@ -2280,7 +2286,7 @@ header('Content-Type: text/html; charset=utf-8');
 
         function loadFromLocal() {
             try {
-                const stored = localStorage.getItem('WADI_BINA_UNIFIED_DB');
+                const stored = memoryStorage.getItem('WADI_BINA_UNIFIED_DB');
                 if (stored) {
                     const value = JSON.parse(stored);
                     db = { ...db, ...value };
@@ -2296,8 +2302,8 @@ header('Content-Type: text/html; charset=utf-8');
 
         function initLocalStorage() {
             try {
-                if (!localStorage.getItem('WADI_BINA_USERS')) {
-                    localStorage.setItem('WADI_BINA_USERS', JSON.stringify(DEFAULT_USERS));
+                if (!memoryStorage.getItem('WADI_BINA_USERS')) {
+                    memoryStorage.setItem('WADI_BINA_USERS', JSON.stringify(DEFAULT_USERS));
                 }
             } catch (error) {
                 console.error('تعذر تحميل الحسابات المحفوظة محلياً:', error);
@@ -2316,13 +2322,13 @@ header('Content-Type: text/html; charset=utf-8');
             if (isMahmoud()) db._lastMahmoudOverride = Date.now();
             calculateNextSequenceNumbers();
             db._lastUpdated = Date.now();
-            try { localStorage.setItem('WADI_BINA_UNIFIED_DB', JSON.stringify(db)); }
+            try { memoryStorage.setItem('WADI_BINA_UNIFIED_DB', JSON.stringify(db)); }
             catch (error) {
                 console.error('تعذر حفظ البيانات في هذا المتصفح:', error);
                 alert('تعذر حفظ البيانات محلياً. قد تكون مساحة المتصفح ممتلئة.');
             }
         }
-        let forcedDeviceMode = localStorage.getItem('WADI_BINA_DEVICE_MODE') || 'auto';
+        let forcedDeviceMode = memoryStorage.getItem('WADI_BINA_DEVICE_MODE') || 'auto';
 
         function detectAndApplyDeviceLayout() {
             const root = document.getElementById('htmlRoot');
@@ -2348,7 +2354,7 @@ header('Content-Type: text/html; charset=utf-8');
         function toggleDeviceLayoutMode() {
             const root = document.getElementById('htmlRoot');
             forcedDeviceMode = root.classList.contains('device-mobile') ? 'desktop' : 'mobile';
-            localStorage.setItem('WADI_BINA_DEVICE_MODE', forcedDeviceMode);
+            memoryStorage.setItem('WADI_BINA_DEVICE_MODE', forcedDeviceMode);
             detectAndApplyDeviceLayout();
         }
 
@@ -4802,7 +4808,7 @@ header('Content-Type: text/html; charset=utf-8');
             const tbody = document.querySelector('#usersTable tbody');
             if(!tbody) return;
             tbody.innerHTML = '';
-            const users = JSON.parse(localStorage.getItem('WADI_BINA_USERS')) || DEFAULT_USERS;
+            const users = JSON.parse(memoryStorage.getItem('WADI_BINA_USERS')) || DEFAULT_USERS;
             users.forEach((u, idx) => {
                 let roleLabel = '';
                 if (u.role === 'مدير عام' || u.username === 'محمود') roleLabel = '<span class="text-gold font-bold">👑 مدير عام (كل الأفرع والصلاحيات)</span>';
@@ -4832,7 +4838,7 @@ header('Content-Type: text/html; charset=utf-8');
             const role = document.getElementById('manageRole').value;
             const branch = document.getElementById('manageBranch').value;
 
-            let users = JSON.parse(localStorage.getItem('WADI_BINA_USERS')) || DEFAULT_USERS;
+            let users = JSON.parse(memoryStorage.getItem('WADI_BINA_USERS')) || DEFAULT_USERS;
             if (origName) {
                 const idx = users.findIndex(u => u.username === origName);
                 if (idx !== -1) {
@@ -4844,7 +4850,7 @@ header('Content-Type: text/html; charset=utf-8');
             } else {
                 users.push({ username, password, role, branch });
             }
-            localStorage.setItem('WADI_BINA_USERS', JSON.stringify(users));
+            memoryStorage.setItem('WADI_BINA_USERS', JSON.stringify(users));
             resetUserForm();
             renderUsersTable();
             alert('تم حفظ بيانات المستخدم والصلاحيات بنجاح!');
@@ -4852,7 +4858,7 @@ header('Content-Type: text/html; charset=utf-8');
 
         function editUser(username) {
             if (!canModifyFinancialsOrAccounts()) return;
-            const users = JSON.parse(localStorage.getItem('WADI_BINA_USERS')) || DEFAULT_USERS;
+            const users = JSON.parse(memoryStorage.getItem('WADI_BINA_USERS')) || DEFAULT_USERS;
             const u = users.find(x => x.username === username);
             if(!u) return;
             document.getElementById('userEditOriginalName').value = u.username;
@@ -4871,9 +4877,9 @@ header('Content-Type: text/html; charset=utf-8');
 
         function deleteUser(idx) {
             if (!canModifyFinancialsOrAccounts()) return;
-            let users = JSON.parse(localStorage.getItem('WADI_BINA_USERS')) || DEFAULT_USERS;
+            let users = JSON.parse(memoryStorage.getItem('WADI_BINA_USERS')) || DEFAULT_USERS;
             users.splice(idx, 1);
-            localStorage.setItem('WADI_BINA_USERS', JSON.stringify(users));
+            memoryStorage.setItem('WADI_BINA_USERS', JSON.stringify(users));
             renderUsersTable();
         }
 

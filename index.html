@@ -1715,14 +1715,6 @@
                     <span id="userInfoBadge" class="truncate"></span>
                 </div>
 
-                <div class="grid grid-cols-1 gap-1.5">
-                    <button onclick="toggleDeviceLayoutMode()" id="deviceModeBtn"
-                        title="تبديل تلقائي/يدوي بين وضع الأندرويد والديسك توب"
-                        class="bg-zinc-800 text-emerald-400 border border-emerald-500/30 px-2.5 py-2 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 hover:bg-zinc-700 transition">
-                        <i class="fa-solid fa-mobile-screen"></i> <span id="deviceModeLabel">وضع الهاتف</span>
-                    </button>
-                </div>
-
                 <button onclick="handleLogout()" id="btnLogout"
                     class="w-full bg-red-600/20 text-red-400 border border-red-600/30 px-3 py-2 rounded-xl text-xs font-extrabold hover:bg-red-600 hover:text-white transition flex items-center justify-center gap-1.5">
                     <i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج
@@ -1739,23 +1731,15 @@
                             class="bg-zinc-800 text-gold border border-zinc-700 px-2 py-2 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 hover:border-gold transition">
                             <i class="fa-solid fa-download"></i> <span id="btnBackup">نسخة JSON</span>
                         </button>
-                        <button onclick="exportSystemBackupPDF()"
-                            class="bg-red-600 text-white border border-red-500 px-2 py-2 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 hover:bg-red-500 transition">
-                            <i class="fa-solid fa-file-pdf"></i> <span id="btnBackupPDF">نسخة PDF</span>
-                        </button>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-1.5">
                         <label
                             class="bg-zinc-800 text-zinc-200 border border-zinc-700 px-2 py-2 rounded-xl text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1 hover:border-gold transition text-center">
                             <i class="fa-solid fa-upload"></i> <span id="btnRestore">استرجاع JSON</span>
                             <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
                         </label>
-                        <label
-                            class="bg-red-950/60 text-red-400 border border-red-700 px-2 py-2 rounded-xl text-[11px] font-bold cursor-pointer flex items-center justify-center gap-1 hover:bg-red-900 hover:text-white transition text-center">
-                            <i class="fa-solid fa-file-pdf"></i> <span id="btnRestorePDF">استعادة PDF</span>
-                            <input type="file" accept=".pdf" onchange="importBackupPDF(event)" class="hidden">
-                        </label>
+                        <button onclick="switchTab('profile')"
+                            class="bg-gold/20 text-gold border border-gold/40 px-2 py-2 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 hover:bg-gold/30 transition">
+                            <i class="fa-solid fa-user"></i> <span>صفحتي الشخصية</span>
+                        </button>
                     </div>
                 </div>
 
@@ -2897,7 +2881,7 @@
                                         الذكي</span>
                                 </h2>
                                 <p class="text-xs text-zinc-400 mt-0.5">اسحب وأفلت ملفات PDF متعددة لاستخراج الاسم
-                                    بالعربية، رقم الطلب، الجواز، وتاريخ الموافقة أو الحالة تلقائياً مع الحفظ في هذا المتصفح
+                                    بالعربية، رقم الطلب، الجواز، وتاريخ الموافقة أو الحالة تلقائياً مع الحفظ المباشر في قاعدة البيانات
                                 </p>
                             </div>
                         </div>
@@ -3496,6 +3480,64 @@
                     </div>
                 </section>
 
+                <!-- TAB: PERSONAL PROFILE -->
+                <section id="module-profile" class="tab-content hidden space-y-6">
+                    <div class="bg-cardbg border border-bordergold p-5 rounded-2xl shadow-xl">
+                        <h3 class="text-gold font-bold text-sm border-b border-zinc-800 pb-3 mb-4">
+                            <i class="fa-solid fa-user-circle ml-1"></i> صفحة المستخدم الشخصية
+                        </h3>
+                        <div class="grid grid-cols-1 lg:grid-cols-[220px_1fr] gap-6">
+                            <div class="text-center space-y-3">
+                                <img id="profileImagePreview" src="" alt="صورة المستخدم"
+                                    class="w-40 h-40 mx-auto rounded-full object-cover border-4 border-gold/60 bg-zinc-900">
+                                <div class="grid grid-cols-1 gap-2">
+                                    <label class="cursor-pointer bg-zinc-800 text-zinc-100 border border-zinc-700 px-3 py-2 rounded-xl text-xs font-bold">
+                                        <i class="fa-solid fa-camera ml-1"></i> تغيير الصورة
+                                        <input id="profileImageInput" type="file" accept="image/*" class="hidden" onchange="handleProfileImageChange(event)">
+                                    </label>
+                                    <button type="button" onclick="removeProfileImage()"
+                                        class="bg-red-950/60 text-red-300 border border-red-700 px-3 py-2 rounded-xl text-xs font-bold">
+                                        <i class="fa-solid fa-trash ml-1"></i> حذف الصورة
+                                    </button>
+                                </div>
+                            </div>
+                            <form id="profileForm" onsubmit="savePersonalProfile(event)" class="space-y-4">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs text-zinc-400 mb-1 font-bold">اسم المستخدم</label>
+                                        <input id="profileUsername" type="text" required
+                                            class="w-full bg-zinc-900 border border-zinc-700 rounded-xl p-3 text-sm text-zinc-100">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs text-zinc-400 mb-1 font-bold">الاسم الكامل</label>
+                                        <input id="profileFullName" type="text" required
+                                            class="w-full bg-zinc-900 border border-zinc-700 rounded-xl p-3 text-sm text-zinc-100">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs text-zinc-400 mb-1 font-bold">البريد الإلكتروني</label>
+                                        <input id="profileEmail" type="email"
+                                            class="w-full bg-zinc-900 border border-zinc-700 rounded-xl p-3 text-sm text-zinc-100">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs text-zinc-400 mb-1 font-bold">رقم الهاتف</label>
+                                        <input id="profilePhone" type="tel"
+                                            class="w-full bg-zinc-900 border border-zinc-700 rounded-xl p-3 text-sm text-zinc-100">
+                                    </div>
+                                    <div class="sm:col-span-2">
+                                        <label class="block text-xs text-zinc-400 mb-1 font-bold">كلمة المرور الجديدة</label>
+                                        <input id="profilePassword" type="password" minlength="6" autocomplete="new-password"
+                                            placeholder="اتركها فارغة للإبقاء على كلمة المرور الحالية"
+                                            class="w-full bg-zinc-900 border border-zinc-700 rounded-xl p-3 text-sm text-zinc-100">
+                                    </div>
+                                </div>
+                                <button type="submit" class="gold-gradient-bg text-black font-black px-5 py-3 rounded-xl text-sm">
+                                    <i class="fa-solid fa-floppy-disk ml-1"></i> حفظ التعديلات
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </section>
+
                 <!-- TAB 4: USERS MANAGEMENT -->
                 <section id="module-users" class="tab-content hidden space-y-6">
                     <div class="bg-cardbg border border-bordergold p-5 rounded-2xl shadow-xl space-y-4">
@@ -3509,13 +3551,13 @@
                             <span id="managerPortalIdentityText"></span>
                         </div>
                         <p class="rounded-xl border border-amber-500/30 bg-amber-950/20 p-3 text-xs leading-6 text-amber-100">
-                            ملفات الحسابات محفوظة محليًا في هذا المتصفح، ولا تُنشئ حسابات Firebase أو تغيّر كلمات المرور السحابية.
+                            تتم إدارة الحسابات ومزامنتها مباشرة عبر Firebase Realtime Database.
                         </p>
 
                         <form id="userForm" onsubmit="handleSaveUser(event)"
                             class="bg-darkbg p-4 rounded-xl border border-zinc-800 space-y-3">
                             <input type="hidden" id="userEditOriginalName" value="">
-                            <div class="grid grid-cols-1 sm:grid-cols-6 gap-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-7 gap-3">
                                 <div>
                                     <label class="block text-xs text-zinc-400 mb-1 font-bold">اسم المستخدم</label>
                                     <input type="text" id="manageUsername" required
@@ -3533,6 +3575,12 @@
                                     <input type="tel" id="managePhone" maxlength="40" inputmode="tel" autocomplete="tel"
                                         class="w-full bg-zinc-900 border border-zinc-700 rounded p-2 text-xs text-zinc-100"
                                         placeholder="رقم الهاتف">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-zinc-400 mb-1 font-bold">البريد الإلكتروني</label>
+                                    <input type="email" id="manageEmail" maxlength="160" autocomplete="email"
+                                        class="w-full bg-zinc-900 border border-zinc-700 rounded p-2 text-xs text-zinc-100"
+                                        placeholder="البريد الإلكتروني">
                                 </div>
                                 <div>
                                     <label id="managePasswordLabel" class="block text-xs text-zinc-400 mb-1 font-bold">كلمة المرور</label>
@@ -3581,6 +3629,8 @@
                                         <th>اسم المستخدم</th>
                                         <th>الصلاحية والوظيفة</th>
                                         <th>الفرع التابع له</th>
+                                        <th>البريد والهاتف</th>
+                                        <th>كلمة المرور</th>
                                         <th>الحالة</th>
                                         <th>إجراءات</th>
                                     </tr>
@@ -3598,7 +3648,7 @@
                             <h2 id="lblBarcodeHeader" class="text-xl font-black text-zinc-100">رمز QR والتحقق من الصعود</h2>
                             <p id="lblBarcodeDescription" class="text-xs text-zinc-400 mt-1">أنشئ رمز التذكرة أو امسحه لتسجيل صعود الراكب ضمن سجل التذكرة.</p>
                         </div>
-                        <span id="lblBarcodeConnection" class="rounded-full border border-emerald-500/30 bg-emerald-950/30 px-3 py-1.5 text-xs text-emerald-300">مرتبط بسجل التذاكر المحلي</span>
+                        <span id="lblBarcodeConnection" class="rounded-full border border-emerald-500/30 bg-emerald-950/30 px-3 py-1.5 text-xs text-emerald-300">مرتبط بسجل التذاكر المباشر</span>
                     </div>
                     <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
                         <div id="ticketQrCard" class="rounded-2xl border border-bordergold bg-cardbg p-5">
@@ -3650,7 +3700,7 @@
                             <p id="ticketCheckInMessage" class="mt-3 min-h-6 text-center text-sm font-bold text-zinc-300" role="status" aria-live="polite"></p>
                             <p id="lblBarcodeCameraHint" class="mt-2 text-[11px] leading-5 text-zinc-500">
                                 يدعم QR وAztec وData Matrix وPDF417 ورموز Code 128 وCode 39 وEAN وUPC وITF وCodabar.
-                                يحتاج تشغيل الكاميرا إلى HTTPS ويحفظ الصعود داخل بيانات هذا المتصفح.
+                                يحتاج تشغيل الكاميرا إلى HTTPS ويحفظ الصعود مباشرة في Firebase.
                             </p>
                         </div>
                     </div>
@@ -3674,7 +3724,7 @@
     <!-- Application logic -->
     <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js';
-import { getDatabase, ref, set, onValue } from 'https://www.gstatic.com/firebasejs/13.2.0/firebase-database.js';
+import { getDatabase, ref, get, set, update, push, onValue } from 'https://www.gstatic.com/firebasejs/13.2.0/firebase-database.js';
 
 const firebaseConfig = Object.freeze({
     apiKey: 'AIzaSyDn_hCdQCHygTCC9J-Ra53vEDbk365efzo',
@@ -3723,9 +3773,6 @@ let hasInitializedSystemSync = false;
 
 async function loadBundledSystemData() {
     try {
-        const stored = JSON.parse(localStorage.getItem(DB_STORAGE_KEY) || 'null');
-        if (stored && typeof stored === 'object') return;
-
         const response = await fetch('./data.json', { cache: 'no-store' });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
@@ -3748,7 +3795,6 @@ async function loadBundledSystemData() {
             transitVisas: Array.isArray(bundled.transitVisas) ? bundled.transitVisas : []
         };
         validateAndRepairDB();
-        localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(db));
     } catch (error) {
         console.warn('تعذر تحميل بيانات data.json الأولية:', error);
     }
@@ -3757,7 +3803,7 @@ async function loadBundledSystemData() {
 function persistSystemDBToFirebase() {
     saveSystemData(db).catch(error => {
         console.error('تعذر مزامنة بيانات النظام مع Firebase:', error);
-        showAppMessage('تعذر مزامنة البيانات مع Firebase. ستبقى البيانات محفوظة محلياً.');
+        showAppMessage('تعذر مزامنة البيانات مع Firebase. لم يتم حفظ التغيير.');
     });
 }
 
@@ -3783,13 +3829,6 @@ function applyRemoteSystemData(records) {
             }, null));
     if (!latestRecord) return;
 
-    const localUpdatedAt = Number(db._lastUpdated) || 0;
-    const remoteUpdatedAt = Number(latestRecord._lastUpdated) || 0;
-    if (localUpdatedAt > remoteUpdatedAt) {
-        persistSystemDBToFirebase();
-        return;
-    }
-
     isApplyingRemoteSystemData = true;
     try {
         db = {
@@ -3806,7 +3845,6 @@ function applyRemoteSystemData(records) {
             transitVisas: normalizeArray(latestRecord.transitVisas)
         };
         validateAndRepairDB();
-        localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(db));
         refreshUI();
         checkAutoDownloadFromUrl();
     } catch (error) {
@@ -3893,7 +3931,10 @@ function normalizeUserProfile(profile, uid) {
             || profile.branchId
             || 'فرع عجمان',
         active: profile.active === true,
-        hidden: profile.hidden === true
+        hidden: profile.hidden === true,
+        email: String(profile.email || '').trim(),
+        phone: String(profile.phone || '').trim(),
+        photoBase64: String(profile.photoBase64 || '')
     };
 }
 
@@ -3908,7 +3949,9 @@ function serializeUserProfile(profile) {
         branchId: branchCode,
         active: profile.active !== false,
         hidden: profile.hidden === true,
+        email: String(profile.email || '').trim(),
         phone: String(profile.phone || '').trim(),
+        photoBase64: String(profile.photoBase64 || ''),
         passwordHash: profile.passwordHash || null
     };
 }
@@ -3929,14 +3972,7 @@ const INITIAL_ACCOUNTS = [
 ];
 
 async function loadLocalUsers() {
-    let stored = null;
-    try { stored = JSON.parse(localStorage.getItem(USERS_STORAGE_KEY) || 'null'); }
-    catch (error) { console.warn('تعذر قراءة الحسابات المحفوظة:', error); }
-
-    const accountsVersion = localStorage.getItem(USERS_ACCOUNTS_VERSION_KEY);
-    systemUsers = accountsVersion === USERS_ACCOUNTS_VERSION && Array.isArray(stored) && stored.length
-        ? stored.map((profile, index) => normalizeUserProfile(profile, profile.uid || `local_${index}`))
-        : INITIAL_ACCOUNTS.map(profile => normalizeUserProfile(profile, profile.uid));
+    systemUsers = INITIAL_ACCOUNTS.map(profile => normalizeUserProfile(profile, profile.uid));
 
     try {
         const response = await fetch('./data.json', { cache: 'no-store' });
@@ -3972,12 +4008,22 @@ async function loadLocalUsers() {
     }
 
     try {
-        localStorage.setItem(USERS_ACCOUNTS_VERSION_KEY, USERS_ACCOUNTS_VERSION);
-        localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(
-            systemUsers.map(user => ({ uid: user.uid, ...serializeUserProfile(user) }))
-        ));
+        const usersRef = ref(firebaseDatabase, 'system/users');
+        const snapshot = await get(usersRef);
+        if (snapshot.exists()) {
+            const remoteUsers = snapshot.val();
+            const usersArray = Array.isArray(remoteUsers) ? remoteUsers : Object.values(remoteUsers || {});
+            if (usersArray.length) {
+                systemUsers = usersArray.map((profile, index) =>
+                    normalizeUserProfile(profile, profile.uid || `firebase_${index}`)
+                );
+            }
+        } else {
+            await set(usersRef, systemUsers.map(user => ({ uid: user.uid, ...serializeUserProfile(user) })));
+        }
     } catch (error) {
-        console.warn('تعذر حفظ الحسابات الداخلية:', error);
+        console.warn('تعذر مزامنة الحسابات من Firebase:', error);
+        showAppMessage('تعذر تحميل الحسابات من Firebase.');
     }
     systemUsersLoaded = true;
 }
@@ -4035,7 +4081,7 @@ const translations = {
         lgSub: 'أدخل بيانات الحساب المعتمدة للوصول للوحة التحكم',
         lgUserLbl: 'اسم المستخدم', loginUser: 'اسم المستخدم', lgPassLbl: 'كلمة المرور', lgBtn: 'دخول النظام',
         headTitle: 'شركة وادي بناء للنقل الدولي', headSub: 'النظام الموحد الشامل',
-        btnBackup: 'نسخة JSON', btnBackupPDF: 'نسخة احتياطية PDF', btnRestore: 'استرجاع JSON', btnRestorePDF: 'استعادة من PDF',
+        btnBackup: 'نسخة JSON', btnRestore: 'استرجاع JSON',
         tDashboard: 'لوحة التحكم', tPassengers: 'التذاكر والركاب', tCargo: 'فواتير الشحن', tFin: 'الإدارة المالية',
         tInvoiceManagement: 'إدارة التذاكر والفواتير',
         invoiceManagementHeader: 'إدارة التذاكر وفواتير الشحن',
@@ -4080,7 +4126,7 @@ const translations = {
         lblBarcodeNav: 'رمز QR والتحقق من الصعود',
         lblBarcodeHeader: 'رمز QR والتحقق من الصعود',
         lblBarcodeDescription: 'أنشئ رمز التذكرة أو امسحه لتسجيل صعود الراكب ضمن سجل التذكرة.',
-        lblBarcodeConnection: 'مرتبط بسجل التذاكر المحلي',
+        lblBarcodeConnection: 'مرتبط بسجل التذاكر المباشر',
         lblQrGenerateTitle: 'إصدار رمز QR للتذكرة', ticketQrNumber: 'أدخل رقم التذكرة',
         lblQrGenerateButton: 'إنشاء QR', lblQrPrintSubtitle: 'بوليصة تذكرة سفر — امسح الرمز للتحقق عند الباص',
         lblQrPrintId: 'رقم التذكرة:', lblQrPrintName: 'اسم المسافر:', lblQrPrintRoute: 'المسار:',
@@ -4089,7 +4135,7 @@ const translations = {
         lblBarcodeStartCamera: 'تشغيل الكاميرا', lblBarcodeStopCamera: 'إيقاف الكاميرا',
         lblBarcodeManualLabel: 'أو أدخل رقم التذكرة يدويًا', ticketCheckInCode: 'رقم التذكرة',
         lblBarcodeCheckInButton: 'تحقق وسجّل',
-        lblBarcodeCameraHint: 'يحتاج تشغيل الكاميرا إلى HTTPS أو localhost. تحفظ حالة الصعود في بيانات هذا المتصفح.',
+        lblBarcodeCameraHint: 'يحتاج تشغيل الكاميرا إلى HTTPS أو localhost. تحفظ حالة الصعود مباشرة في Firebase.',
         lblCheckInTicket: 'رقم التذكرة', lblCheckInPassenger: 'اسم الراكب', lblCheckInTrip: 'الرحلة',
         lblCheckInTime: 'وقت الصعود', lblCheckInEmployee: 'الموظف',
         searchPh: 'بحث ذكي: رقم البوليصة، اسم العميل، أو الصنف...', btnResetSearch: 'إلغاء',
@@ -4103,7 +4149,7 @@ const translations = {
         lgSub: 'Enter approved credentials to access the control panel',
         lgUserLbl: 'Username', loginUser: 'Username', lgPassLbl: 'Password', lgBtn: 'Login',
         headTitle: 'Wadi Bina Overland Transport', headSub: 'Comprehensive Unified System',
-        btnBackup: 'JSON Backup', btnBackupPDF: 'PDF Backup', btnRestore: 'Restore JSON', btnRestorePDF: 'Restore PDF',
+        btnBackup: 'JSON Backup', btnRestore: 'Restore JSON',
         tDashboard: 'Dashboard', tPassengers: 'Tickets & Passengers', tCargo: 'Cargo Invoices', tFin: 'Financial Management',
         tInvoiceManagement: 'Ticket & Invoice Management',
         invoiceManagementHeader: 'Ticket and Cargo Invoice Management',
@@ -4329,7 +4375,6 @@ async function activateAuthenticatedUser(profileUid) {
     if (profile.active !== true) throw new Error('هذا الحساب موقوف أو غير مفعّل.');
     currentUser = { ...profile };
     activeAuthUid = profileUid;
-    sessionStorage.setItem('wadiBanaActiveUid', profileUid);
     document.getElementById('appMessage')?.classList.add('hidden');
     document.getElementById('loginOverlay')?.classList.add('hidden');
     updateUserBadge();
@@ -4373,9 +4418,102 @@ async function handleLogin(event) {
 function handleLogout() {
     currentUser = null;
     activeAuthUid = null;
-    sessionStorage.removeItem('wadiBanaActiveUid');
     document.getElementById('loginOverlay')?.classList.remove('hidden');
     updateUserBadge();
+}
+
+function loadPersonalProfile() {
+    if (!currentUser) return;
+    document.getElementById('profileUsername').value = currentUser.username || '';
+    document.getElementById('profileFullName').value = currentUser.fullName || currentUser.username || '';
+    document.getElementById('profileEmail').value = currentUser.email || '';
+    document.getElementById('profilePhone').value = currentUser.phone || '';
+    document.getElementById('profilePassword').value = '';
+    const preview = document.getElementById('profileImagePreview');
+    preview.src = currentUser.photoBase64 || './assets/images/wadi-bina-logo.jpeg';
+}
+
+function handleProfileImageChange(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+        alert('اختر ملف صورة صالحاً.');
+        event.target.value = '';
+        return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+        alert('يجب ألا يتجاوز حجم الصورة 2 ميجابايت.');
+        event.target.value = '';
+        return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+        document.getElementById('profileImagePreview').src = reader.result;
+        document.getElementById('profileImagePreview').dataset.pendingPhoto = reader.result;
+    };
+    reader.readAsDataURL(file);
+}
+
+function removeProfileImage() {
+    const preview = document.getElementById('profileImagePreview');
+    preview.src = './assets/images/wadi-bina-logo.jpeg';
+    preview.dataset.pendingPhoto = '';
+}
+
+async function savePersonalProfile(event) {
+    event?.preventDefault();
+    if (!currentUser || !activeAuthUid) return;
+    const username = document.getElementById('profileUsername').value.trim();
+    const fullName = document.getElementById('profileFullName').value.trim();
+    const email = document.getElementById('profileEmail').value.trim();
+    const phone = document.getElementById('profilePhone').value.trim();
+    const password = document.getElementById('profilePassword').value;
+    if (!username || !fullName) {
+        alert('اسم المستخدم والاسم الكامل مطلوبان.');
+        return;
+    }
+    if (password && password.length < 6) {
+        alert('كلمة المرور يجب ألا تقل عن 6 أحرف.');
+        return;
+    }
+    if (systemUsers.some(user =>
+        user.uid !== activeAuthUid &&
+        String(user.username).trim().toLocaleLowerCase('ar') === username.toLocaleLowerCase('ar')
+    )) {
+        alert('اسم المستخدم مستخدم لحساب آخر.');
+        return;
+    }
+
+    const preview = document.getElementById('profileImagePreview');
+    const photoChanged = Object.prototype.hasOwnProperty.call(preview.dataset, 'pendingPhoto');
+    const users = systemUsers.map(user => {
+        if (user.uid !== activeAuthUid) return user;
+        const updated = {
+            ...user,
+            username,
+            fullName,
+            email,
+            phone
+        };
+        if (photoChanged) updated.photoBase64 = preview.dataset.pendingPhoto || '';
+        return updated;
+    });
+    const targetIndex = users.findIndex(user => user.uid === activeAuthUid);
+    if (password) users[targetIndex].passwordHash = await hashPassword(password);
+
+    try {
+        systemUsers = users;
+        await persistLocalUsers();
+        await writeUserAuditLog('UPDATE_PROFILE', username, { email, phone });
+        currentUser = { ...users[targetIndex] };
+        delete preview.dataset.pendingPhoto;
+        document.getElementById('profilePassword').value = '';
+        updateUserBadge();
+        alert('تم حفظ التعديلات الشخصية بنجاح.');
+    } catch (error) {
+        console.error('Personal profile update failed:', error);
+        alert(error.message || 'تعذر حفظ الملف الشخصي.');
+    }
 }
 
 function showAppMessage(message) {
@@ -4556,10 +4694,9 @@ function normalizeArray(value) {
 
 function persistLocalUsers() {
     const payload = systemUsers.map(user => ({ uid: user.uid, ...serializeUserProfile(user) }));
-    localStorage.setItem(USERS_ACCOUNTS_VERSION_KEY, USERS_ACCOUNTS_VERSION);
-    localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(payload));
     systemUsersLoaded = true;
     if (currentTab === 'users') renderUsersTable();
+    return set(ref(firebaseDatabase, 'system/users'), payload);
 }
 
 function saveLocalUsers(users) {
@@ -4570,12 +4707,7 @@ function saveLocalUsers(users) {
         return Promise.reject(new Error('تعذر حفظ مستخدم دون معرّف داخلي صالح.'));
     }
     systemUsers = users;
-    try {
-        persistLocalUsers();
-        return Promise.resolve(true);
-    } catch (error) {
-        return Promise.reject(error);
-    }
+    return persistLocalUsers();
 }
 
 function writeUserAuditLog(action, targetUsername, details = {}) {
@@ -4589,45 +4721,20 @@ function writeUserAuditLog(action, targetUsername, details = {}) {
         details,
         timestamp: Date.now()
     };
-    try {
-        const logs = JSON.parse(localStorage.getItem(AUDIT_STORAGE_KEY) || '[]');
-        logs.push(entry);
-        localStorage.setItem(AUDIT_STORAGE_KEY, JSON.stringify(logs.slice(-500)));
-        return Promise.resolve(true);
-    } catch (error) {
-        console.warn('تعذر تسجيل حركة إدارة المستخدمين:', error);
-        return Promise.resolve(false);
-    }
+    return push(ref(firebaseDatabase, 'system/audit'), entry)
+        .then(() => true)
+        .catch(error => {
+            console.warn('تعذر تسجيل حركة إدارة المستخدمين في Firebase:', error);
+            return false;
+        });
 }
 
 function loadLocalDB() {
-    try {
-        const stored = JSON.parse(localStorage.getItem(DB_STORAGE_KEY) || 'null');
-        if (stored && typeof stored === 'object') {
-            db = {
-                ...db,
-                ...stored,
-                buses: normalizeArray(stored.buses),
-                trips: normalizeArray(stored.trips),
-                drivers: normalizeArray(stored.drivers),
-                employees: normalizeArray(stored.employees),
-                passengers: normalizeArray(stored.passengers),
-                cargo: normalizeArray(stored.cargo),
-                vouchers: normalizeArray(stored.vouchers),
-                debtInvoices: normalizeArray(stored.debtInvoices),
-                transitVisas: normalizeArray(stored.transitVisas)
-            };
-        }
-        validateAndRepairDB();
-    } catch (error) {
-        console.error('تعذر تحميل البيانات المحفوظة محلياً:', error);
-        showAppMessage('تعذر تحميل البيانات المحفوظة في هذا المتصفح.');
-    }
     refreshUI();
     checkAutoDownloadFromUrl();
     listensystem(applyRemoteSystemData, error => {
         console.error('تعذر قراءة بيانات النظام من Firebase:', error);
-        showAppMessage('تعذر الاتصال ببيانات Firebase. ستبقى البيانات محفوظة محلياً.');
+        showAppMessage('تعذر الاتصال ببيانات Firebase.');
     });
 }
 
@@ -4635,46 +4742,24 @@ function saveDB(forceImmediate = false) {
     calculateNextSequenceNumbers();
     db._lastUpdated = Date.now();
     if (isMahmoud()) db._lastMahmoudOverride = Date.now();
-    try {
-        localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(db));
-        if (!isApplyingRemoteSystemData) persistSystemDBToFirebase();
-    } catch (error) {
-        console.error('تعذر حفظ البيانات في هذا المتصفح:', error);
-        showAppMessage('تعذر حفظ البيانات محلياً. قد تكون مساحة المتصفح ممتلئة.');
-    }
+    if (!isApplyingRemoteSystemData) persistSystemDBToFirebase();
 }
-let forcedDeviceMode = 'auto';
-
 function detectAndApplyDeviceLayout() {
     const root = document.getElementById('htmlRoot');
-    const label = document.getElementById('deviceModeLabel');
-    const btn = document.getElementById('deviceModeBtn');
     const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
     const isSmallScreen = window.innerWidth <= 820;
-    const useMobile = forcedDeviceMode === 'mobile' || (forcedDeviceMode === 'auto' && (isMobileUA || isSmallScreen));
+    const useMobile = isMobileUA || isSmallScreen;
 
     if (useMobile) {
         root.classList.add('device-mobile');
         root.classList.remove('device-desktop');
-        if (label) label.innerText = 'وضع الأندرويد';
-        if (btn) btn.innerHTML = '<i class="fa-brands fa-android"></i> <span id="deviceModeLabel">وضع الأندرويد</span>';
     } else {
         root.classList.add('device-desktop');
         root.classList.remove('device-mobile');
-        if (label) label.innerText = 'وضع الديسك توب';
-        if (btn) btn.innerHTML = '<i class="fa-solid fa-desktop"></i> <span id="deviceModeLabel">وضع الديسك توب</span>';
     }
 }
 
-function toggleDeviceLayoutMode() {
-    const root = document.getElementById('htmlRoot');
-    forcedDeviceMode = root.classList.contains('device-mobile') ? 'desktop' : 'mobile';
-    detectAndApplyDeviceLayout();
-}
-
-window.addEventListener('resize', () => {
-    if (forcedDeviceMode === 'auto') detectAndApplyDeviceLayout();
-});
+window.addEventListener('resize', detectAndApplyDeviceLayout);
 
 function toggleSidebar() {
     const sidebar = document.getElementById('appSidebar');
@@ -4716,7 +4801,7 @@ const inlineHandlerNames = [
     'resetPassengerForm', 'resetTransitForm', 'resetTripForm', 'resetUserForm',
     'sendCargoReceiverWhatsApp', 'sendTripReminderWhatsApp',
     'switchFinancialSubTab', 'switchTab', 'switchTripDetailsBranch',
-    'toggleDeviceLayoutMode', 'toggleLanguage', 'toggleManualTransitForm',
+    'toggleLanguage', 'toggleManualTransitForm',
     'toggleSidebar', 'updateReportingTimeAutomatically'
 ];
 
@@ -4750,45 +4835,13 @@ window.onload = async function () {
     await loadBundledSystemData();
     await loadLocalUsers();
     loadLocalDB();
-    const savedUid = sessionStorage.getItem('wadiBanaActiveUid');
-    if (savedUid) {
-        activateAuthenticatedUser(savedUid).catch(() => {
-            sessionStorage.removeItem('wadiBanaActiveUid');
-            updateUserBadge();
-        });
-    } else {
-        updateUserBadge();
-    }
+    updateUserBadge();
     switchTab(getSpaTabFromLocation(), false);
 };
 
 let autoDownloadHandled = false;
 function checkAutoDownloadFromUrl() {
-    if (autoDownloadHandled) return;
-    const params = new URLSearchParams(window.location.search);
-    const dlType = params.get('dl');
-    const dlId = params.get('id');
-    if (!dlType || !dlId) return;
-
-    if (dlType === 'ticket') {
-        const tkt = (db.passengers || []).find(x => String(x.id) === String(dlId));
-        if (tkt) {
-            autoDownloadHandled = true;
-            previewTicketImage(tkt.id);
-            setTimeout(() => {
-                downloadCapturedImage('ticketCaptureArea', getTicketFileName(tkt));
-            }, 700);
-        }
-    } else if (dlType === 'cargo') {
-        const crg = (db.cargo || []).find(x => String(x.id) === String(dlId));
-        if (crg) {
-            autoDownloadHandled = true;
-            previewCargoImage(crg.id);
-            setTimeout(() => {
-                downloadCapturedImage('cargoCaptureArea', getCargoFileName(crg));
-            }, 700);
-        }
-    }
+    return;
 }
 
 function switchTab(tabId, updateHistory = true) {
@@ -4811,6 +4864,7 @@ function switchTab(tabId, updateHistory = true) {
     if (activeBtn) {
         activeBtn.className = "tab-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-bold transition gold-gradient-bg text-black shadow text-right";
     }
+    if (tabId === 'profile') loadPersonalProfile();
     if (updateHistory) {
         const nextHash = `#/${tabId}`;
         if (window.location.hash !== nextHash) history.pushState({ tab: tabId }, '', nextHash);
@@ -4827,6 +4881,7 @@ function getSpaTabFromLocation() {
         visas: 'transit',
         transit: 'transit',
         barcode: 'barcode',
+        profile: 'profile',
         drivers: 'drivers',
         buses: 'buses',
         trips: 'trips',
@@ -4878,6 +4933,7 @@ function refreshUI() {
     if (currentTab === 'users' && canModifyFinancialsOrAccounts()) {
         renderUsersTable();
     }
+    if (currentTab === 'profile') loadPersonalProfile();
 }
 
 const CARGO_DELIVERY_STATUSES = ['جديد', 'تم الشحن', 'في مكتب عدن', 'في مكتب عجمان', 'في مكتب بني ياس'];
@@ -6538,7 +6594,6 @@ function handleSavePassenger(e) {
         resetPassengerForm();
         refreshUI();
         previewTicketImage(tktId);
-        setTimeout(() => { downloadCapturedImage('ticketCaptureArea', getTicketFileName()); }, 600);
     } else {
         const newPassenger = {
             id: tktId,
@@ -6568,7 +6623,6 @@ function handleSavePassenger(e) {
         resetPassengerForm();
         refreshUI();
         previewTicketImage(tktId);
-        setTimeout(() => { downloadCapturedImage('ticketCaptureArea', getTicketFileName()); }, 600);
     }
 }
 
@@ -6993,7 +7047,6 @@ function handleSaveCargo(e) {
         resetCargoForm();
         refreshUI();
         previewCargoImage(cId);
-        setTimeout(() => { downloadCapturedImage('cargoCaptureArea', getCargoFileName()); }, 600);
     } else {
         const newCargo = {
             id: cId,
@@ -7021,7 +7074,6 @@ function handleSaveCargo(e) {
         resetCargoForm();
         refreshUI();
         previewCargoImage(cId);
-        setTimeout(() => { downloadCapturedImage('cargoCaptureArea', getCargoFileName()); }, 600);
     }
 }
 
@@ -7224,174 +7276,57 @@ function handleTransitPdfFiles(e) {
     e.target.value = '';
 }
 
-const TRANSIT_PDF_DB_NAME = 'wadi_bana_visa_pdfs_db';
-const TRANSIT_PDF_STORE_NAME = 'visa_pdfs';
 let currentActivePdfUrl = null;
 
-function openTransitPdfDatabase() {
-    return new Promise((resolve, reject) => {
-        const request = indexedDB.open(TRANSIT_PDF_DB_NAME, 1);
-        request.onupgradeneeded = event => {
-            const database = event.target.result;
-            if (!database.objectStoreNames.contains(TRANSIT_PDF_STORE_NAME)) {
-                database.createObjectStore(TRANSIT_PDF_STORE_NAME, { keyPath: 'id' });
-            }
-        };
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => reject(request.error || new Error('تعذر فتح مساحة حفظ ملفات PDF.'));
-        request.onblocked = () => reject(new Error('تعذر فتح مساحة ملفات PDF بسبب اتصال قاعدة بيانات مفتوح.'));
-    });
-}
-
 async function saveTransitPdfBlob(visaId, fileBlob, fileName) {
-    const database = await openTransitPdfDatabase();
-    return new Promise((resolve, reject) => {
-        let transaction;
-        try {
-            transaction = database.transaction(TRANSIT_PDF_STORE_NAME, 'readwrite');
-            transaction.objectStore(TRANSIT_PDF_STORE_NAME).put({
-                id: String(visaId),
-                blob: fileBlob,
-                fileName: fileName || `visa_${visaId}.pdf`,
-                savedAt: new Date().toISOString()
-            });
-        } catch (error) {
-            database.close();
-            reject(error);
-            return;
-        }
-        transaction.oncomplete = () => {
-            database.close();
-            resolve(true);
-        };
-        transaction.onerror = () => {
-            database.close();
-            reject(transaction.error || new Error('تعذر حفظ ملف PDF.'));
-        };
-        transaction.onabort = () => {
-            database.close();
-            reject(transaction.error || new Error('تم إلغاء حفظ ملف PDF.'));
-        };
+    const bytes = new Uint8Array(await fileBlob.arrayBuffer());
+    let binary = '';
+    const chunkSize = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunkSize) {
+        binary += String.fromCharCode(...bytes.subarray(i, i + chunkSize));
+    }
+    await set(ref(firebaseDatabase, `system/transitPdfs/${String(visaId)}`), {
+        id: String(visaId),
+        base64: btoa(binary),
+        fileName: fileName || `visa_${visaId}.pdf`,
+        savedAt: new Date().toISOString()
     });
+    return true;
 }
 
 async function getTransitPdfRecord(visaId) {
-    const database = await openTransitPdfDatabase();
-    return new Promise((resolve, reject) => {
-        let transaction;
-        try {
-            transaction = database.transaction(TRANSIT_PDF_STORE_NAME, 'readonly');
-            const request = transaction.objectStore(TRANSIT_PDF_STORE_NAME).get(String(visaId));
-            request.onsuccess = () => resolve(request.result || null);
-            request.onerror = () => reject(request.error || new Error('تعذر قراءة ملف PDF.'));
-        } catch (error) {
-            database.close();
-            reject(error);
-            return;
-        }
-        transaction.oncomplete = () => database.close();
-        transaction.onerror = () => {
-            database.close();
-            reject(transaction.error || new Error('تعذر قراءة ملف PDF.'));
-        };
-        transaction.onabort = () => {
-            database.close();
-            reject(transaction.error || new Error('تم إلغاء قراءة ملف PDF.'));
-        };
-    });
+    const snapshot = await get(ref(firebaseDatabase, `system/transitPdfs/${String(visaId)}`));
+    if (!snapshot.exists()) return null;
+    const record = snapshot.val();
+    if (!record.base64) return record;
+    const binary = atob(record.base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return { ...record, blob: new Blob([bytes], { type: 'application/pdf' }) };
 }
 
 async function deleteTransitPdfRecord(visaId) {
-    const database = await openTransitPdfDatabase();
-    return new Promise((resolve, reject) => {
-        let transaction;
-        try {
-            transaction = database.transaction(TRANSIT_PDF_STORE_NAME, 'readwrite');
-            transaction.objectStore(TRANSIT_PDF_STORE_NAME).delete(String(visaId));
-        } catch (error) {
-            database.close();
-            reject(error);
-            return;
-        }
-        transaction.oncomplete = () => {
-            database.close();
-            resolve();
-        };
-        transaction.onerror = () => {
-            database.close();
-            reject(transaction.error || new Error('تعذر حذف ملف PDF.'));
-        };
-        transaction.onabort = () => {
-            database.close();
-            reject(transaction.error || new Error('تم إلغاء حذف ملف PDF.'));
-        };
-    });
+    await set(ref(firebaseDatabase, `system/transitPdfs/${String(visaId)}`), null);
 }
 
 async function moveTransitPdfRecord(oldId, newId) {
-    const database = await openTransitPdfDatabase();
-    return new Promise((resolve, reject) => {
-        let transaction;
-        let foundRecord = false;
-        try {
-            transaction = database.transaction(TRANSIT_PDF_STORE_NAME, 'readwrite');
-            const store = transaction.objectStore(TRANSIT_PDF_STORE_NAME);
-            const request = store.get(String(oldId));
-            request.onsuccess = () => {
-                if (!request.result) return;
-                foundRecord = true;
-                store.put({ ...request.result, id: String(newId) });
-                store.delete(String(oldId));
-            };
-            request.onerror = () => transaction.abort();
-        } catch (error) {
-            database.close();
-            reject(error);
-            return;
-        }
-        transaction.oncomplete = () => {
-            database.close();
-            resolve(foundRecord);
-        };
-        transaction.onerror = () => {
-            database.close();
-            reject(transaction.error || new Error('تعذر نقل ملف PDF إلى رقم السجل الجديد.'));
-        };
-        transaction.onabort = () => {
-            database.close();
-            reject(transaction.error || new Error('تم إلغاء نقل ملف PDF.'));
-        };
+    const record = await getTransitPdfRecord(oldId);
+    if (!record) return false;
+    await set(ref(firebaseDatabase, `system/transitPdfs/${String(newId)}`), {
+        ...record,
+        id: String(newId),
+        blob: undefined
     });
+    await deleteTransitPdfRecord(oldId);
+    return true;
 }
 
 async function deleteTransitPdfRecords(visaIds) {
     const ids = [...new Set((visaIds || []).filter(id => id !== undefined && id !== null).map(String))];
     if (!ids.length) return;
-    const database = await openTransitPdfDatabase();
-    return new Promise((resolve, reject) => {
-        let transaction;
-        try {
-            transaction = database.transaction(TRANSIT_PDF_STORE_NAME, 'readwrite');
-            const store = transaction.objectStore(TRANSIT_PDF_STORE_NAME);
-            ids.forEach(id => store.delete(id));
-        } catch (error) {
-            database.close();
-            reject(error);
-            return;
-        }
-        transaction.oncomplete = () => {
-            database.close();
-            resolve();
-        };
-        transaction.onerror = () => {
-            database.close();
-            reject(transaction.error || new Error('تعذر حذف ملفات PDF المرتبطة بالسجلات.'));
-        };
-        transaction.onabort = () => {
-            database.close();
-            reject(transaction.error || new Error('تم إلغاء حذف ملفات PDF المرتبطة بالسجلات.'));
-        };
-    });
+    const updates = {};
+    ids.forEach(id => { updates[`system/transitPdfs/${id}`] = null; });
+    await update(ref(firebaseDatabase), updates);
 }
 
 async function viewSavedVisaPdf(id) {
@@ -7406,7 +7341,7 @@ async function viewSavedVisaPdf(id) {
         return;
     }
     if (!pdfRecord || !pdfRecord.blob) {
-        alert('ملف PDF غير موجود في هذا المتصفح. يمكنك معاينة النص المستخرج أو إعادة إرفاق الملف.');
+        alert('ملف PDF غير موجود في قاعدة البيانات. يمكنك معاينة النص المستخرج أو إعادة إرفاق الملف.');
         return;
     }
 
@@ -7609,7 +7544,7 @@ async function processTransitPdfFileList(fileList) {
                     hasSavedPdf = await saveTransitPdfBlob(nextId, file, file.name);
                 } catch (error) {
                     pdfSaveFailures++;
-                    console.error('تعذر حفظ ملف PDF محليًا:', file.name, error);
+                    console.error('تعذر حفظ ملف PDF في Firebase:', file.name, error);
                 }
                 const newVisa = {
                     id: nextId,
@@ -7650,7 +7585,7 @@ async function processTransitPdfFileList(fileList) {
         alert(`تم تحليل واستخراج بيانات (${addedCount}) مستند بنجاح!`);
     }
     if (pdfSaveFailures > 0) {
-        alert(`تم استخراج البيانات، لكن تعذر حفظ ملف PDF محليًا لعدد ${pdfSaveFailures} من الملفات.`);
+        alert(`تم استخراج البيانات، لكن تعذر حفظ ملف PDF في Firebase لعدد ${pdfSaveFailures} من الملفات.`);
     }
 }
 
@@ -7763,7 +7698,7 @@ async function handleSaveTransit(e) {
                 const pdfMoved = await moveTransitPdfRecord(editId, invNo);
                 if (!pdfMoved) {
                     existingVisa.hasSavedPdf = false;
-                    alert('لم يتم العثور على ملف PDF في هذا المتصفح؛ سيتم حفظ التعديل دون إرفاق الملف.');
+                    alert('لم يتم العثور على ملف PDF في قاعدة البيانات؛ سيتم حفظ التعديل دون إرفاق الملف.');
                 }
             } catch (error) {
                 console.error('تعذر نقل ملف PDF إلى رقم الفاتورة الجديد:', error);
@@ -8719,6 +8654,7 @@ async function handleSaveUser(e) {
     const username = document.getElementById('manageUsername').value.trim();
     const fullName = document.getElementById('manageFullName').value.trim() || username;
     const phone = document.getElementById('managePhone').value.trim();
+    const email = document.getElementById('manageEmail').value.trim();
     const password = document.getElementById('managePassword')?.value.trim() || '';
     const role = document.getElementById('manageRole').value;
     const branch = document.getElementById('manageBranch').value;
@@ -8747,6 +8683,7 @@ async function handleSaveUser(e) {
             username,
             fullName,
             phone,
+            email,
             role,
             branch,
             active: true,
@@ -8786,6 +8723,7 @@ async function handleSaveUser(e) {
         username,
         fullName,
         phone,
+        email,
         role,
         branch
     };
@@ -8800,7 +8738,7 @@ async function handleSaveUser(e) {
 
     try {
         const saved = await saveLocalUsers(users);
-        if (!saved) throw new Error('تعذر حفظ التغييرات محلياً.');
+        if (!saved) throw new Error('تعذر حفظ التغييرات في Firebase.');
         await writeUserAuditLog('UPDATE_PERMISSIONS', username, {
             from: { username: origName, role: previous.role, branch: previous.branch },
             to: { username, role, branch }
@@ -8823,6 +8761,7 @@ function editUser(username) {
     document.getElementById('manageUsername').value = u.username;
     document.getElementById('manageFullName').value = u.fullName || u.username;
     document.getElementById('managePhone').value = u.phone || '';
+    document.getElementById('manageEmail').value = u.email || '';
     document.getElementById('managePassword').value = '';
     document.getElementById('manageRole').value = u.role || 'موظف';
     document.getElementById('manageBranch').value = u.branch || 'فرع عجمان';
@@ -8900,6 +8839,8 @@ function renderUsersTable() {
                     <td><strong>${username}</strong></td>
                     <td><span class="bg-amber-950 text-gold px-2 py-0.5 rounded text-xs font-bold">${role}</span></td>
                     <td><span class="bg-indigo-950 text-indigo-300 px-2 py-0.5 rounded text-xs font-bold">${branch}</span></td>
+                    <td class="text-xs text-zinc-300"><div>${escapeUserTableValue(u.email || '-')}</div><div class="text-zinc-500">${escapeUserTableValue(u.phone || '-')}</div></td>
+                    <td><span class="tracking-[0.35em] text-zinc-300" title="كلمة المرور مخفية">*******</span></td>
                     <td><span class="${u.active === false ? 'text-red-400' : 'text-emerald-400'} font-bold">${u.active === false ? 'موقوف' : 'نشط'}</span></td>
                     <td class="space-x-1 space-x-reverse">
                         ${canEditTarget ? `
@@ -9042,8 +8983,8 @@ function deleteRecord(col, idx) {
                 refreshUI();
             })
             .catch(error => {
-                console.error('تعذر حذف ملف PDF المحلي المرتبط بالتأشيرة:', error);
-                alert('تعذر حذف ملف PDF المحلي؛ لم يتم حذف سجل التأشيرة.');
+                console.error('تعذر حذف ملف PDF المرتبط بالتأشيرة:', error);
+                alert('تعذر حذف ملف PDF؛ لم يتم حذف سجل التأشيرة.');
             });
         return;
     }
@@ -9441,7 +9382,7 @@ function printTicketQr() {
 
 Object.assign(window, {
     switchTab, switchFinancialSubTab, toggleLanguage,
-    handleLogin, handleLogout,
+    handleLogin, handleLogout, loadPersonalProfile, handleProfileImageChange, removeProfileImage, savePersonalProfile,
     switchInvoiceManagementMode, renderInvoiceManagement, resetInvoiceManagementFilters, updateCargoDeliveryStatus,
     handleSaveTrip, editTrip, markTripDeparted, resetTripForm, deleteTrip, onTripSelectedForTicket, onTripSelectedForCargo, openManifestForTrip,
     onBusColorSelectChange, handleSaveBus, editBus, resetBusForm, deleteBus, quickLinkBusToTrip, onBusSelectedForTrip,
@@ -9465,7 +9406,7 @@ Object.assign(window, {
     downloadCapturedImage, exportToPDF, exportMultiPagePDF, closeModal, handleGlobalSearch, resetGlobalSearch,
     deleteRecord, exportExcel, exportBackupJSON, importBackupJSON, exportSystemBackupPDF, importBackupPDF,
     sendTicketViaWhatsApp, sendCargoViaWhatsApp, downloadTicketImageWithWhatsAppPrompt, downloadCargoImageWithWhatsAppPrompt,
-    toggleDeviceLayoutMode, toggleSidebar, refreshUI, renderDailyCashClosingReport, exportDailyClosingPDF,
+    toggleSidebar, refreshUI, renderDailyCashClosingReport, exportDailyClosingPDF,
     printThermalReceipt, sendTripReminderWhatsApp, sendCargoReceiverWhatsApp,
     getTicketFileName, getCargoFileName, getDebtFileName
 });

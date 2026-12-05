@@ -1,5 +1,5 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js';
-import { getDatabase, ref, set, onValue } from 'https://www.gstatic.com/firebasejs/13.2.0/firebase-database.js';
+import { getDatabase, ref, get, set, update, push, onValue } from 'https://www.gstatic.com/firebasejs/13.2.0/firebase-database.js';
 
 const firebaseConfig = Object.freeze({
     apiKey: 'AIzaSyDn_hCdQCHygTCC9J-Ra53vEDbk365efzo',
@@ -48,9 +48,6 @@ let hasInitializedSystemSync = false;
 
 async function loadBundledSystemData() {
     try {
-        const stored = JSON.parse(localStorage.getItem(DB_STORAGE_KEY) || 'null');
-        if (stored && typeof stored === 'object') return;
-
         const response = await fetch('./data.json', { cache: 'no-store' });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
@@ -73,7 +70,6 @@ async function loadBundledSystemData() {
             transitVisas: Array.isArray(bundled.transitVisas) ? bundled.transitVisas : []
         };
         validateAndRepairDB();
-        localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(db));
     } catch (error) {
         console.warn('تعذر تحميل بيانات data.json الأولية:', error);
     }
@@ -82,7 +78,7 @@ async function loadBundledSystemData() {
 function persistSystemDBToFirebase() {
     saveSystemData(db).catch(error => {
         console.error('تعذر مزامنة بيانات النظام مع Firebase:', error);
-        showAppMessage('تعذر مزامنة البيانات مع Firebase. ستبقى البيانات محفوظة محلياً.');
+        showAppMessage('تعذر مزامنة البيانات مع Firebase. لم يتم حفظ التغيير.');
     });
 }
 
@@ -131,7 +127,6 @@ function applyRemoteSystemData(records) {
             transitVisas: normalizeArray(latestRecord.transitVisas)
         };
         validateAndRepairDB();
-        localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(db));
         refreshUI();
         checkAutoDownloadFromUrl();
     } catch (error) {
@@ -254,14 +249,7 @@ const INITIAL_ACCOUNTS = [
 ];
 
 async function loadLocalUsers() {
-    let stored = null;
-    try { stored = JSON.parse(localStorage.getItem(USERS_STORAGE_KEY) || 'null'); }
-    catch (error) { console.warn('تعذر قراءة الحسابات المحفوظة:', error); }
-
-    const accountsVersion = localStorage.getItem(USERS_ACCOUNTS_VERSION_KEY);
-    systemUsers = accountsVersion === USERS_ACCOUNTS_VERSION && Array.isArray(stored) && stored.length
-        ? stored.map((profile, index) => normalizeUserProfile(profile, profile.uid || `local_${index}`))
-        : INITIAL_ACCOUNTS.map(profile => normalizeUserProfile(profile, profile.uid));
+    systemUsers = INITIAL_ACCOUNTS.map(profile => normalizeUserProfile(profile, profile.uid));
 
     try {
         const response = await fetch('./data.json', { cache: 'no-store' });
@@ -297,12 +285,20 @@ async function loadLocalUsers() {
     }
 
     try {
-        localStorage.setItem(USERS_ACCOUNTS_VERSION_KEY, USERS_ACCOUNTS_VERSION);
-        localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(
-            systemUsers.map(user => ({ uid: user.uid, ...serializeUserProfile(user) }))
-        ));
+        const snapshot = await get(ref(firebaseDatabase, 'system/users'));
+        if (snapshot.exists()) {
+            const remoteUsers = snapshot.val();
+            const usersArray = Array.isArray(remoteUsers) ? remoteUsers : Object.values(remoteUsers || {});
+            if (usersArray.length) systemUsers = usersArray.map((profile, index) =>
+                normalizeUserProfile(profile, profile.uid || `firebase_${index}`)
+            );
+        } else {
+            await set(ref(firebaseDatabase, 'system/users'),
+                systemUsers.map(user => ({ uid: user.uid, ...serializeUserProfile(user) }))
+            );
+        }
     } catch (error) {
-        console.warn('تعذر حفظ الحسابات الداخلية:', error);
+        console.warn('تعذر مزامنة الحسابات من Firebase:', error);
     }
     systemUsersLoaded = true;
 }
@@ -405,7 +401,7 @@ const translations = {
         lblBarcodeNav: 'رمز QR والتحقق من الصعود',
         lblBarcodeHeader: 'رمز QR والتحقق من الصعود',
         lblBarcodeDescription: 'أنشئ رمز التذكرة أو امسحه لتسجيل صعود الراكب ضمن سجل التذكرة.',
-        lblBarcodeConnection: 'مرتبط بسجل التذاكر المحلي',
+        lblBarcodeConnection: 'مرتبط بسجل التذاكر المباشر',
         lblQrGenerateTitle: 'إصدار رمز QR للتذكرة', ticketQrNumber: 'أدخل رقم التذكرة',
         lblQrGenerateButton: 'إنشاء QR', lblQrPrintSubtitle: 'بوليصة تذكرة سفر — امسح الرمز للتحقق عند الباص',
         lblQrPrintId: 'رقم التذكرة:', lblQrPrintName: 'اسم المسافر:', lblQrPrintRoute: 'المسار:',
@@ -414,7 +410,7 @@ const translations = {
         lblBarcodeStartCamera: 'تشغيل الكاميرا', lblBarcodeStopCamera: 'إيقاف الكاميرا',
         lblBarcodeManualLabel: 'أو أدخل رقم التذكرة يدويًا', ticketCheckInCode: 'رقم التذكرة',
         lblBarcodeCheckInButton: 'تحقق وسجّل',
-        lblBarcodeCameraHint: 'يحتاج تشغيل الكاميرا إلى HTTPS أو localhost. تحفظ حالة الصعود في بيانات هذا المتصفح.',
+        lblBarcodeCameraHint: 'يحتاج تشغيل الكاميرا إلى HTTPS أو localhost. تحفظ حالة الصعود مباشرة في Firebase.',
         lblCheckInTicket: 'رقم التذكرة', lblCheckInPassenger: 'اسم الراكب', lblCheckInTrip: 'الرحلة',
         lblCheckInTime: 'وقت الصعود', lblCheckInEmployee: 'الموظف',
         searchPh: 'بحث ذكي: رقم البوليصة، اسم العميل، أو الصنف...', btnResetSearch: 'إلغاء',
@@ -654,7 +650,6 @@ async function activateAuthenticatedUser(profileUid) {
     if (profile.active !== true) throw new Error('هذا الحساب موقوف أو غير مفعّل.');
     currentUser = { ...profile };
     activeAuthUid = profileUid;
-    sessionStorage.setItem('wadiBanaActiveUid', profileUid);
     document.getElementById('appMessage')?.classList.add('hidden');
     document.getElementById('loginOverlay')?.classList.add('hidden');
     updateUserBadge();
@@ -698,7 +693,6 @@ async function handleLogin(event) {
 function handleLogout() {
     currentUser = null;
     activeAuthUid = null;
-    sessionStorage.removeItem('wadiBanaActiveUid');
     document.getElementById('loginOverlay')?.classList.remove('hidden');
     updateUserBadge();
 }
@@ -881,10 +875,9 @@ function normalizeArray(value) {
 
 function persistLocalUsers() {
     const payload = systemUsers.map(user => ({ uid: user.uid, ...serializeUserProfile(user) }));
-    localStorage.setItem(USERS_ACCOUNTS_VERSION_KEY, USERS_ACCOUNTS_VERSION);
-    localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(payload));
     systemUsersLoaded = true;
     if (currentTab === 'users') renderUsersTable();
+    return set(ref(firebaseDatabase, 'system/users'), payload);
 }
 
 function saveLocalUsers(users) {
@@ -895,12 +888,7 @@ function saveLocalUsers(users) {
         return Promise.reject(new Error('تعذر حفظ مستخدم دون معرّف داخلي صالح.'));
     }
     systemUsers = users;
-    try {
-        persistLocalUsers();
-        return Promise.resolve(true);
-    } catch (error) {
-        return Promise.reject(error);
-    }
+    return persistLocalUsers();
 }
 
 function writeUserAuditLog(action, targetUsername, details = {}) {
@@ -914,45 +902,17 @@ function writeUserAuditLog(action, targetUsername, details = {}) {
         details,
         timestamp: Date.now()
     };
-    try {
-        const logs = JSON.parse(localStorage.getItem(AUDIT_STORAGE_KEY) || '[]');
-        logs.push(entry);
-        localStorage.setItem(AUDIT_STORAGE_KEY, JSON.stringify(logs.slice(-500)));
-        return Promise.resolve(true);
-    } catch (error) {
-        console.warn('تعذر تسجيل حركة إدارة المستخدمين:', error);
-        return Promise.resolve(false);
-    }
+    return push(ref(firebaseDatabase, 'system/audit'), entry)
+        .then(() => true)
+        .catch(() => false);
 }
 
 function loadLocalDB() {
-    try {
-        const stored = JSON.parse(localStorage.getItem(DB_STORAGE_KEY) || 'null');
-        if (stored && typeof stored === 'object') {
-            db = {
-                ...db,
-                ...stored,
-                buses: normalizeArray(stored.buses),
-                trips: normalizeArray(stored.trips),
-                drivers: normalizeArray(stored.drivers),
-                employees: normalizeArray(stored.employees),
-                passengers: normalizeArray(stored.passengers),
-                cargo: normalizeArray(stored.cargo),
-                vouchers: normalizeArray(stored.vouchers),
-                debtInvoices: normalizeArray(stored.debtInvoices),
-                transitVisas: normalizeArray(stored.transitVisas)
-            };
-        }
-        validateAndRepairDB();
-    } catch (error) {
-        console.error('تعذر تحميل البيانات المحفوظة محلياً:', error);
-        showAppMessage('تعذر تحميل البيانات المحفوظة في هذا المتصفح.');
-    }
     refreshUI();
     checkAutoDownloadFromUrl();
     listensystem(applyRemoteSystemData, error => {
         console.error('تعذر قراءة بيانات النظام من Firebase:', error);
-        showAppMessage('تعذر الاتصال ببيانات Firebase. ستبقى البيانات محفوظة محلياً.');
+        showAppMessage('تعذر الاتصال ببيانات Firebase.');
     });
 }
 
@@ -960,13 +920,7 @@ function saveDB(forceImmediate = false) {
     calculateNextSequenceNumbers();
     db._lastUpdated = Date.now();
     if (isMahmoud()) db._lastMahmoudOverride = Date.now();
-    try {
-        localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(db));
-        if (!isApplyingRemoteSystemData) persistSystemDBToFirebase();
-    } catch (error) {
-        console.error('تعذر حفظ البيانات في هذا المتصفح:', error);
-        showAppMessage('تعذر حفظ البيانات محلياً. قد تكون مساحة المتصفح ممتلئة.');
-    }
+    if (!isApplyingRemoteSystemData) persistSystemDBToFirebase();
 }
 let forcedDeviceMode = 'auto';
 
@@ -1075,15 +1029,7 @@ window.onload = async function () {
     await loadBundledSystemData();
     await loadLocalUsers();
     loadLocalDB();
-    const savedUid = sessionStorage.getItem('wadiBanaActiveUid');
-    if (savedUid) {
-        activateAuthenticatedUser(savedUid).catch(() => {
-            sessionStorage.removeItem('wadiBanaActiveUid');
-            updateUserBadge();
-        });
-    } else {
-        updateUserBadge();
-    }
+    updateUserBadge();
     switchTab(getSpaTabFromLocation(), false);
 };
 
@@ -3549,174 +3495,57 @@ function handleTransitPdfFiles(e) {
     e.target.value = '';
 }
 
-const TRANSIT_PDF_DB_NAME = 'wadi_bana_visa_pdfs_db';
-const TRANSIT_PDF_STORE_NAME = 'visa_pdfs';
 let currentActivePdfUrl = null;
 
-function openTransitPdfDatabase() {
-    return new Promise((resolve, reject) => {
-        const request = indexedDB.open(TRANSIT_PDF_DB_NAME, 1);
-        request.onupgradeneeded = event => {
-            const database = event.target.result;
-            if (!database.objectStoreNames.contains(TRANSIT_PDF_STORE_NAME)) {
-                database.createObjectStore(TRANSIT_PDF_STORE_NAME, { keyPath: 'id' });
-            }
-        };
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => reject(request.error || new Error('تعذر فتح مساحة حفظ ملفات PDF.'));
-        request.onblocked = () => reject(new Error('تعذر فتح مساحة ملفات PDF بسبب اتصال قاعدة بيانات مفتوح.'));
-    });
-}
-
 async function saveTransitPdfBlob(visaId, fileBlob, fileName) {
-    const database = await openTransitPdfDatabase();
-    return new Promise((resolve, reject) => {
-        let transaction;
-        try {
-            transaction = database.transaction(TRANSIT_PDF_STORE_NAME, 'readwrite');
-            transaction.objectStore(TRANSIT_PDF_STORE_NAME).put({
-                id: String(visaId),
-                blob: fileBlob,
-                fileName: fileName || `visa_${visaId}.pdf`,
-                savedAt: new Date().toISOString()
-            });
-        } catch (error) {
-            database.close();
-            reject(error);
-            return;
-        }
-        transaction.oncomplete = () => {
-            database.close();
-            resolve(true);
-        };
-        transaction.onerror = () => {
-            database.close();
-            reject(transaction.error || new Error('تعذر حفظ ملف PDF.'));
-        };
-        transaction.onabort = () => {
-            database.close();
-            reject(transaction.error || new Error('تم إلغاء حفظ ملف PDF.'));
-        };
+    const bytes = new Uint8Array(await fileBlob.arrayBuffer());
+    let binary = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) {
+        binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    }
+    await set(ref(firebaseDatabase, `system/transitPdfs/${String(visaId)}`), {
+        id: String(visaId),
+        base64: btoa(binary),
+        fileName: fileName || `visa_${visaId}.pdf`,
+        savedAt: new Date().toISOString()
     });
+    return true;
 }
 
 async function getTransitPdfRecord(visaId) {
-    const database = await openTransitPdfDatabase();
-    return new Promise((resolve, reject) => {
-        let transaction;
-        try {
-            transaction = database.transaction(TRANSIT_PDF_STORE_NAME, 'readonly');
-            const request = transaction.objectStore(TRANSIT_PDF_STORE_NAME).get(String(visaId));
-            request.onsuccess = () => resolve(request.result || null);
-            request.onerror = () => reject(request.error || new Error('تعذر قراءة ملف PDF.'));
-        } catch (error) {
-            database.close();
-            reject(error);
-            return;
-        }
-        transaction.oncomplete = () => database.close();
-        transaction.onerror = () => {
-            database.close();
-            reject(transaction.error || new Error('تعذر قراءة ملف PDF.'));
-        };
-        transaction.onabort = () => {
-            database.close();
-            reject(transaction.error || new Error('تم إلغاء قراءة ملف PDF.'));
-        };
-    });
+    const snapshot = await get(ref(firebaseDatabase, `system/transitPdfs/${String(visaId)}`));
+    if (!snapshot.exists()) return null;
+    const record = snapshot.val();
+    if (!record.base64) return record;
+    const binary = atob(record.base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return { ...record, blob: new Blob([bytes], { type: 'application/pdf' }) };
 }
 
 async function deleteTransitPdfRecord(visaId) {
-    const database = await openTransitPdfDatabase();
-    return new Promise((resolve, reject) => {
-        let transaction;
-        try {
-            transaction = database.transaction(TRANSIT_PDF_STORE_NAME, 'readwrite');
-            transaction.objectStore(TRANSIT_PDF_STORE_NAME).delete(String(visaId));
-        } catch (error) {
-            database.close();
-            reject(error);
-            return;
-        }
-        transaction.oncomplete = () => {
-            database.close();
-            resolve();
-        };
-        transaction.onerror = () => {
-            database.close();
-            reject(transaction.error || new Error('تعذر حذف ملف PDF.'));
-        };
-        transaction.onabort = () => {
-            database.close();
-            reject(transaction.error || new Error('تم إلغاء حذف ملف PDF.'));
-        };
-    });
+    await set(ref(firebaseDatabase, `system/transitPdfs/${String(visaId)}`), null);
 }
 
 async function moveTransitPdfRecord(oldId, newId) {
-    const database = await openTransitPdfDatabase();
-    return new Promise((resolve, reject) => {
-        let transaction;
-        let foundRecord = false;
-        try {
-            transaction = database.transaction(TRANSIT_PDF_STORE_NAME, 'readwrite');
-            const store = transaction.objectStore(TRANSIT_PDF_STORE_NAME);
-            const request = store.get(String(oldId));
-            request.onsuccess = () => {
-                if (!request.result) return;
-                foundRecord = true;
-                store.put({ ...request.result, id: String(newId) });
-                store.delete(String(oldId));
-            };
-            request.onerror = () => transaction.abort();
-        } catch (error) {
-            database.close();
-            reject(error);
-            return;
-        }
-        transaction.oncomplete = () => {
-            database.close();
-            resolve(foundRecord);
-        };
-        transaction.onerror = () => {
-            database.close();
-            reject(transaction.error || new Error('تعذر نقل ملف PDF إلى رقم السجل الجديد.'));
-        };
-        transaction.onabort = () => {
-            database.close();
-            reject(transaction.error || new Error('تم إلغاء نقل ملف PDF.'));
-        };
+    const record = await getTransitPdfRecord(oldId);
+    if (!record) return false;
+    await set(ref(firebaseDatabase, `system/transitPdfs/${String(newId)}`), {
+        id: String(newId),
+        base64: record.base64,
+        fileName: record.fileName,
+        savedAt: record.savedAt
     });
+    await deleteTransitPdfRecord(oldId);
+    return true;
 }
 
 async function deleteTransitPdfRecords(visaIds) {
     const ids = [...new Set((visaIds || []).filter(id => id !== undefined && id !== null).map(String))];
     if (!ids.length) return;
-    const database = await openTransitPdfDatabase();
-    return new Promise((resolve, reject) => {
-        let transaction;
-        try {
-            transaction = database.transaction(TRANSIT_PDF_STORE_NAME, 'readwrite');
-            const store = transaction.objectStore(TRANSIT_PDF_STORE_NAME);
-            ids.forEach(id => store.delete(id));
-        } catch (error) {
-            database.close();
-            reject(error);
-            return;
-        }
-        transaction.oncomplete = () => {
-            database.close();
-            resolve();
-        };
-        transaction.onerror = () => {
-            database.close();
-            reject(transaction.error || new Error('تعذر حذف ملفات PDF المرتبطة بالسجلات.'));
-        };
-        transaction.onabort = () => {
-            database.close();
-            reject(transaction.error || new Error('تم إلغاء حذف ملفات PDF المرتبطة بالسجلات.'));
-        };
-    });
+    const updates = {};
+    ids.forEach(id => { updates[`system/transitPdfs/${id}`] = null; });
+    await update(ref(firebaseDatabase), updates);
 }
 
 async function viewSavedVisaPdf(id) {
@@ -3731,7 +3560,7 @@ async function viewSavedVisaPdf(id) {
         return;
     }
     if (!pdfRecord || !pdfRecord.blob) {
-        alert('ملف PDF غير موجود في هذا المتصفح. يمكنك معاينة النص المستخرج أو إعادة إرفاق الملف.');
+        alert('ملف PDF غير موجود في قاعدة البيانات. يمكنك معاينة النص المستخرج أو إعادة إرفاق الملف.');
         return;
     }
 
@@ -3934,7 +3763,7 @@ async function processTransitPdfFileList(fileList) {
                     hasSavedPdf = await saveTransitPdfBlob(nextId, file, file.name);
                 } catch (error) {
                     pdfSaveFailures++;
-                    console.error('تعذر حفظ ملف PDF محليًا:', file.name, error);
+                    console.error('تعذر حفظ ملف PDF في Firebase:', file.name, error);
                 }
                 const newVisa = {
                     id: nextId,
@@ -3975,7 +3804,7 @@ async function processTransitPdfFileList(fileList) {
         alert(`تم تحليل واستخراج بيانات (${addedCount}) مستند بنجاح!`);
     }
     if (pdfSaveFailures > 0) {
-        alert(`تم استخراج البيانات، لكن تعذر حفظ ملف PDF محليًا لعدد ${pdfSaveFailures} من الملفات.`);
+        alert(`تم استخراج البيانات، لكن تعذر حفظ ملف PDF في Firebase لعدد ${pdfSaveFailures} من الملفات.`);
     }
 }
 
@@ -4088,7 +3917,7 @@ async function handleSaveTransit(e) {
                 const pdfMoved = await moveTransitPdfRecord(editId, invNo);
                 if (!pdfMoved) {
                     existingVisa.hasSavedPdf = false;
-                    alert('لم يتم العثور على ملف PDF في هذا المتصفح؛ سيتم حفظ التعديل دون إرفاق الملف.');
+                    alert('لم يتم العثور على ملف PDF في قاعدة البيانات؛ سيتم حفظ التعديل دون إرفاق الملف.');
                 }
             } catch (error) {
                 console.error('تعذر نقل ملف PDF إلى رقم الفاتورة الجديد:', error);
@@ -5125,7 +4954,7 @@ async function handleSaveUser(e) {
 
     try {
         const saved = await saveLocalUsers(users);
-        if (!saved) throw new Error('تعذر حفظ التغييرات محلياً.');
+        if (!saved) throw new Error('تعذر حفظ التغييرات في Firebase.');
         await writeUserAuditLog('UPDATE_PERMISSIONS', username, {
             from: { username: origName, role: previous.role, branch: previous.branch },
             to: { username, role, branch }
@@ -5367,8 +5196,8 @@ function deleteRecord(col, idx) {
                 refreshUI();
             })
             .catch(error => {
-                console.error('تعذر حذف ملف PDF المحلي المرتبط بالتأشيرة:', error);
-                alert('تعذر حذف ملف PDF المحلي؛ لم يتم حذف سجل التأشيرة.');
+                console.error('تعذر حذف ملف PDF المرتبط بالتأشيرة:', error);
+                alert('تعذر حذف ملف PDF؛ لم يتم حذف سجل التأشيرة.');
             });
         return;
     }
