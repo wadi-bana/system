@@ -69,7 +69,7 @@ async function bootstrapOwner() {
             canWrite: true,
             canManageUsers: true
         },
-        [`system/credentials/${uid}`]: credential
+        [`system/credentials/${uid}`]: { ...credential, updatedAt: Date.now() }
     });
 
     console.log(`Internal owner initialized for username "${username}".`);

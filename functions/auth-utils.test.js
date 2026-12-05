@@ -15,8 +15,9 @@ test('password hashes verify only the original password', async () => {
 });
 
 test('session tokens are signed and expire', () => {
-    const token = signSession('user-1', 'test-secret', 1000);
+    const token = signSession('user-1', 'test-secret', 500, 1000);
     assert.equal(verifySession(token, 'test-secret', 2000).uid, 'user-1');
+    assert.equal(verifySession(token, 'test-secret', 2000).credentialUpdatedAt, 500);
     assert.equal(verifySession(token, 'wrong-secret', 2000), null);
     assert.equal(verifySession(token, 'test-secret', 12 * 60 * 60 * 1000 + 1001), null);
 });

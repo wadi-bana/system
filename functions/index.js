@@ -52,6 +52,14 @@ function isManager(access) {
     return access?.canManageUsers === true;
 }
 
+function getSessionSecret() {
+    const secret = sessionSecret.value();
+    if (Buffer.byteLength(secret, 'utf8') < 32) {
+        throw new Error('SYSTEM_SESSION_SECRET must contain at least 32 bytes.');
+    }
+    return secret;
+}
+
 function safePath(value) {
     if (typeof value !== 'string') throw new ApiError(400, 'invalid-path', 'مسار قاعدة البيانات غير صالح.');
     const path = value.replace(/^\/+|\/+$/g, '');
@@ -64,15 +72,20 @@ function safePath(value) {
 async function loadAuthenticatedUser(req) {
     const header = String(req.get('authorization') || '');
     const token = header.startsWith('Bearer ') ? header.slice(7) : '';
-    const session = verifySession(token, sessionSecret.value());
+    const session = verifySession(token, getSessionSecret());
     if (!session) throw new ApiError(401, 'session-expired', 'انتهت الجلسة. سجّل الدخول مجددًا.');
 
-    const [profileSnapshot, accessSnapshot] = await Promise.all([
+    const [profileSnapshot, accessSnapshot, credentialSnapshot] = await Promise.all([
         database.ref(`system/users/${session.uid}`).once('value'),
-        database.ref(`system/access/${session.uid}`).once('value')
+        database.ref(`system/access/${session.uid}`).once('value'),
+        database.ref(`system/credentials/${session.uid}`).once('value')
     ]);
     const profile = cleanProfile(profileSnapshot.val(), session.uid);
     const access = accessSnapshot.val();
+    const credential = credentialSnapshot.val();
+    if (!credential || credential.updatedAt !== session.credentialUpdatedAt) {
+        throw new ApiError(401, 'session-expired', 'انتهت الجلسة. سجّل الدخول مجددًا.');
+    }
     if (!profile || !profile.active || access?.enabled !== true) {
         throw new ApiError(403, 'account-disabled', 'الحساب غير مفعّل. تواصل مع مسؤول النظام.');
     }
@@ -185,7 +198,15 @@ async function readDatabasePath(path, user) {
         };
     }
     const userMatch = path.match(/^system\/users\/([^/]+)$/);
-    if (userMatch && (userMatch[1] === user.uid || isManager(user.access))) {
+    if (userMatch && userMatch[1] === user.uid) {
+        const snapshot = await database.ref(path).once('value');
+        return {
+            val: () => cleanProfile(snapshot.val(), userMatch[1]),
+            exists: () => snapshot.exists()
+        };
+    }
+    if (userMatch && isManager(user.access)) {
+        requireManager(user);
         const snapshot = await database.ref(path).once('value');
         return {
             val: () => cleanProfile(snapshot.val(), userMatch[1]),
@@ -281,7 +302,7 @@ async function saveManagedUsers(users, removedUids, actor) {
         next[uid] = profile;
     }
 
-    if (!next[actor.uid] || !isOwner(next[actor.uid])) {
+    if (!next[actor.uid] || !isOwner(next[actor.uid]) || !next[actor.uid].active) {
         throw new ApiError(403, 'owner-protected', 'لا يمكن حذف حساب المالك النشط أو تعطيله.');
     }
 
@@ -347,7 +368,7 @@ async function createManagedUser(input, password, actor) {
             canWrite: profile.active,
             canManageUsers: false
         },
-        [`system/credentials/${uid}`]: credential
+        [`system/credentials/${uid}`]: { ...credential, updatedAt: Date.now() }
     });
 }
 
@@ -370,14 +391,15 @@ async function handleAction(action, body, req) {
         ]);
         const access = accessSnapshot.val();
         const profile = cleanProfile(match[1], match[0]);
-        const valid = await verifyPassword(password, credentialSnapshot.val());
+        const credential = credentialSnapshot.val();
+        const valid = await verifyPassword(password, credential);
         if (!valid || !profile.active || access?.enabled !== true) {
             await recordFailedLogin(attemptRef);
             throw new ApiError(401, 'invalid-credentials', 'اسم المستخدم أو كلمة المرور غير صحيحة.');
         }
         await attemptRef.remove();
         return {
-            token: signSession(match[0], sessionSecret.value()),
+            token: signSession(match[0], getSessionSecret(), credential.updatedAt),
             profile,
             access
         };
@@ -419,7 +441,10 @@ async function handleAction(action, body, req) {
         if (!validatePassword(body.password)) {
             throw new ApiError(400, 'weak-password', 'كلمة المرور يجب ألا تقل عن 12 حرفًا.');
         }
-        await database.ref(`system/credentials/${user.uid}`).set(await hashPassword(body.password));
+        await database.ref(`system/credentials/${user.uid}`).set({
+            ...await hashPassword(body.password),
+            updatedAt: Date.now()
+        });
         return { ok: true };
     }
     throw new ApiError(404, 'unknown-action', 'العملية المطلوبة غير معروفة.');
