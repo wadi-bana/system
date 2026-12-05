@@ -47,7 +47,7 @@
 
 `functions/migrate-database-export.js` يعاين تصدير قاعدة البيانات القديمة ويحوّل `/systemUnifiedData` و`/systemusers` إلى `/system/current` و`/system/users` و`/system/access` و`/system/credentials`. لا تُنقل كلمات المرور القديمة؛ ينشئ الترحيل بيانات اعتماد عشوائية غير معروفة، ولذلك يجب تعيين كلمة مرور المالك بالأداة أعلاه، ثم تعيين كلمات مرور بقية المستخدمين من لوحة الإدارة.
 
-احتفظ بملف التصدير خارج Git، وأنشئ نسخة احتياطية قبل التطبيق. المعاينة:
+ملف التصدير الافتراضي محفوظ محلياً في `temp/`، وهو مستثنى من Git. عند استخدام ملف آخر، احتفظ به خارج Git وأنشئ نسخة احتياطية قبل التطبيق. المعاينة:
 
 ```powershell
 node functions/migrate-database-export.js "<path-to-export.json>"

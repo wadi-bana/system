@@ -5,7 +5,7 @@ const { hashPassword, normalizeUsername } = require('./auth-utils');
 
 const DATABASE_URL = process.env.FIREBASE_DATABASE_URL ||
     'https://wadi-bana-b585b-default-rtdb.firebaseio.com';
-const DEFAULT_EXPORT_PATH = path.join(__dirname, '..', 'wadi-bina-f9a77-default-rtdb-export (2).json');
+const DEFAULT_EXPORT_PATH = path.join(__dirname, '..', 'temp', 'wadi-bina-f9a77-default-rtdb-export (2).json');
 const COLLECTIONS = [
     'buses',
     'trips',
