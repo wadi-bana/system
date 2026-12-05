@@ -923,6 +923,79 @@
                 break-inside: avoid !important;
             }
         }
+
+        /* Arabic reading rhythm: screen-only hierarchy refinements */
+        @media screen {
+            body {
+                line-height: 1.75;
+            }
+
+            main h1,
+            main h2,
+            main h3,
+            main h4,
+            #appSidebar h2,
+            #appSidebar h3,
+            .modal-card h1,
+            .modal-card h2,
+            .modal-card h3,
+            .modal-card h4 {
+                line-height: 1.4;
+                letter-spacing: 0;
+            }
+
+            main p,
+            main label,
+            #appSidebar p,
+            #appSidebar label,
+            .modal-card p,
+            .modal-card label {
+                line-height: 1.65;
+            }
+
+            .custom-table th,
+            .custom-table td {
+                line-height: 1.55;
+            }
+
+            .custom-table th {
+                font-weight: 800;
+            }
+
+            #headSub,
+            #lblPassSub,
+            #lblCargoSub,
+            #lblTripSub,
+            .text-zinc-400 {
+                color: #b1b1b7;
+            }
+
+            @media (max-width: 640px) {
+                body {
+                    line-height: 1.7;
+                }
+
+                main h1,
+                main h2,
+                main h3,
+                main h4,
+                .modal-card h1,
+                .modal-card h2,
+                .modal-card h3,
+                .modal-card h4 {
+                    line-height: 1.35;
+                }
+
+                main p,
+                main label,
+                .modal-card p,
+                .modal-card label,
+                .custom-table th,
+                .custom-table td {
+                    line-height: 1.5;
+                }
+            }
+        }
     </style>
 </head>
 
