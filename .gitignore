@@ -16,6 +16,7 @@ node_modules/
 *.local
 serviceAccountKey*.json
 *service-account*.json
+/wadi-bina-f9a77-default-rtdb-export*.json
 
 # Firebase CLI state and logs
 .firebase/

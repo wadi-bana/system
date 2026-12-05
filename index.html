@@ -1960,6 +1960,10 @@
 
                 <!-- TAB 0: DASHBOARD -->
                 <section id="module-dashboard" class="tab-content space-y-6">
+                    <div class="bg-cardbg border border-bordergold p-5 rounded-2xl shadow-xl">
+                        <h2 id="dashboardUserGreeting" class="text-lg font-black text-gold">مرحباً بك</h2>
+                        <p id="dashboardUserContext" class="text-xs text-zinc-400 mt-1"></p>
+                    </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         <div
                             class="bg-cardbg border border-bordergold p-4 rounded-2xl shadow-xl flex items-center justify-between">
@@ -1974,7 +1978,7 @@
                         <div
                             class="bg-cardbg border border-bordergold p-4 rounded-2xl shadow-xl flex items-center justify-between">
                             <div>
-                                <span class="text-zinc-400 text-xs block">إجمالي مصروفات السائقين</span>
+                                <span id="lblStat2" class="text-zinc-400 text-xs block">إجمالي مصروفات السائقين</span>
                                 <h3 id="dashTotalDriversExp" class="text-xl font-black text-red-400 mt-1">0 AED</h3>
                             </div>
                             <div
@@ -2004,7 +2008,7 @@
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div id="dashboardFinancialCharts" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                         <div class="bg-cardbg border border-bordergold p-5 rounded-2xl shadow-xl">
                             <h3 id="lblChart1" class="text-gold font-bold text-xs mb-4 flex items-center gap-2"><i
                                     class="fa-solid fa-chart-column"></i> مقارنة الإيرادات والمصروفات المالية</h3>
@@ -3867,9 +3871,10 @@ function onValue(databaseRef, callback, onError) {
     let inFlight = false;
     let hasValue = false;
     let previousValue;
+    let timer = null;
 
     const poll = async () => {
-        if (stopped || inFlight) return;
+        if (stopped || inFlight || document.visibilityState === 'hidden') return;
         inFlight = true;
         try {
             const snapshot = await get(databaseRef);
@@ -3884,14 +3889,29 @@ function onValue(databaseRef, callback, onError) {
             if (!stopped) onError(error);
         } finally {
             inFlight = false;
+            if (!stopped && document.visibilityState !== 'hidden') {
+                timer = window.setTimeout(poll, 10000);
+            }
         }
     };
 
+    const handleVisibilityChange = () => {
+        if (document.visibilityState === 'hidden') {
+            window.clearTimeout(timer);
+            timer = null;
+            return;
+        }
+        window.clearTimeout(timer);
+        timer = null;
+        poll();
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
     poll();
-    const timer = window.setInterval(poll, 10000);
     return () => {
         stopped = true;
-        window.clearInterval(timer);
+        window.clearTimeout(timer);
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
 }
 
@@ -4136,6 +4156,8 @@ const translations = {
     ar: {
         htmlDir: 'rtl', htmlLang: 'ar',
         pageTitle: 'شركة وادي بناء للنقل الدولي | لوحة التحكم والنظام الموحد',
+        dashboardUserGreeting: 'مرحباً بك',
+        dashboardUserContext: 'تظهر هنا مؤشرات العمل المناسبة لحسابك.',
         lgTitle: 'تسجيل الدخول للنظام الموحد',
         lgSub: 'أدخل بيانات الحساب المعتمدة للوصول للوحة التحكم',
         lgUserLbl: 'اسم المستخدم', loginUser: 'اسم المستخدم', lgPassLbl: 'كلمة المرور', lgBtn: 'دخول النظام',
@@ -4198,12 +4220,15 @@ const translations = {
         lblCheckInTicket: 'رقم التذكرة', lblCheckInPassenger: 'اسم الراكب', lblCheckInTrip: 'الرحلة',
         lblCheckInTime: 'وقت الصعود', lblCheckInEmployee: 'الموظف',
         searchPh: 'بحث ذكي: رقم البوليصة، اسم العميل، أو الصنف...', btnResetSearch: 'إلغاء',
-        lblStat1: 'إجمالي حجوزات الركاب', lblStat3: 'إجمالي المصروفات العامة', lblStat4: 'صافي رصيد الصندوق العام',
+        lblStat1: 'إجمالي حجوزات الركاب', lblStat2: 'إجمالي مصروفات السائقين',
+        lblStat3: 'إجمالي المصروفات العامة', lblStat4: 'صافي رصيد الصندوق العام',
         lblChart1: 'مقارنة الإيرادات والمصروفات المالية', lblChart2: 'نسب حالات سداد الفواتير والتذاكر'
     },
     en: {
         htmlDir: 'ltr', htmlLang: 'en',
         pageTitle: 'Wadi Bina Overland Transport | Unified System & Dashboard',
+        dashboardUserGreeting: 'Welcome',
+        dashboardUserContext: 'Your dashboard shows metrics relevant to your account.',
         lgTitle: 'Unified System Login',
         lgSub: 'Enter approved credentials to access the control panel',
         lgUserLbl: 'Username', loginUser: 'Username', lgPassLbl: 'Password', lgBtn: 'Login',
@@ -4266,13 +4291,14 @@ const translations = {
         lblCheckInTicket: 'Ticket number', lblCheckInPassenger: 'Passenger', lblCheckInTrip: 'Trip',
         lblCheckInTime: 'Boarding time', lblCheckInEmployee: 'Employee',
         searchPh: 'Smart search: Policy No, Client name, Item...', btnResetSearch: 'Reset',
-        lblStat1: 'Total Passenger Bookings', lblStat3: 'Total General Expenses', lblStat4: 'Net Cash Box Balance',
+        lblStat1: 'Total Passenger Bookings', lblStat2: 'Total Driver Expenses',
+        lblStat3: 'Total General Expenses', lblStat4: 'Net Cash Box Balance',
         lblChart1: 'Revenue vs Expenses Comparison', lblChart2: 'Invoices & Tickets Payment Status Ratio'
     }
 };
 
 // ================= دوال التحقق من الصلاحيات =================
-function isMahmoud() {
+function isOwner() {
     return Boolean(currentUser && currentUser.role === 'مالك');
 }
 
@@ -4286,6 +4312,19 @@ function canModifyFinancialsOrAccounts() {
     return isMahmoudOrGeneralManager() || [
         'محاسب', 'محاسب رئيسي', 'محاسب فرع', 'مدير فرع ومحاسب'
     ].includes(currentUser.role);
+}
+
+function hasGlobalBranchScope() {
+    return Boolean(
+        currentUser &&
+        (currentUser.branchId === 'all' ||
+            currentUser.branch === 'جميع الفروع' ||
+            ['مالك', 'مدير عام'].includes(currentUser.role))
+    );
+}
+
+function canSelectManagerBranch() {
+    return canModifyFinancialsOrAccounts() && hasGlobalBranchScope();
 }
 
 function canManageSystemUsers() {
@@ -4681,13 +4720,13 @@ function updateUserBadge() {
         const usersTab = document.getElementById('tab-users');
         if (usersTab) usersTab.classList.toggle('hidden', !canManageSystemUsers());
 
-        if (privileged || currentUser.role === 'مدير' || currentUser.role === 'مدير فرع') {
+        if (canSelectManagerBranch()) {
             document.getElementById('managerBranchFilterContainer').classList.remove('hidden');
         } else {
             document.getElementById('managerBranchFilterContainer').classList.add('hidden');
         }
 
-        // إظهار أو إخفاء نموذج إنشاء/تعديل الرحلة حسب صلاحية محمود أو المدير العام
+        // إظهار أو إخفاء نموذج إنشاء/تعديل الرحلة حسب صلاحية المالك أو المدير العام
         const tripFormBox = document.getElementById('tripForm');
         if (tripFormBox) {
             const parentCard = tripFormBox.closest('.bg-cardbg');
@@ -4813,7 +4852,7 @@ function validateAndRepairDB() {
 
     db.passengers.forEach(p => {
         if (!p.createdAt) { p.createdAt = p.date ? p.date + ' 09:00' : '2026-11-01 09:00'; fixed = true; }
-        if (!p.auditLog) { p.auditLog = [{ action: 'إنشاء التذكرة', user: p.createdBy || 'محمود', time: p.createdAt }]; fixed = true; }
+        if (!p.auditLog) { p.auditLog = [{ action: 'إنشاء التذكرة', user: p.createdBy || 'النظام', time: p.createdAt }]; fixed = true; }
         if (p.extraPassengers && Array.isArray(p.extraPassengers)) {
             let baseNum = parseInt(p.id) || 0;
             p.extraPassengers.forEach((ex, i) => {
@@ -4827,17 +4866,17 @@ function validateAndRepairDB() {
 
     db.cargo.forEach(c => {
         if (!c.createdAt) { c.createdAt = c.date ? c.date + ' 09:00' : '2026-11-01 09:00'; fixed = true; }
-        if (!c.auditLog) { c.auditLog = [{ action: 'إنشاء الفاتورة', user: c.createdBy || 'محمود', time: c.createdAt }]; fixed = true; }
+        if (!c.auditLog) { c.auditLog = [{ action: 'إنشاء الفاتورة', user: c.createdBy || 'النظام', time: c.createdAt }]; fixed = true; }
     });
 
     db.debtInvoices.forEach(d => {
         if (!d.createdAt) { d.createdAt = d.date ? d.date + ' 09:00' : '2026-11-01 09:00'; fixed = true; }
-        if (!d.auditLog) { d.auditLog = [{ action: 'إنشاء الفاتورة الآجلة', user: d.createdBy || 'محمود', time: d.createdAt }]; fixed = true; }
+        if (!d.auditLog) { d.auditLog = [{ action: 'إنشاء الفاتورة الآجلة', user: d.createdBy || 'النظام', time: d.createdAt }]; fixed = true; }
     });
 
     db.drivers.forEach(dr => {
         if (!dr.createdAt) { dr.createdAt = dr.date ? dr.date + ' 09:00' : '2026-11-01 09:00'; fixed = true; }
-        if (!dr.auditLog) { dr.auditLog = [{ action: 'إنشاء حساب السائق', user: dr.createdBy || 'محمود', time: dr.createdAt }]; fixed = true; }
+        if (!dr.auditLog) { dr.auditLog = [{ action: 'إنشاء حساب السائق', user: dr.createdBy || 'النظام', time: dr.createdAt }]; fixed = true; }
     });
 
     // ترتيب الفواتير والتذاكر تلقائياً ضمن البيانات من الأكبر للأصغر
@@ -4918,7 +4957,7 @@ function loadLocalDB() {
 function saveDB(forceImmediate = false) {
     calculateNextSequenceNumbers();
     db._lastUpdated = Date.now();
-    if (isMahmoud()) db._lastMahmoudOverride = Date.now();
+    if (isOwner()) db._lastOwnerOverride = Date.now();
     if (!isApplyingRemoteSystemData && internalSessionToken) persistSystemDBToFirebase();
 }
 
@@ -5087,7 +5126,7 @@ function switchTab(tabId, updateHistory = true) {
     }
     const restrictedModules = ['drivers', 'financials', 'salaries', 'users'];
     if (restrictedModules.includes(tabId) && !canModifyFinancialsOrAccounts()) {
-        alert('عذراً، هذا القسم مخصص للمستخدم محمود، المدير العام، والمحاسب فقط!');
+        alert('عذراً، هذا القسم مخصص للمحاسبين والإدارة المالية المعتمدة فقط!');
         return;
     }
     const moduleElement = document.getElementById(`module-${tabId}`);
@@ -5137,7 +5176,7 @@ window.addEventListener('hashchange', () => switchTab(getSpaTabFromLocation(), f
 
 function switchFinancialSubTab(subId) {
     if (!canModifyFinancialsOrAccounts()) {
-        alert('عذراً، التعديل في الحسابات مسموح فقط لمحمود، المدير العام، أو المحاسب!');
+        alert('عذراً، التعديل في الحسابات مسموح فقط للحسابات المالية المعتمدة!');
         return;
     }
     if (subId === 'create-debt-inv') {
@@ -5512,63 +5551,137 @@ let payPieChartInstance = null;
 
 function getFilteredData(list) {
     if (!currentUser) return list;
-    if (!canModifyFinancialsOrAccounts() && currentUser.role !== 'مدير') {
+    let visibleItems = list;
+    if (!hasGlobalBranchScope()) {
         const userBranch = currentUser.branch || 'فرع عجمان';
-        return list.filter(item => {
-            if (item.tripId) {
+        visibleItems = list.filter(item => {
+            if (item.branch === userBranch ||
+                String(item.branch || '').includes('كل الفروع') ||
+                String(item.branch || '').includes('جميع الفروع')) {
+                return true;
+            }
+            if (!canModifyFinancialsOrAccounts() && item.tripId) {
                 const trip = (db.trips || []).find(t => String(t.id) === String(item.tripId));
                 if (trip && trip.status === 'غادرت الرحلة' && isUserAtTripDestinationBranch(trip)) {
                     return true;
                 }
             }
-            return item.branch === userBranch;
+            return false;
         });
     }
+
+    if (!canSelectManagerBranch()) return visibleItems;
     const branchSelect = document.getElementById('selectedManagerBranch');
     const selectedBranch = branchSelect ? branchSelect.value : 'ALL';
-    if (selectedBranch === 'ALL') return list;
-    return list.filter(item => item.branch === selectedBranch);
+    if (selectedBranch === 'ALL') return visibleItems;
+    return visibleItems.filter(item => item.branch === selectedBranch);
 }
 
 function renderDashboardData() {
     const filteredPass = getFilteredData(db.passengers);
     const filteredCargo = getFilteredData(db.cargo);
-    const filteredVouchers = getFilteredData(db.vouchers);
-    const filteredDrivers = getFilteredData(db.drivers);
+    const filteredTrips = getFilteredData(db.trips || []);
+    const filteredBuses = getFilteredData(db.buses || []);
+    const financialAccess = canModifyFinancialsOrAccounts();
+    const labels = currentLang === 'en'
+        ? {
+            passengers: 'Passenger bookings',
+            cargo: 'Cargo invoices',
+            trips: 'Trips',
+            buses: 'Buses',
+            driverExpenses: 'Driver expenses',
+            generalExpenses: 'General expenses',
+            cashBalance: 'Net cash box balance'
+        }
+        : {
+            passengers: 'إجمالي حجوزات الركاب',
+            cargo: 'فواتير الشحن',
+            trips: 'الرحلات',
+            buses: 'الباصات المسجلة',
+            driverExpenses: 'إجمالي مصروفات السائقين',
+            generalExpenses: 'إجمالي المصروفات العامة',
+            cashBalance: 'صافي رصيد الصندوق العام'
+        };
 
-    const totalPassengersCount = filteredPass.length;
+    const greeting = document.getElementById('dashboardUserGreeting');
+    const context = document.getElementById('dashboardUserContext');
+    if (greeting) {
+        const name = currentUser?.fullName || currentUser?.username;
+        greeting.textContent = currentUser
+            ? (currentLang === 'en' ? `Welcome, ${name}` : `مرحباً، ${name}`)
+            : translations[currentLang].dashboardUserGreeting;
+    }
+    if (context) {
+        context.textContent = currentUser
+            ? `${currentUser.role} · ${currentUser.branch || (currentLang === 'en' ? 'All branches' : 'جميع الفروع')}`
+            : translations[currentLang].dashboardUserContext;
+    }
+
+    document.getElementById('lblStat1').textContent = labels.passengers;
+    document.getElementById('lblStat2').textContent = financialAccess ? labels.driverExpenses : labels.cargo;
+    document.getElementById('lblStat3').textContent = financialAccess ? labels.generalExpenses : labels.trips;
+    document.getElementById('lblStat4').textContent = financialAccess ? labels.cashBalance : labels.buses;
+    document.getElementById('dashboardFinancialCharts').classList.toggle('hidden', !financialAccess);
+
+    document.getElementById('dashTotalPassengers').textContent = filteredPass.length;
+    const statTwo = document.getElementById('dashTotalDriversExp');
+    const statThree = document.getElementById('dashTotalExpenses');
+    const statFour = document.getElementById('dashNetProfit');
+    if (!financialAccess) {
+        statTwo.textContent = filteredCargo.length;
+        statThree.textContent = filteredTrips.length;
+        statFour.textContent = filteredBuses.length;
+        statTwo.classList.replace('text-red-400', 'text-gold');
+        statThree.classList.replace('text-red-400', 'text-gold');
+        finBarChartInstance?.destroy();
+        payPieChartInstance?.destroy();
+        finBarChartInstance = null;
+        payPieChartInstance = null;
+        return;
+    }
+
+    statTwo.classList.replace('text-gold', 'text-red-400');
+    statThree.classList.replace('text-gold', 'text-red-400');
+    const filteredVouchers = getFilteredData(db.vouchers || []);
+    const filteredDrivers = getFilteredData(db.drivers || []);
     const totalCargoRev = filteredCargo.filter(c => c.paymentStatus === 'مدفوع').reduce((s, c) => s + c.grandTotal, 0);
     const totalTicketRev = filteredPass.filter(p => p.payMethod === 'مدفوع').reduce((s, p) => s + (p.fare || 0), 0);
     const totalTransitRev = getFilteredData(db.transitVisas || []).filter(t => t.paymentStatus === 'تم الدفع والاصدار').reduce((s, t) => s + (t.amount || 0), 0);
-
     const totalDriversExp = filteredDrivers.reduce((s, d) => s + (d.totalExpenses || 0), 0);
     const totalVoucherExp = filteredVouchers.filter(v => v.type === 'صرف').reduce((s, v) => s + v.amount, 0);
     const totalExpenses = totalDriversExp + totalVoucherExp;
-
     const totalVoucherRec = filteredVouchers.filter(v => v.type === 'قبض').reduce((s, v) => s + v.amount, 0);
     const netBox = (totalTicketRev + totalCargoRev + totalTransitRev + totalVoucherRec) - totalExpenses;
 
-    document.getElementById('dashTotalPassengers').innerText = totalPassengersCount;
-    document.getElementById('dashTotalDriversExp').innerText = `${totalDriversExp} AED`;
-    document.getElementById('dashTotalExpenses').innerText = `${totalExpenses} AED`;
-    document.getElementById('dashNetProfit').innerText = `${netBox} AED`;
+    statTwo.textContent = `${totalDriversExp} AED`;
+    statThree.textContent = `${totalExpenses} AED`;
+    statFour.textContent = `${netBox} AED`;
 
     const ctxBar = document.getElementById('financialBarChart');
     if (ctxBar) {
-        if (finBarChartInstance) finBarChartInstance.destroy();
-        finBarChartInstance = new Chart(ctxBar.getContext('2d'), {
-            type: 'bar',
-            data: {
-                labels: ['تذاكر مدفوعة', 'شحن مدفوع', 'المصروفات', 'الصندوق'],
-                datasets: [{
-                    label: 'المبلغ (درهم)',
-                    data: [totalTicketRev, totalCargoRev, totalExpenses, netBox],
-                    backgroundColor: ['#D4AF37', '#10b981', '#ef4444', '#f59e0b'],
-                    borderRadius: 8
-                }]
-            },
-            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
-        });
+        const chartLabels = currentLang === 'en'
+            ? ['Paid tickets', 'Paid cargo', 'Expenses', 'Cash box']
+            : ['تذاكر مدفوعة', 'شحن مدفوع', 'المصروفات', 'الصندوق'];
+        const chartData = [totalTicketRev, totalCargoRev, totalExpenses, netBox];
+        if (finBarChartInstance) {
+            finBarChartInstance.data.labels = chartLabels;
+            finBarChartInstance.data.datasets[0].data = chartData;
+            finBarChartInstance.update('none');
+        } else {
+            finBarChartInstance = new Chart(ctxBar.getContext('2d'), {
+                type: 'bar',
+                data: {
+                    labels: chartLabels,
+                    datasets: [{
+                        label: currentLang === 'en' ? 'Amount (AED)' : 'المبلغ (درهم)',
+                        data: chartData,
+                        backgroundColor: ['#D4AF37', '#10b981', '#ef4444', '#f59e0b'],
+                        borderRadius: 8
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            });
+        }
     }
 
     const paidCount = filteredPass.filter(p => p.payMethod === 'مدفوع').length + filteredCargo.filter(c => c.paymentStatus === 'مدفوع').length;
@@ -5576,15 +5689,21 @@ function renderDashboardData() {
 
     const ctxPie = document.getElementById('paymentStatusPieChart');
     if (ctxPie) {
-        if (payPieChartInstance) payPieChartInstance.destroy();
-        payPieChartInstance = new Chart(ctxPie.getContext('2d'), {
-            type: 'doughnut',
-            data: {
-                labels: ['مدفوع', 'آجل / غير مدفوع'],
-                datasets: [{ data: [paidCount, unpaidCount], backgroundColor: ['#10b981', '#f59e0b'], borderWidth: 0 }]
-            },
-            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
-        });
+        const paymentLabels = currentLang === 'en' ? ['Paid', 'Due / unpaid'] : ['مدفوع', 'آجل / غير مدفوع'];
+        if (payPieChartInstance) {
+            payPieChartInstance.data.labels = paymentLabels;
+            payPieChartInstance.data.datasets[0].data = [paidCount, unpaidCount];
+            payPieChartInstance.update('none');
+        } else {
+            payPieChartInstance = new Chart(ctxPie.getContext('2d'), {
+                type: 'doughnut',
+                data: {
+                    labels: paymentLabels,
+                    datasets: [{ data: [paidCount, unpaidCount], backgroundColor: ['#10b981', '#f59e0b'], borderWidth: 0 }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+            });
+        }
     }
 }
 
@@ -5916,7 +6035,7 @@ function calculateDriverNet() {
 
 function handleSaveDriverAccount(e) {
     e.preventDefault();
-    if (!canModifyFinancialsOrAccounts()) { alert('عذراً، التعديل في الحسابات مسموح فقط لمحمود، المدير العام، أو المحاسب!'); return; }
+    if (!canModifyFinancialsOrAccounts()) { alert('عذراً، التعديل في الحسابات مسموح فقط للحسابات المالية المعتمدة!'); return; }
     const editId = document.getElementById('driverEditId').value;
     const nowStr = getFormattedDateTime();
     const author = getCurrentUserName();
@@ -6266,7 +6385,7 @@ function resetBusForm() {
 
 function deleteBus(idx) {
     if (!isMahmoudOrGeneralManager()) {
-        alert('عذراً، حذف الباص متاح للمدير العام أو محمود فقط!');
+        alert('عذراً، حذف الباص متاح للمالك أو المدير العام فقط!');
         return;
     }
     db.buses.splice(idx, 1);
@@ -6350,11 +6469,11 @@ function quickLinkBusToTrip(busId) {
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
-// ================= إدارة الرحلات (مقيدة لمحمود والمدير العام فقط) =================
+// ================= إدارة الرحلات (مقيدة للمالك والمدير العام فقط) =================
 function handleSaveTrip(e) {
     e.preventDefault();
     if (!isMahmoudOrGeneralManager()) {
-        alert('عذراً، إنشاء أو تعديل الرحلة وتغيير حالتها متاح فقط للمستخدم محمود وللمدير العام!');
+        alert('عذراً، إنشاء الرحلات وتعديلها متاح للمالك أو المدير العام فقط!');
         return;
     }
     const editId = document.getElementById('tripEditId').value;
@@ -6406,7 +6525,7 @@ function handleSaveTrip(e) {
 
 function editTrip(id) {
     if (!isMahmoudOrGeneralManager()) {
-        alert('عذراً، تعديل الرحلة وتغيير حالتها متاح فقط للمستخدم محمود وللمدير العام!');
+        alert('عذراً، تعديل الرحلات متاح للمالك أو المدير العام فقط!');
         return;
     }
     const trip = db.trips.find(t => t.id === id);
@@ -6429,7 +6548,7 @@ function editTrip(id) {
 
 function markTripDeparted(id) {
     if (!isMahmoudOrGeneralManager()) {
-        alert('عذراً، تغيير حالة الرحلة متاح فقط للمستخدم محمود وللمدير العام!');
+        alert('عذراً، تغيير حالة الرحلة متاح للمالك أو المدير العام فقط!');
         return;
     }
     const idx = db.trips.findIndex(t => t.id === id);
@@ -6472,7 +6591,7 @@ function renderTripsTable() {
             statusBadge = '<span class="bg-red-950 text-red-300 px-2 py-1 rounded text-xs font-bold">ملغاة</span>';
         }
 
-        // الرحلات التي غادرت: تُخفى تذاكرها وفواتيرها من هذا الجدول وتظهر في قسم الإدارة المالية للمدير العام والمحاسب ومحمود فقط
+        // الرحلات التي غادرت تظهر ضمن السجلات المالية للحسابات المخولة فقط.
         const isDeparted = trip.status === 'غادرت الرحلة';
         let viewBtnHtml = '';
         if (!isDeparted) {
@@ -6601,7 +6720,7 @@ function openManifestForTrip(tripDate) {
 
 function deleteTrip(idx) {
     if (!isMahmoudOrGeneralManager()) {
-        alert('عذراً، حذف الرحلة متاح فقط للمستخدم محمود وللمدير العام!');
+        alert('عذراً، حذف الرحلة متاح للمالك أو المدير العام فقط!');
         return;
     }
     db.trips.splice(idx, 1);
@@ -6874,7 +6993,7 @@ function handleSavePassenger(e) {
         if (idx !== -1) {
             let oldObj = db.passengers[idx];
             if (payMethod !== oldObj.payMethod && !canModifyFinancialsOrAccounts()) {
-                alert('عذراً، تغيير حالة السداد مسموح فقط لمحمود، المدير العام، أو المحاسب!');
+                alert('عذراً، تغيير حالة السداد مسموح فقط للحسابات المالية المعتمدة!');
                 return;
             }
             oldObj.id = tktId;
@@ -7342,7 +7461,7 @@ function handleSaveCargo(e) {
         if (idx !== -1) {
             let oldObj = db.cargo[idx];
             if (payStatus !== oldObj.paymentStatus && !canModifyFinancialsOrAccounts()) {
-                alert('عذراً، تغيير حالة السداد مسموح فقط لمحمود، المدير العام، أو المحاسب!');
+                alert('عذراً، تغيير حالة السداد مسموح فقط للحسابات المالية المعتمدة!');
                 return;
             }
             oldObj.id = cId;
@@ -8137,7 +8256,7 @@ function updateTransitPaymentStatus(id, newStatus) {
 
     const oldStatus = db.transitVisas[idx].paymentStatus;
     if (oldStatus !== newStatus && !canModifyFinancialsOrAccounts()) {
-        alert('عذراً، تغيير حالة السداد مسموح فقط لمحمود، المدير العام، أو المحاسب!');
+        alert('عذراً، تغيير حالة السداد مسموح فقط للحسابات المالية المعتمدة!');
         refreshUI();
         return;
     }
@@ -8308,7 +8427,7 @@ function printTransitTableOnly() {
 
 async function clearAllTransitRecords() {
     if (!isMahmoudOrGeneralManager()) {
-        alert('عذراً، مسح جميع السجلات متاح للمدير العام أو محمود فقط!');
+        alert('عذراً، مسح جميع السجلات متاح للمالك أو المدير العام فقط!');
         return;
     }
     if (!confirm('هل أنت متأكد من مسح جميع سجلات تأشيرات العبور وملفات PDF المحفوظة على هذا الجهاز؟')) return;
@@ -8726,7 +8845,7 @@ function openTripDetailsModal(tripId, mode = 'ops') {
     }
 
     if (mode === 'finance' && !canModifyFinancialsOrAccounts()) {
-        alert('عذراً، هذا العرض مخصص للإدارة المالية (المدير العام / المحاسب / محمود) فقط!');
+        alert('عذراً، هذا العرض مخصص للإدارة المالية المعتمدة فقط!');
         return;
     }
 
@@ -9358,7 +9477,7 @@ function resetGlobalSearch() {
 
 function deleteRecord(col, idx) {
     if ((col === 'passengers' || col === 'cargo') && !isMahmoudOrGeneralManager()) {
-        alert('عذراً، حذف التذاكر وفواتير الشحن مسموح فقط للمستخدم محمود وللمدير العام!');
+        alert('عذراً، حذف التذاكر وفواتير الشحن متاح للمالك أو المدير العام فقط!');
         return;
     }
     if ((col === 'vouchers' || col === 'debtInvoices') && !canModifyFinancialsOrAccounts()) {
@@ -9404,7 +9523,7 @@ function exportBackupJSON() {
 
 function importBackupJSON(e) {
     if (!isMahmoudOrGeneralManager()) {
-        alert('عذراً، استرجاع النسخ الاحتياطية مخصص لمحمود والمدير العام فقط!');
+        alert('عذراً، استرجاع النسخ الاحتياطية متاح للمالك أو المدير العام فقط!');
         return;
     }
     const reader = new FileReader();
@@ -9483,7 +9602,7 @@ function exportSystemBackupPDF() {
 
 async function importBackupPDF(e) {
     if (!isMahmoudOrGeneralManager()) {
-        alert('عذراً، استعادة النسخة الاحتياطية مخصصة لمحمود والمدير العام فقط!');
+        alert('عذراً، استعادة النسخة الاحتياطية متاحة للمالك أو المدير العام فقط!');
         return;
     }
     const file = e.target.files[0];
