@@ -3814,9 +3814,8 @@ import { getDatabase, ref, get, set, update, push, onValue } from 'https://www.g
 import {
     createUserWithEmailAndPassword,
     deleteUser as deleteFirebaseAuthUser,
-    getAuth,
+    initializeAuth,
     inMemoryPersistence,
-    setPersistence,
     signInWithEmailAndPassword,
     signOut,
     updatePassword
@@ -3834,7 +3833,7 @@ const firebaseConfig = Object.freeze({
 });
 const firebaseApp = initializeApp(firebaseConfig, 'system');
 const firebaseDatabase = getDatabase(firebaseApp);
-const firebaseAuth = getAuth(firebaseApp);
+const firebaseAuth = initializeAuth(firebaseApp, { persistence: inMemoryPersistence });
 const currentSystemRef = ref(firebaseDatabase, 'system/current');
 const systemUsersRef = ref(firebaseDatabase, 'system/users');
 
@@ -3854,11 +3853,10 @@ async function getFirebaseLoginEmail(username) {
 async function withNewFirebaseUser(username, password, saveProfile) {
     const appName = `account-provision-${Date.now()}-${Math.random().toString(36).slice(2)}`;
     const userApp = initializeApp(firebaseConfig, appName);
-    const userAuth = getAuth(userApp);
+    const userAuth = initializeAuth(userApp, { persistence: inMemoryPersistence });
     let createdUser = null;
 
     try {
-        await setPersistence(userAuth, inMemoryPersistence);
         const email = await getFirebaseLoginEmail(username);
         const credential = await createUserWithEmailAndPassword(userAuth, email, password);
         createdUser = credential.user;
@@ -4656,6 +4654,8 @@ function getLoginErrorMessage(error) {
             return 'تعذر الاتصال بخدمة تسجيل الدخول. تحقق من اتصال الإنترنت.';
         case 'auth/operation-not-allowed':
             return 'تسجيل الدخول بالبريد وكلمة المرور غير مفعّل في Firebase.';
+        case 'auth/unauthorized-domain':
+            return 'أضف نطاق الموقع إلى النطاقات المصرح بها في Firebase Authentication.';
         default:
             return error?.message || 'تعذر تسجيل الدخول إلى Firebase.';
     }
@@ -5084,12 +5084,6 @@ window.onload = async function () {
     addCargoItemRow();
     buildDriverItemsRows();
     checkAutoDownloadFromUrl();
-    try {
-        await setPersistence(firebaseAuth, inMemoryPersistence);
-    } catch (error) {
-        console.error('تعذر إعداد جلسة Firebase المؤقتة:', error);
-        showAppMessage('تعذر تهيئة جلسة Firebase. أعد تحميل الصفحة.');
-    }
     refreshUI();
     updateUserBadge();
     switchTab('dashboard', false);

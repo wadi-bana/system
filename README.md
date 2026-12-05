@@ -16,13 +16,15 @@
 
 ## الإعداد الأولي لـ Firebase
 
-1. فعّل موفر **Email/Password** في Firebase Authentication.
+1. فعّل موفر **Email/Password** في Firebase Authentication، وأضف نطاق GitHub Pages `wadi-bana.github.io` إلى النطاقات المصرح بها (وأضف النطاق المخصص إن استُخدم).
 2. شغّل `node scripts/firebase-user-aliases.js` لمعرفة البريد الداخلي المقابل لكل اسم مستخدم.
 3. أنشئ حساب المالك أولًا من Firebase Authentication، بكلمة مرور جديدة، ثم انسخ UID الخاص به.
 4. من Firebase Realtime Database Console أضف `/system/access/{UID}` بالقيم `enabled: true`, `canWrite: true`, `canManageUsers: true`، وأضف `/system/users/{UID}` بملف المستخدم (الاسم، `username`, `role: "owner"`, `branchId: "all"`, `active: true`).
 5. بعد إضافة حساب المالك، انشر القواعد باستخدام `firebase deploy --only database --project wadi-bina-f9a77`. لا تنشر القواعد قبل إعداد حساب المالك كي لا تفقد إمكانية الدخول. بعدها يستطيع المالك إنشاء بقية الحسابات من داخل التطبيق.
 
 لا تخزّن كلمات المرور في ملفات JSON أو في قاعدة البيانات. الحقول القديمة حُذفت من نسخ JSON الحالية، لكنها قد تبقى في تاريخ Git؛ دوّر كلمات المرور القديمة وأنشئ كلمات مرور جديدة لكل حساب. القواعد تمنع قراءة بيانات النظام دون UID مفعّل، وتمنع الوصول المجهول. ملفات JSON القديمة ما زالت ضمن ملفات المصدر؛ لا تضع المستودع عامًا إذا كانت تحتوي بيانات شخصية.
+
+كل حساب مفعّل يقرأ مجموعة البيانات المشتركة كاملة؛ إخفاء الأقسام بحسب الدور أو الفرع في الواجهة ليس عزلًا أمنيًا مستقلًا على مستوى كل سجل في قواعد Realtime Database.
 
 الخدمة المستخدمة هي Firebase Authentication وRealtime Database فقط، ويمكن تشغيلها ضمن الخطة المجانية **Spark** ما دمت ضمن حدودها. لا يلزم Cloud Functions أو خطة Blaze لهذا التنفيذ. راقب حدود الاستخدام في Firebase Console.
 
