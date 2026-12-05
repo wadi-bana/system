@@ -1704,7 +1704,7 @@
                 </button>
                 <button onclick="switchTab('users'); if(window.innerWidth < 1024) toggleSidebar();"
                     id="tab-users"
-                    class="tab-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-bold transition bg-zinc-800/80 text-zinc-300 hover:text-gold hover:bg-zinc-800 text-right">
+                    class="tab-btn hidden w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-bold transition bg-zinc-800/80 text-zinc-300 hover:text-gold hover:bg-zinc-800 text-right">
                     <i class="fa-solid fa-users-gear text-base w-5 text-center"></i> <span>إدارة المستخدمين</span>
                 </button>
             </div>
@@ -3523,6 +3523,17 @@
                                         <input id="profilePhone" type="tel"
                                             class="w-full bg-zinc-900 border border-zinc-700 rounded-xl p-3 text-sm text-zinc-100">
                                     </div>
+                                    <div>
+                                        <label class="block text-xs text-zinc-400 mb-1 font-bold">الفرع</label>
+                                        <select id="profileBranch"
+                                            class="w-full bg-zinc-900 border border-zinc-700 rounded-xl p-3 text-sm text-zinc-100">
+                                            <option value="جميع الفروع">جميع الفروع</option>
+                                            <option value="فرع عجمان">فرع عجمان</option>
+                                            <option value="فرع ابوظبي">فرع ابوظبي</option>
+                                            <option value="فرع عمان">فرع عمان</option>
+                                            <option value="فرع اليمن">فرع اليمن</option>
+                                        </select>
+                                    </div>
                                     <div class="sm:col-span-2">
                                         <label class="block text-xs text-zinc-400 mb-1 font-bold">كلمة المرور الجديدة</label>
                                         <input id="profilePassword" type="password" minlength="6" autocomplete="new-password"
@@ -4230,7 +4241,7 @@ function canModifyFinancialsOrAccounts() {
 }
 
 function canManageSystemUsers() {
-    return Boolean(currentUser && ['مالك', 'مدير عام'].includes(currentUser.role));
+    return Boolean(currentUser && currentUser.role === 'مالك');
 }
 
 function isUserAtTripDestinationBranch(trip) {
@@ -4418,6 +4429,8 @@ async function handleLogin(event) {
 function handleLogout() {
     currentUser = null;
     activeAuthUid = null;
+    const usersTab = document.getElementById('tab-users');
+    if (usersTab) usersTab.classList.add('hidden');
     document.getElementById('loginOverlay')?.classList.remove('hidden');
     updateUserBadge();
 }
@@ -4428,6 +4441,7 @@ function loadPersonalProfile() {
     document.getElementById('profileFullName').value = currentUser.fullName || currentUser.username || '';
     document.getElementById('profileEmail').value = currentUser.email || '';
     document.getElementById('profilePhone').value = currentUser.phone || '';
+    document.getElementById('profileBranch').value = currentUser.branch || 'فرع عجمان';
     document.getElementById('profilePassword').value = '';
     const preview = document.getElementById('profileImagePreview');
     preview.src = currentUser.photoBase64 || './assets/images/wadi-bina-logo.jpeg';
@@ -4467,6 +4481,7 @@ async function savePersonalProfile(event) {
     const fullName = document.getElementById('profileFullName').value.trim();
     const email = document.getElementById('profileEmail').value.trim();
     const phone = document.getElementById('profilePhone').value.trim();
+    const branch = document.getElementById('profileBranch').value;
     const password = document.getElementById('profilePassword').value;
     if (!username || !fullName) {
         alert('اسم المستخدم والاسم الكامل مطلوبان.');
@@ -4493,7 +4508,8 @@ async function savePersonalProfile(event) {
             username,
             fullName,
             email,
-            phone
+            phone,
+            branch
         };
         if (photoChanged) updated.photoBase64 = preview.dataset.pendingPhoto || '';
         return updated;
@@ -4504,7 +4520,7 @@ async function savePersonalProfile(event) {
     try {
         systemUsers = users;
         await persistLocalUsers();
-        await writeUserAuditLog('UPDATE_PROFILE', username, { email, phone });
+        await writeUserAuditLog('UPDATE_PROFILE', username, { email, phone, branch });
         currentUser = { ...users[targetIndex] };
         delete preview.dataset.pendingPhoto;
         document.getElementById('profilePassword').value = '';
@@ -4540,6 +4556,9 @@ function updateUserBadge() {
             }
         });
 
+        const usersTab = document.getElementById('tab-users');
+        if (usersTab) usersTab.classList.toggle('hidden', !canManageSystemUsers());
+
         if (privileged || currentUser.role === 'مدير' || currentUser.role === 'مدير فرع') {
             document.getElementById('managerBranchFilterContainer').classList.remove('hidden');
         } else {
@@ -4564,6 +4583,8 @@ function updateUserBadge() {
     } else {
         const managerIdentity = document.getElementById('managerPortalIdentityText');
         if (managerIdentity) managerIdentity.textContent = '';
+        const usersTab = document.getElementById('tab-users');
+        if (usersTab) usersTab.classList.add('hidden');
         document.getElementById('loginOverlay')?.classList.remove('hidden');
     }
 }
@@ -4700,7 +4721,7 @@ function persistLocalUsers() {
 }
 
 function saveLocalUsers(users) {
-    if (!activeAuthUid || !['مالك', 'مدير عام'].includes(currentUser?.role)) {
+    if (!activeAuthUid || currentUser?.role !== 'مالك') {
         return Promise.reject(new Error('لا تملك صلاحية إدارة المستخدمين.'));
     }
     if (users.some(user => !user.uid)) {
@@ -4846,6 +4867,10 @@ function checkAutoDownloadFromUrl() {
 
 function switchTab(tabId, updateHistory = true) {
     if (tabId !== 'barcode') stopTicketScanner();
+    if (tabId === 'users' && !canManageSystemUsers()) {
+        alert('واجهة إدارة المستخدمين متاحة لحساب المالك فقط.');
+        return;
+    }
     const restrictedModules = ['drivers', 'financials', 'salaries', 'users'];
     if (restrictedModules.includes(tabId) && !canModifyFinancialsOrAccounts()) {
         alert('عذراً، هذا القسم مخصص للمستخدم محمود، المدير العام، والمحاسب فقط!');
@@ -4930,7 +4955,7 @@ function refreshUI() {
         renderVouchersTable();
         renderDebtInvoicesTable();
     }
-    if (currentTab === 'users' && canModifyFinancialsOrAccounts()) {
+    if (currentTab === 'users' && canManageSystemUsers()) {
         renderUsersTable();
     }
     if (currentTab === 'profile') loadPersonalProfile();
@@ -8649,7 +8674,7 @@ function renderDepartedTripsFinanceTable() {
 // ================= إدارة المستخدمين =================
 async function handleSaveUser(e) {
     e.preventDefault();
-    if (!canManageSystemUsers()) { alert('إدارة الحسابات مخصصة للمالك والمدير العام.'); return; }
+    if (!canManageSystemUsers()) { alert('إدارة الحسابات والحسابات متاحة لحساب المالك فقط.'); return; }
     const origName = document.getElementById('userEditOriginalName').value;
     const username = document.getElementById('manageUsername').value.trim();
     const fullName = document.getElementById('manageFullName').value.trim() || username;
