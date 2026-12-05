@@ -51,10 +51,15 @@ async function loadBundledSystemData() {
         const response = await fetch('./data.json', { cache: 'no-store' });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-        const bundled = await response.json();
-        if (!bundled || typeof bundled !== 'object') {
+        const bundledRoot = await response.json();
+        if (!bundledRoot || typeof bundledRoot !== 'object' || Array.isArray(bundledRoot)) {
             throw new Error('بنية بيانات JSON غير صالحة');
         }
+        const bundled = bundledRoot.systemUnifiedData &&
+            typeof bundledRoot.systemUnifiedData === 'object' &&
+            !Array.isArray(bundledRoot.systemUnifiedData)
+            ? bundledRoot.systemUnifiedData
+            : bundledRoot;
 
         db = {
             ...db,
@@ -255,8 +260,11 @@ async function loadLocalUsers() {
         const response = await fetch('./data.json', { cache: 'no-store' });
         if (response.ok) {
             const bundled = await response.json();
-            if (bundled && Array.isArray(bundled.users)) {
-                for (const [index, sourceUser] of bundled.users.entries()) {
+            const bundledUsers = Array.isArray(bundled.users)
+                ? bundled.users
+                : (Array.isArray(bundled.systemusers) ? bundled.systemusers : []);
+            if (bundledUsers.length) {
+                for (const [index, sourceUser] of bundledUsers.entries()) {
                     const username = String(sourceUser.username || '').trim();
                     if (!username) continue;
 
