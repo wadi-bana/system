@@ -3828,6 +3828,7 @@ const firebaseSystemRef = ref(firebaseDatabase, 'system');
 const currentSystemRef = ref(firebaseDatabase, 'system/current');
 
 async function ensureFirebaseAuth() {
+    await firebaseAuth.authStateReady();
     if (firebaseAuth.currentUser) return firebaseAuth.currentUser;
 
     try {
