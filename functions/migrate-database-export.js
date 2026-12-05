@@ -134,8 +134,15 @@ function buildMigrationPlan(source) {
         }
         const username = String(legacyUser.username || '').trim();
         const normalizedUsername = normalizeUsername(username);
+        const fullName = String(legacyUser.fullName || legacyUser.name || username).trim();
+        const email = String(legacyUser.email || '').trim();
+        const phone = String(legacyUser.phone || '').trim();
         if (!normalizedUsername || usernames.has(normalizedUsername)) {
             throw new Error('Export contains a missing or duplicate username.');
+        }
+        if (username.length > 64 || fullName.length > 120 ||
+            email.length > 160 || phone.length > 40) {
+            throw new Error('Export contains a user profile that exceeds supported field limits.');
         }
         usernames.add(normalizedUsername);
 
@@ -145,13 +152,13 @@ function buildMigrationPlan(source) {
         const active = legacyUser.active !== false;
         const profile = {
             username,
-            fullName: String(legacyUser.fullName || legacyUser.name || username).trim(),
+            fullName,
             role,
             branchId,
             active,
             hidden: legacyUser.hidden === true,
-            email: String(legacyUser.email || '').trim(),
-            phone: String(legacyUser.phone || '').trim(),
+            email,
+            phone,
             photoBase64: String(legacyUser.photoBase64 || '')
         };
         users[uid] = profile;

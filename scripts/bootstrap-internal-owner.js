@@ -1,6 +1,8 @@
-const { applicationDefault, initializeApp } = require('firebase-admin/app');
-const { getDatabase } = require('firebase-admin/database');
+const { createRequire } = require('node:module');
 const { randomUUID } = require('node:crypto');
+const requireFromFunctions = createRequire(require.resolve('../functions/package.json'));
+const { applicationDefault, initializeApp } = requireFromFunctions('firebase-admin/app');
+const { getDatabase } = requireFromFunctions('firebase-admin/database');
 const { hashPassword, normalizeUsername } = require('../functions/auth-utils');
 
 const databaseURL = 'https://wadi-bina-f9a77-default-rtdb.asia-southeast1.firebasedatabase.app';
