@@ -2,9 +2,31 @@
   "rules": {
     ".read": false,
     ".write": false,
-       "system": {
-      ".read": "auth != null && auth.token.app == 'system'",
-      ".write": "auth != null && auth.token.app == 'system'"
+
+    "branches": {
+      ".read": "auth != null",
+      ".write": "auth != null && (auth.token.role === 'admin' || auth.token.admin === true)",
+      "$branchId": {
+        ".validate": "newData.hasChild('name') && newData.child('name').isString() && newData.child('name').val().length > 0"
+      }
+    },
+
+        "_lastUpdated": {
+          ".validate": "newData.isNumber()"
+        },
+
+        "buses": {
+          ".indexOn": ["branch", "driverId", "plateNo"],
+          "$busIndex": {
+            ".validate": "newData.hasChildren(['id', 'plateNo', 'branch']) && newData.child('plateNo').isString() && newData.child('branch').isString()"
+          }
+        },
+
+        "cargo": {
+          ".indexOn": ["branch", "tripId", "paymentStatus", "shipmentStatus", "date"],
+          "$cargoIndex": {
+            ".validate": "newData.hasChildren(['id', 'branch', 'grandTotal']) && newData.child('grandTotal').isNumber() && newData.child('grandTotal').val() >= 0 && newData.child('branch').isString()"
+          }
+        }
+      }
     }
-   }
-  }
