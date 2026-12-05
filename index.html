@@ -4025,9 +4025,19 @@ async function loadLocalUsers() {
             const remoteUsers = snapshot.val();
             const usersArray = Array.isArray(remoteUsers) ? remoteUsers : Object.values(remoteUsers || {});
             if (usersArray.length) {
-                systemUsers = usersArray.map((profile, index) =>
+                const normalizedUsers = usersArray.map((profile, index) =>
                     normalizeUserProfile(profile, profile.uid || `firebase_${index}`)
                 );
+                systemUsers = [];
+                normalizedUsers.forEach(profile => {
+                    if (ensureUniqueRecord(systemUsers, profile, {
+                        idKeys: ['uid'],
+                        compositeKeys: [['username'], ['email']],
+                        silent: true
+                    })) {
+                        systemUsers.push(profile);
+                    }
+                });
             }
         } else {
             await set(usersRef, systemUsers.map(user => ({ uid: user.uid, ...serializeUserProfile(user) })));
@@ -4498,6 +4508,13 @@ async function savePersonalProfile(event) {
         alert('اسم المستخدم مستخدم لحساب آخر.');
         return;
     }
+    if (email && systemUsers.some(user =>
+        user.uid !== activeAuthUid &&
+        normalizeDuplicateValue(user.email) === normalizeDuplicateValue(email)
+    )) {
+        alert('البريد الإلكتروني مسجل لحساب مستخدم آخر.');
+        return;
+    }
 
     const preview = document.getElementById('profileImagePreview');
     const photoChanged = Object.prototype.hasOwnProperty.call(preview.dataset, 'pendingPhoto');
@@ -4667,6 +4684,28 @@ function validateAndRepairDB() {
     if (!db.debtInvoices || !Array.isArray(db.debtInvoices)) { db.debtInvoices = []; fixed = true; }
     if (!db.transitVisas || !Array.isArray(db.transitVisas)) { db.transitVisas = []; fixed = true; }
 
+    const collectionsBefore = {
+        buses: db.buses.length,
+        trips: db.trips.length,
+        drivers: db.drivers.length,
+        employees: db.employees.length,
+        passengers: db.passengers.length,
+        cargo: db.cargo.length,
+        vouchers: db.vouchers.length,
+        debtInvoices: db.debtInvoices.length,
+        transitVisas: db.transitVisas.length
+    };
+    db.buses = deduplicateCollection(db.buses, ['id', 'plateNo']);
+    db.trips = deduplicateCollection(db.trips, ['id'], [['date', 'route', 'busId']]);
+    db.drivers = deduplicateCollection(db.drivers, ['id'], [['date', 'busNo', 'driverName']]);
+    db.employees = deduplicateCollection(db.employees, ['id'], [['name', 'roleType', 'branch']]);
+    db.passengers = deduplicateCollection(db.passengers, ['id'], [['name', 'passport', 'tripId'], ['passport', 'tripId']]);
+    db.cargo = deduplicateCollection(db.cargo, ['id'], [['date', 'sender', 'receiver', 'tripId']]);
+    db.vouchers = deduplicateCollection(db.vouchers, ['id'], [['date', 'type', 'amount', 'receiver', 'desc']]);
+    db.debtInvoices = deduplicateCollection(db.debtInvoices, ['id'], [['date', 'customerName', 'customerPhone']]);
+    db.transitVisas = deduplicateCollection(db.transitVisas, ['id'], [['passport', 'requestNo'], ['passport', 'name']]);
+    if (Object.keys(collectionsBefore).some(key => collectionsBefore[key] !== db[key].length)) fixed = true;
+
     db.passengers.forEach(p => {
         if (!p.createdAt) { p.createdAt = p.date ? p.date + ' 09:00' : '2026-11-01 09:00'; fixed = true; }
         if (!p.auditLog) { p.auditLog = [{ action: 'إنشاء التذكرة', user: p.createdBy || 'محمود', time: p.createdAt }]; fixed = true; }
@@ -4764,6 +4803,66 @@ function saveDB(forceImmediate = false) {
     db._lastUpdated = Date.now();
     if (isMahmoud()) db._lastMahmoudOverride = Date.now();
     if (!isApplyingRemoteSystemData) persistSystemDBToFirebase();
+}
+
+function normalizeDuplicateValue(value) {
+    if (value === null || value === undefined) return '';
+    if (typeof value === 'number') return String(value).trim();
+    return String(value).trim().toLocaleLowerCase('ar').replace(/\s+/g, ' ');
+}
+
+function ensureUniqueRecord(collection, candidate, options = {}) {
+    const list = Array.isArray(collection) ? collection : [];
+    const idKeys = options.idKeys || [];
+    const compositeKeys = options.compositeKeys || [];
+    const excludeIdKey = options.excludeIdKey || 'id';
+    const excludeIdValue = options.excludeIdValue;
+
+    for (const item of list) {
+        if (excludeIdValue !== undefined && excludeIdValue !== null &&
+            normalizeDuplicateValue(item[excludeIdKey]) === normalizeDuplicateValue(excludeIdValue)) {
+            continue;
+        }
+
+        for (const key of idKeys) {
+            const existingValue = normalizeDuplicateValue(item[key]);
+            const candidateValue = normalizeDuplicateValue(candidate[key]);
+            if (existingValue && candidateValue && existingValue === candidateValue) {
+                if (options.silent !== true) {
+                    alert(options.message || 'هذه البيانات مسجلة مسبقاً ولا يمكن تكرارها.');
+                }
+                return false;
+            }
+        }
+
+        for (const keys of compositeKeys) {
+            if (!keys.length) continue;
+            const isComplete = keys.every(key =>
+                normalizeDuplicateValue(candidate[key]) !== '' &&
+                normalizeDuplicateValue(item[key]) !== ''
+            );
+            if (isComplete && keys.every(key =>
+                normalizeDuplicateValue(item[key]) === normalizeDuplicateValue(candidate[key])
+            )) {
+                if (options.silent !== true) {
+                    alert(options.message || 'يوجد سجل مطابق مسجل مسبقاً ولا يمكن حفظه مرة أخرى.');
+                }
+                return false;
+            }
+        }
+    }
+    return true;
+}
+
+function deduplicateCollection(collection, idKeys = [], compositeKeys = []) {
+    if (!Array.isArray(collection)) return [];
+    const unique = [];
+    for (const item of collection) {
+        if (ensureUniqueRecord(unique, item, { idKeys, compositeKeys, silent: true })) {
+            unique.push(item);
+        }
+    }
+    return unique;
 }
 function detectAndApplyDeviceLayout() {
     const root = document.getElementById('htmlRoot');
@@ -5403,6 +5502,18 @@ function handleSaveEmployee(e) {
     const workUnits = parseFloat(document.getElementById('empWorkUnits').value) || 0;
     const nowStr = getFormattedDateTime();
     const author = getCurrentUserName();
+    const employeeCandidate = {
+        id: editId || '',
+        name,
+        roleType,
+        branch: editId ? (db.employees.find(x => x.id === editId)?.branch || currentUser?.branch || 'فرع عجمان') : (currentUser?.branch || 'فرع عجمان')
+    };
+    if (!ensureUniqueRecord(db.employees, employeeCandidate, {
+        compositeKeys: [['name', 'roleType', 'branch']],
+        excludeIdKey: 'id',
+        excludeIdValue: editId || undefined,
+        message: 'هذا الموظف مسجل مسبقاً بنفس الاسم والدور والفرع.'
+    })) return;
 
     if (editId) {
         const idx = db.employees.findIndex(x => x.id === editId);
@@ -5506,6 +5617,18 @@ function handleSaveAdvance(e) {
     if (idx === -1) return;
 
     const emp = db.employees[idx];
+    const advanceVoucherCandidate = {
+        type: 'صرف',
+        date,
+        amount,
+        receiver: emp.name,
+        desc: `سند سلفة (${emp.roleType}) ${note ? '- ' + note : ''}`,
+        branch: emp.branch || (currentUser ? currentUser.branch : 'فرع عجمان')
+    };
+    if (!ensureUniqueRecord(db.vouchers, advanceVoucherCandidate, {
+        compositeKeys: [['date', 'type', 'amount', 'receiver', 'desc']],
+        message: 'يوجد سند سلفة مطابق مسجل مسبقاً لنفس الموظف والتاريخ والمبلغ.'
+    })) return;
     emp.advances = (emp.advances || 0) + amount;
 
     const nowStr = getFormattedDateTime();
@@ -5524,6 +5647,10 @@ function handleSaveAdvance(e) {
         createdBy: author,
         branch: emp.branch || (currentUser ? currentUser.branch : 'فرع عجمان')
     };
+    if (!ensureUniqueRecord(db.vouchers, voucher, {
+        compositeKeys: [['date', 'type', 'amount', 'receiver', 'desc']],
+        message: 'يوجد سند سلفة مطابق مسجل مسبقاً لنفس الموظف والتاريخ والمبلغ.'
+    })) return;
     db.vouchers.unshift(voucher);
 
     saveDB();
@@ -5569,6 +5696,10 @@ function handleCashReceiptForEmployee(empId) {
         createdBy: author,
         branch: emp.branch || (currentUser ? currentUser.branch : 'فرع عجمان')
     };
+    if (!ensureUniqueRecord(db.vouchers, voucher, {
+        compositeKeys: [['date', 'type', 'amount', 'receiver', 'desc']],
+        message: 'يوجد سند راتب أو مستحقات مطابق مسجل مسبقاً.'
+    })) return;
     db.vouchers.unshift(voucher);
 
     emp.workUnits = 0;
@@ -5695,6 +5826,13 @@ function handleSaveDriverAccount(e) {
     const driverName = document.getElementById('drvName').value;
     const busNo = document.getElementById('drvBusNo').value;
     const date = document.getElementById('drvDate').value;
+    const driverCandidate = { id: editId || '', date, busNo, driverName };
+    if (!ensureUniqueRecord(db.drivers, driverCandidate, {
+        compositeKeys: [['date', 'busNo', 'driverName']],
+        excludeIdKey: 'id',
+        excludeIdValue: editId || undefined,
+        message: 'يوجد حساب مكرر لنفس السائق والباص والتاريخ.'
+    })) return;
 
     if (editId) {
         const idx = db.drivers.findIndex(d => d.id === editId);
@@ -5926,6 +6064,12 @@ function handleSaveBus(e) {
 
     const empObj = (db.employees || []).find(x => String(x.id) === String(driverId));
     const driverName = empObj ? empObj.name : (driverSelect.options[driverSelect.selectedIndex]?.text || 'غير محدد');
+    if (!ensureUniqueRecord(db.buses, { id: editId || '', plateNo, color }, {
+        idKeys: ['plateNo'],
+        excludeIdKey: 'id',
+        excludeIdValue: editId || undefined,
+        message: 'رقم لوحة الباص مسجل مسبقاً ولا يمكن تكراره.'
+    })) return;
 
     const nowStr = getFormattedDateTime();
     const author = getCurrentUserName();
@@ -6104,6 +6248,17 @@ function handleSaveTrip(e) {
     const tripBusId = document.getElementById('tripBusSelect') ? document.getElementById('tripBusSelect').value : '';
     const tripBusInfo = document.getElementById('tripBusInfo').value;
     const tripStatus = document.getElementById('tripStatus').value;
+    if (!ensureUniqueRecord(db.trips, {
+        id: editId || '',
+        date: tripDate || '-',
+        route: tripRoute,
+        busId: tripBusId || ''
+    }, {
+        compositeKeys: [['date', 'route', 'busId']],
+        excludeIdKey: 'id',
+        excludeIdValue: editId || undefined,
+        message: 'يوجد سجل رحلة مطابق لنفس التاريخ والمسار والباص.'
+    })) return;
 
     if (editId) {
         const idx = db.trips.findIndex(t => t.id === editId);
@@ -6586,6 +6741,18 @@ function handleSavePassenger(e) {
     const passport = document.getElementById('passPassport').value;
     const payMethod = document.getElementById('passPayMethod').value;
     const notes = document.getElementById('passNotes').value.trim();
+    if (!ensureUniqueRecord(db.passengers, {
+        id: tktId,
+        name,
+        passport,
+        tripId
+    }, {
+        idKeys: ['id'],
+        compositeKeys: [['name', 'passport', 'tripId'], ['passport', 'tripId']],
+        excludeIdKey: 'id',
+        excludeIdValue: editId || undefined,
+        message: 'هذه التذكرة أو بيانات الراكب مكررة في نفس الرحلة.'
+    })) return;
 
     if (editId) {
         const idx = db.passengers.findIndex(p => String(p.id) === String(editId));
@@ -7027,6 +7194,19 @@ function handleSaveCargo(e) {
     const rAddr = document.getElementById('cargoReceiverAddress').value;
     const payStatus = document.getElementById('cargoPaymentStatus').value;
     const notes = document.getElementById('cargoNotes').value.trim();
+    if (!ensureUniqueRecord(db.cargo, {
+        id: cId,
+        date: cDate,
+        sender,
+        receiver,
+        tripId
+    }, {
+        idKeys: ['id'],
+        compositeKeys: [['date', 'sender', 'receiver', 'tripId']],
+        excludeIdKey: 'id',
+        excludeIdValue: editId || undefined,
+        message: 'رقم الفاتورة أو بيانات الشحنة مكررة ولا يمكن حفظها مرة أخرى.'
+    })) return;
 
     if (tripId) {
         const selectedTrip = (db.trips || []).find(t => String(t.id) === String(tripId));
@@ -7564,13 +7744,6 @@ async function processTransitPdfFileList(fileList) {
                 const parsed = parseOmanEvisaText(fullText);
                 calculateNextSequenceNumbers();
                 const nextId = String(db.nextTransitNo || (db.transitVisas.length + 1));
-                let hasSavedPdf = false;
-                try {
-                    hasSavedPdf = await saveTransitPdfBlob(nextId, file, file.name);
-                } catch (error) {
-                    pdfSaveFailures++;
-                    console.error('تعذر حفظ ملف PDF في Firebase:', file.name, error);
-                }
                 const newVisa = {
                     id: nextId,
                     agent: 'Oman eVisa',
@@ -7591,6 +7764,21 @@ async function processTransitPdfFileList(fileList) {
                     createdAt: nowStr,
                     auditLog: [{ action: `استخراج تلقائي من PDF (${file.name})`, user: author, time: nowStr }]
                 };
+                if (!ensureUniqueRecord(db.transitVisas, newVisa, {
+                    idKeys: ['id'],
+                    compositeKeys: [['passport', 'requestNo'], ['passport', 'name']],
+                    message: 'هذه التأشيرة مكررة وتم منع استيرادها مرة أخرى.'
+                })) {
+                    continue;
+                }
+                let hasSavedPdf = false;
+                try {
+                    hasSavedPdf = await saveTransitPdfBlob(nextId, file, file.name);
+                } catch (error) {
+                    pdfSaveFailures++;
+                    console.error('تعذر حفظ ملف PDF في Firebase:', file.name, error);
+                }
+                newVisa.hasSavedPdf = hasSavedPdf;
                 db.transitVisas.unshift(newVisa);
                 addedCount++;
             } catch (err) {
@@ -7666,7 +7854,21 @@ Status: Payment Received - Pending Approval`,
         }
     ];
 
-    db.transitVisas.unshift(...samples);
+    let addedSamples = 0;
+    samples.forEach(sample => {
+        if (ensureUniqueRecord(db.transitVisas, sample, {
+            idKeys: ['id'],
+            compositeKeys: [['passport', 'requestNo'], ['passport', 'name']],
+            silent: true
+        })) {
+            db.transitVisas.unshift(sample);
+            addedSamples++;
+        }
+    });
+    if (!addedSamples) {
+        alert('بيانات التأشيرات التجريبية موجودة مسبقاً ولم تتم إضافتها مجدداً.');
+        return;
+    }
     saveDB();
     refreshUI();
 }
@@ -7706,6 +7908,18 @@ async function handleSaveTransit(e) {
     const existingVisa = editId
         ? db.transitVisas.find(visa => String(visa.id) === String(editId))
         : null;
+    if (!ensureUniqueRecord(db.transitVisas, {
+        id: invNo,
+        name,
+        passport,
+        requestNo
+    }, {
+        idKeys: ['id'],
+        compositeKeys: [['passport', 'requestNo'], ['passport', 'name']],
+        excludeIdKey: 'id',
+        excludeIdValue: editId || undefined,
+        message: 'رقم فاتورة التأشيرة أو الجواز والطلب مسجل مسبقاً.'
+    })) return;
 
     if (editId) {
         if (!existingVisa) {
@@ -8132,6 +8346,10 @@ function handleSaveVoucher(e) {
         createdBy: getCurrentUserName(),
         branch: currentUser.branch || 'فرع عجمان'
     };
+    if (!ensureUniqueRecord(db.vouchers, v, {
+        compositeKeys: [['date', 'type', 'amount', 'receiver', 'desc']],
+        message: 'يوجد سند مالي مطابق مسجل مسبقاً.'
+    })) return;
     db.vouchers.unshift(v);
     saveDB();
     document.getElementById('voucherForm').reset();
@@ -8182,6 +8400,11 @@ function handleSaveDebtInvoice(e) {
         createdAt: nowStr,
         auditLog: [{ action: 'إنشاء فاتورة آجل', user: author, time: nowStr }]
     };
+    if (!ensureUniqueRecord(db.debtInvoices, debtInv, {
+        idKeys: ['id'],
+        compositeKeys: [['date', 'customerName', 'customerPhone']],
+        message: 'رقم فاتورة الحساب الآجل أو بياناتها مسجلة مسبقاً.'
+    })) return;
     db.debtInvoices.unshift(debtInv);
     saveDB();
     document.getElementById('debtInvoiceForm').reset();
@@ -8701,6 +8924,10 @@ async function handleSaveUser(e) {
             alert('اسم المستخدم موجود بالفعل.');
             return;
         }
+        if (email && systemUsers.some(user => normalizeDuplicateValue(user.email) === normalizeDuplicateValue(email))) {
+            alert('البريد الإلكتروني مسجل لحساب مستخدم آخر.');
+            return;
+        }
         const uid = `local_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
         const passwordHash = await hashPassword(password);
         const users = [...systemUsers, {
@@ -8739,6 +8966,12 @@ async function handleSaveUser(e) {
     }
     if (users.some((user, userIdx) => userIdx !== idx && user.username === username)) {
         alert('اسم المستخدم موجود بالفعل.');
+        return;
+    }
+    if (email && users.some((user, userIdx) =>
+        userIdx !== idx && normalizeDuplicateValue(user.email) === normalizeDuplicateValue(email)
+    )) {
+        alert('البريد الإلكتروني مسجل لحساب مستخدم آخر.');
         return;
     }
 
