@@ -3,23 +3,18 @@ import {
   getDatabase,
   ref,
   get,
-  set,
-  push,
-  update,
-  remove,
-  onValue
-} from "firebase/database";
+  set, push,update,remove,onValue} from "firebase/database";
 import { firebaseConfig } from "../../firebase-config";
 
-export const APP_KEY = "system";
+export const APP_KEY = "wadi bana";
 export const app = initializeApp(firebaseConfig, APP_KEY);
 export const db = getDatabase(app);
-export const systemRef = ref(db, APP_KEY);
-export const sectionRef = systemRef;
-const currentSystemRef = ref(db, `${APP_KEY}/current`);
+export const wadiBanaRef = ref(db, APP_KEY);
+export const sectionRef = wadiBanaRef;
+const currentWadiBanaRef = ref(db, `${APP_KEY}/current`);
 
-export async function saveSystemData(data) {
-  await set(currentSystemRef, data);
+export async function saveWadiBanaData(data) {
+  await set(currentWadiBanaRef, data);
 }
 
 // الاستماع للتحديثات الفورية داخل قسم wadi bana
