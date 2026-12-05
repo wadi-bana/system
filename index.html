@@ -3809,6 +3809,7 @@
     <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js';
 import { getDatabase, ref, get, set, update, push, onValue } from 'https://www.gstatic.com/firebasejs/13.2.0/firebase-database.js';
+import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js';
 
 const firebaseConfig = Object.freeze({
     apiKey: 'AIzaSyDn_hCdQCHygTCC9J-Ra53vEDbk365efzo',
@@ -3822,8 +3823,22 @@ const firebaseConfig = Object.freeze({
 });
 const firebaseApp = initializeApp(firebaseConfig, 'system');
 const firebaseDatabase = getDatabase(firebaseApp);
+const firebaseAuth = getAuth(firebaseApp);
 const firebaseSystemRef = ref(firebaseDatabase, 'system');
 const currentSystemRef = ref(firebaseDatabase, 'system/current');
+
+async function ensureFirebaseAuth() {
+    if (firebaseAuth.currentUser) return firebaseAuth.currentUser;
+
+    try {
+        const credential = await signInAnonymously(firebaseAuth);
+        return credential.user;
+    } catch (error) {
+        console.error('تعذر تسجيل الدخول المجهول إلى Firebase:', error);
+        showAppMessage('تعذر تسجيل الدخول إلى Firebase. تحقق من تفعيل طريقة Anonymous.');
+        return null;
+    }
+}
 
 async function saveSystemData(data) {
     await set(currentSystemRef, data);
@@ -5033,6 +5048,7 @@ window.onload = async function () {
     addCargoItemRow();
     buildDriverItemsRows();
     checkAutoDownloadFromUrl();
+    await ensureFirebaseAuth();
     await loadBundledSystemData();
     await loadLocalUsers();
     loadLocalDB();
