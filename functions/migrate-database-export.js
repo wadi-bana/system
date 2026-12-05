@@ -1,7 +1,7 @@
-const { createHash } = require('node:crypto');
+const { createHash, randomBytes } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
-const { normalizeUsername } = require('./auth-utils');
+const { hashPassword, normalizeUsername } = require('./auth-utils');
 
 const DATABASE_URL = process.env.FIREBASE_DATABASE_URL ||
     'https://wadi-bana-b585b-default-rtdb.firebaseio.com';
@@ -244,12 +244,23 @@ async function applyMigration(plan) {
             throw new Error(`Migration stopped because destination paths are not empty: ${occupiedPaths.join(', ')}.`);
         }
 
+        const credentials = {};
+        for (const uid of Object.keys(plan.users)) {
+            credentials[uid] = {
+                ...await hashPassword(randomBytes(32).toString('base64url')),
+                updatedAt: Date.now()
+            };
+        }
+
         await database.ref().update({
             'system/current': plan.currentData,
             'system/users': plan.users,
             'system/access': plan.access,
+            'system/credentials': credentials,
             systemusers: null
         });
+    } catch (error) {
+        throw error;
     } finally {
         await app.delete();
     }
@@ -274,7 +285,7 @@ async function main(args = process.argv.slice(2)) {
         return;
     }
     await applyMigration(plan);
-    console.log('Migration completed. Bootstrap the owner with a new password, then reset other accounts from user management.');
+    console.log('Migration completed. Set new passwords for the owner and each user through the internal account setup tools.');
 }
 
 if (require.main === module) {

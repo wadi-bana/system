@@ -485,10 +485,58 @@ async function handleAction(action, body, req) {
     throw new ApiError(404, 'unknown-action', 'العملية المطلوبة غير معروفة.');
 }
 
+async function streamSystemData(req, res, path) {
+    const user = await loadAuthenticatedUser(req);
+    if (path !== 'system/current' || user.access.enabled !== true) {
+        throw new ApiError(403, 'forbidden', 'ليس لديك صلاحية بثّ هذا المسار.');
+    }
+
+    res.status(200).set({
+        'Cache-Control': 'no-cache, no-transform',
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'X-Accel-Buffering': 'no'
+    });
+    res.flushHeaders();
+
+    const dataRef = database.ref(path);
+    let closed = false;
+    let checkingSession = false;
+    const closeStream = () => {
+        if (closed) return;
+        closed = true;
+        clearInterval(heartbeat);
+        dataRef.off('value', sendSnapshot);
+    };
+    const sendSnapshot = snapshot => {
+        if (!closed) res.write(`data: ${JSON.stringify(snapshot.val())}\n\n`);
+    };
+    const heartbeat = setInterval(async () => {
+        if (checkingSession || closed) return;
+        checkingSession = true;
+        try {
+            await loadAuthenticatedUser(req);
+            if (!closed) res.write(': keep-alive\n\n');
+        } catch (error) {
+            console.warn('Closing a stream after its session became invalid:', error.message);
+            if (!closed) res.end();
+            closeStream();
+        } finally {
+            checkingSession = false;
+        }
+    }, 25000);
+
+    res.on('close', closeStream);
+    dataRef.on('value', sendSnapshot, error => {
+        console.error('Realtime database stream failed:', error);
+        if (!closed) res.end();
+        closeStream();
+    });
+}
+
 exports.systemApi = onRequest({
     region: 'asia-southeast1',
     secrets: [sessionSecret],
-    timeoutSeconds: 60,
+    timeoutSeconds: 3600,
     memory: '256MiB'
 }, async (req, res) => {
     res.set('Cache-Control', 'no-store');
@@ -507,11 +555,19 @@ exports.systemApi = onRequest({
             JSON.stringify(body).length > 5 * 1024 * 1024) {
             throw new ApiError(400, 'invalid-request', 'بيانات الطلب غير صالحة أو أكبر من الحد المسموح.');
         }
+        if (body.action === 'db/stream') {
+            await streamSystemData(req, res, safePath(body.path));
+            return;
+        }
         const result = await handleAction(String(body.action || ''), body, req);
         res.status(200).json(result);
     } catch (error) {
         const status = error instanceof ApiError ? error.status : 500;
         if (status === 500) console.error('System API request failed:', error);
+        if (res.headersSent) {
+            res.end();
+            return;
+        }
         res.status(status).json({
             error: error.code || 'internal-error',
             message: error instanceof ApiError ? error.message : 'تعذر إكمال الطلب.'

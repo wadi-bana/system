@@ -1,5 +1,5 @@
+const { createHash } = require('node:crypto');
 const { createRequire } = require('node:module');
-const { randomUUID } = require('node:crypto');
 const requireFromFunctions = createRequire(require.resolve('../functions/package.json'));
 const { applicationDefault, initializeApp } = requireFromFunctions('firebase-admin/app');
 const { getDatabase } = requireFromFunctions('firebase-admin/database');
@@ -9,10 +9,11 @@ const databaseURL = 'https://wadi-bana-b585b-default-rtdb.firebaseio.com';
 const username = String(process.env.SYSTEM_OWNER_USERNAME || '').trim();
 const password = String(process.env.SYSTEM_OWNER_PASSWORD || '');
 const fullName = String(process.env.SYSTEM_OWNER_FULL_NAME || username).trim();
+const email = String(process.env.SYSTEM_OWNER_EMAIL || '').trim();
 
-if (!username || !password || !fullName || Buffer.byteLength(password, 'utf8') < 12 ||
-    Buffer.byteLength(password, 'utf8') > 1024) {
-    throw new Error('Set SYSTEM_OWNER_USERNAME, SYSTEM_OWNER_PASSWORD (12+ characters), and optionally SYSTEM_OWNER_FULL_NAME.');
+if (!username || username.length > 64 || !password || !fullName || password.length < 12 ||
+    Buffer.byteLength(password, 'utf8') > 1024 || fullName.length > 120 || email.length > 160) {
+    throw new Error('Set SYSTEM_OWNER_USERNAME and SYSTEM_OWNER_PASSWORD (12+ characters); SYSTEM_OWNER_FULL_NAME and SYSTEM_OWNER_EMAIL are optional.');
 }
 
 initializeApp({
@@ -31,38 +32,39 @@ async function bootstrapOwner() {
     );
 
     let uid;
+    let profile;
     if (found) {
         [uid] = found;
-        const role = found[1]?.role;
-        if (role !== 'owner' && role !== 'مالك') {
+        if (found[1]?.role !== 'owner' && found[1]?.role !== 'مالك') {
             throw new Error('The selected username exists but is not an owner account.');
         }
+        profile = {
+            ...found[1],
+            username: found[1].username,
+            fullName,
+            active: true,
+            email: email || String(found[1].email || ''),
+            hidden: false
+        };
     } else {
-        if (Object.values(users).some(profile => profile?.role === 'owner' || profile?.role === 'مالك')) {
-            throw new Error('An owner already exists. Use that owner username to initialize its internal password.');
+        if (Object.values(users).some(user => user?.role === 'owner' || user?.role === 'مالك')) {
+            throw new Error('An owner already exists. Use that owner username to set its internal password.');
         }
-        uid = randomUUID();
-    }
-
-    const credentialRef = database.ref(`system/credentials/${uid}`);
-    const existingCredential = await credentialRef.once('value');
-    if (existingCredential.exists()) {
-        throw new Error('Internal credentials already exist for this owner; bootstrap can only run once.');
-    }
-
-    const profile = found
-        ? { ...found[1], active: true }
-        : {
+        uid = `owner-${createHash('sha256').update(normalizedUsername).digest('hex').slice(0, 32)}`;
+        if (users[uid]) throw new Error('Generated owner identifier is already in use.');
+        profile = {
             username,
             fullName,
             role: 'owner',
             branchId: 'all',
             active: true,
             hidden: false,
-            email: '',
+            email,
             phone: '',
             photoBase64: ''
         };
+    }
+
     const credential = await hashPassword(password);
     await database.ref().update({
         [`system/users/${uid}`]: profile,
@@ -71,7 +73,10 @@ async function bootstrapOwner() {
             canWrite: true,
             canManageUsers: true
         },
-        [`system/credentials/${uid}`]: { ...credential, updatedAt: Date.now() }
+        [`system/credentials/${uid}`]: {
+            ...credential,
+            updatedAt: Date.now()
+        }
     });
 
     console.log(`Internal owner initialized for username "${username}".`);

@@ -1,6 +1,10 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { buildMigrationPlan, mapLegacyBranch, mapLegacyRole } = require('./migrate-database-export');
+const {
+    buildMigrationPlan,
+    mapLegacyBranch,
+    mapLegacyRole
+} = require('./migrate-database-export');
 
 function sampleExport() {
     return {
@@ -80,4 +84,13 @@ test('migration rejects ambiguous owner accounts and duplicate usernames', () =>
     const duplicateUsername = sampleExport();
     duplicateUsername.systemusers[1].username = duplicateUsername.systemusers[0].username;
     assert.throws(() => buildMigrationPlan(duplicateUsername), /duplicate username/);
+});
+
+test('migration supports internal accounts without requiring email addresses', () => {
+    const plan = buildMigrationPlan(sampleExport());
+    const profiles = Object.values(plan.users);
+
+    assert.equal(profiles[0].email, '');
+    assert.equal(profiles[1].email, '');
+    assert.equal(Object.prototype.hasOwnProperty.call(plan, 'credentials'), false);
 });
