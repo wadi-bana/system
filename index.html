@@ -3716,7 +3716,7 @@
                                         <th>الصلاحية والوظيفة</th>
                                         <th>الفرع التابع له</th>
                                         <th>البريد والهاتف</th>
-                                        <th>كلمة المرور</th>
+                                        <th>تسجيل الدخول</th>
                                         <th>الحالة</th>
                                         <th>إجراءات</th>
                                     </tr>
@@ -3813,7 +3813,7 @@ import { initializeApp, deleteApp } from 'https://www.gstatic.com/firebasejs/13.
 import { getDatabase, ref, get, set, update, push, onValue } from 'https://www.gstatic.com/firebasejs/13.2.0/firebase-database.js';
 import {
     createUserWithEmailAndPassword,
-    deleteUser,
+    deleteUser as deleteFirebaseAuthUser,
     getAuth,
     inMemoryPersistence,
     setPersistence,
@@ -3866,7 +3866,7 @@ async function withNewFirebaseUser(username, password, saveProfile) {
     } catch (error) {
         if (createdUser) {
             try {
-                await deleteUser(createdUser);
+                await deleteFirebaseAuthUser(createdUser);
             } catch (cleanupError) {
                 console.error('تعذر حذف حساب Firebase الذي لم يكتمل إنشاؤه:', cleanupError);
             }
@@ -3929,6 +3929,14 @@ function persistSystemDBToFirebase() {
 
 function applyRemoteSystemData(records) {
     if (!records || typeof records !== 'object' || Object.keys(records).length === 0) {
+        isApplyingRemoteSystemData = true;
+        try {
+            db = createEmptySystemData();
+            validateAndRepairDB();
+            refreshUI();
+        } finally {
+            isApplyingRemoteSystemData = false;
+        }
         lastRemoteSystemData = null;
         showFirebaseSyncStatus('لا توجد بيانات محفوظة في قاعدة البيانات بعد.', 'info');
         return;
@@ -4067,7 +4075,7 @@ function serializeUserProfile(profile) {
 }
 
 async function loadFirebaseUsers() {
-    if (!currentFirebaseAccess?.canManageUsers) {
+    if (!canManageSystemUsers()) {
         systemUsers = currentUser ? [currentUser] : [];
         systemUsersLoaded = true;
         return;
@@ -4236,7 +4244,7 @@ const translations = {
         lblBarcodeStartCamera: 'Start camera', lblBarcodeStopCamera: 'Stop camera',
         lblBarcodeManualLabel: 'Or enter the ticket number manually', ticketCheckInCode: 'Ticket number',
         lblBarcodeCheckInButton: 'Verify and check in',
-        lblBarcodeCameraHint: 'Camera access requires HTTPS or localhost. Check-ins are stored in this browser.',
+        lblBarcodeCameraHint: 'Camera access requires HTTPS or localhost. Check-ins are saved to Firebase and sync across devices.',
         lblCheckInTicket: 'Ticket number', lblCheckInPassenger: 'Passenger', lblCheckInTrip: 'Trip',
         lblCheckInTime: 'Boarding time', lblCheckInEmployee: 'Employee',
         searchPh: 'Smart search: Policy No, Client name, Item...', btnResetSearch: 'Reset',
@@ -4263,7 +4271,11 @@ function canModifyFinancialsOrAccounts() {
 }
 
 function canManageSystemUsers() {
-    return Boolean(currentUser && currentUser.role === 'مالك');
+    return Boolean(
+        currentUser &&
+        currentUser.role === 'مالك' &&
+        currentFirebaseAccess?.canManageUsers === true
+    );
 }
 
 function isUserAtTripDestinationBranch(trip) {
@@ -4476,6 +4488,7 @@ function handleLogout() {
     currentUser = null;
     activeAuthUid = null;
     currentFirebaseAccess = null;
+    lastRemoteSystemData = null;
     systemUsers = [];
     systemUsersLoaded = false;
     db = createEmptySystemData();
@@ -7640,10 +7653,11 @@ async function deleteTransitPdfRecord(visaId) {
 async function moveTransitPdfRecord(oldId, newId) {
     const record = await getTransitPdfRecord(oldId);
     if (!record) return false;
+    const recordData = { ...record };
+    delete recordData.blob;
     await set(ref(firebaseDatabase, `system/transitPdfs/${String(newId)}`), {
-        ...record,
-        id: String(newId),
-        blob: undefined
+        ...recordData,
+        id: String(newId)
     });
     await deleteTransitPdfRecord(oldId);
     return true;
@@ -7665,7 +7679,7 @@ async function viewSavedVisaPdf(id) {
         pdfRecord = await getTransitPdfRecord(id);
     } catch (error) {
         console.error('تعذر قراءة ملف PDF المحفوظ:', error);
-        alert('تعذر فتح ملف PDF المحفوظ على هذا الجهاز.');
+        alert('تعذر فتح ملف PDF المحفوظ في Firebase.');
         return;
     }
     if (!pdfRecord || !pdfRecord.blob) {
@@ -8405,7 +8419,7 @@ function renderTransitTable() {
                        </select>`
             : `<span class="border rounded-lg px-2 py-1 text-xs font-bold inline-block ${payStyle}">${statusVal}</span>`;
         const documentButton = item.hasSavedPdf
-            ? `<button type="button" onclick="viewSavedVisaPdf(${idArg})" title="عرض ملف PDF المحفوظ على هذا الجهاز" class="bg-rose-950 hover:bg-rose-900 text-rose-300 border border-rose-700/60 px-2 py-1 rounded text-xs"><i class="fa-solid fa-file-pdf"></i></button>`
+            ? `<button type="button" onclick="viewSavedVisaPdf(${idArg})" title="عرض ملف PDF المحفوظ في Firebase" class="bg-rose-950 hover:bg-rose-900 text-rose-300 border border-rose-700/60 px-2 py-1 rounded text-xs"><i class="fa-solid fa-file-pdf"></i></button>`
             : `<button type="button" onclick="viewTransitRawText(${idArg})" title="معاينة النص الخام للمستند" class="bg-zinc-800 hover:bg-zinc-700 text-sky-400 px-2 py-1 rounded text-xs"><i class="fa-solid fa-eye"></i></button>`;
 
         tbody.insertRow().innerHTML = `
@@ -9090,6 +9104,10 @@ async function handleSaveUser(e) {
         alert('اسم المستخدم موجود بالفعل.');
         return;
     }
+    if (users[idx].uid === activeAuthUid && role !== users[idx].role) {
+        alert('لا يمكن تغيير صلاحية حسابك النشط من هنا.');
+        return;
+    }
     if (username.normalize('NFC').toLocaleLowerCase('ar') !==
         String(origName).normalize('NFC').toLocaleLowerCase('ar')) {
         alert('اسم المستخدم مرتبط بحساب Firebase ولا يمكن تغييره.');
@@ -9220,7 +9238,7 @@ function renderUsersTable() {
                     <td><span class="bg-amber-950 text-gold px-2 py-0.5 rounded text-xs font-bold">${role}</span></td>
                     <td><span class="bg-indigo-950 text-indigo-300 px-2 py-0.5 rounded text-xs font-bold">${branch}</span></td>
                     <td class="text-xs text-zinc-300"><div>${escapeUserTableValue(u.email || '-')}</div><div class="text-zinc-500">${escapeUserTableValue(u.phone || '-')}</div></td>
-                    <td><span class="tracking-[0.35em] text-zinc-300" title="كلمة المرور مخفية">*******</span></td>
+                    <td><span class="text-xs text-zinc-400">Firebase Authentication</span></td>
                     <td><span class="${u.active === false ? 'text-red-400' : 'text-emerald-400'} font-bold">${u.active === false ? 'موقوف' : 'نشط'}</span></td>
                     <td class="space-x-1 space-x-reverse">
                         ${canEditTarget ? `

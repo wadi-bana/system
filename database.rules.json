@@ -9,6 +9,7 @@
       },
       "access": {
         "$uid": {
+          ".validate": "newData.hasChildren(['enabled', 'canWrite', 'canManageUsers']) && newData.child('enabled').isBoolean() && newData.child('canWrite').isBoolean() && newData.child('canManageUsers').isBoolean()",
           ".read": "auth != null && (auth.uid === $uid || root.child('system/access').child(auth.uid).child('canManageUsers').val() === true)",
           ".write": "auth != null && root.child('system/access').child(auth.uid).child('canManageUsers').val() === true"
         }
@@ -17,6 +18,7 @@
         ".read": "auth != null && root.child('system/access').child(auth.uid).child('canManageUsers').val() === true",
         ".write": "auth != null && root.child('system/access').child(auth.uid).child('canManageUsers').val() === true",
         "$uid": {
+          ".validate": "newData.hasChildren(['username', 'fullName', 'role', 'branchId', 'active']) && newData.child('username').isString() && newData.child('fullName').isString() && newData.child('role').isString() && newData.child('branchId').isString() && newData.child('active').isBoolean() && !newData.hasChild('password') && !newData.hasChild('passwordHash')",
           ".read": "auth != null && (auth.uid === $uid || root.child('system/access').child(auth.uid).child('canManageUsers').val() === true)",
           ".write": "auth != null && (root.child('system/access').child(auth.uid).child('canManageUsers').val() === true || (auth.uid === $uid && newData.child('username').val() === data.child('username').val() && newData.child('role').val() === data.child('role').val() && newData.child('branchId').val() === data.child('branchId').val() && newData.child('active').val() === data.child('active').val()))"
         }
@@ -75,13 +77,6 @@
       },
       "nextTransitNo": {
         ".validate": "newData.isNumber()"
-      }
-    },
-    "systemusers": {
-      ".read": "auth != null && root.child('system/access').child(auth.uid).child('canManageUsers').val() === true",
-      ".write": "auth != null && root.child('system/access').child(auth.uid).child('canManageUsers').val() === true",
-      "$userIndex": {
-        ".validate": "newData.hasChildren(['username', 'password', 'role', 'branch']) && newData.child('username').isString() && newData.child('password').isString() && newData.child('role').isString() && newData.child('branch').isString()"
       }
     }
   }

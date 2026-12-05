@@ -12,7 +12,10 @@
       "**/*.php",
       "**/*.md",
       "**/package*.json",
+      "assets/js/**",
       "database.rules.json",
+      "data.json",
+      "scripts/**",
       "wadi_bina_unified_data.json"
     ],
     "rewrites": [
