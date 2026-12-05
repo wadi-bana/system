@@ -2,7 +2,6 @@
   "rules": {
     ".read": false,
     ".write": false,
-
     "branches": {
       ".read": "auth != null",
       ".write": "auth != null && (auth.token.role === 'admin' || auth.token.admin === true)",
@@ -10,23 +9,51 @@
         ".validate": "newData.hasChild('name') && newData.child('name').isString() && newData.child('name').val().length > 0"
       }
     },
-
-        "_lastUpdated": {
-          ".validate": "newData.isNumber()"
-        },
-
-        "buses": {
-          ".indexOn": ["branch", "driverId", "plateNo"],
-          "$busIndex": {
-            ".validate": "newData.hasChildren(['id', 'plateNo', 'branch']) && newData.child('plateNo').isString() && newData.child('branch').isString()"
-          }
-        },
-
-        "cargo": {
-          ".indexOn": ["branch", "tripId", "paymentStatus", "shipmentStatus", "date"],
-          "$cargoIndex": {
-            ".validate": "newData.hasChildren(['id', 'branch', 'grandTotal']) && newData.child('grandTotal').isNumber() && newData.child('grandTotal').val() >= 0 && newData.child('branch').isString()"
-          }
+    "systemAuditLogs": {
+      ".read": "auth != null",
+      ".write": "auth != null && (auth.token.role === 'admin' || auth.token.admin === true)",
+      ".indexOn": ["timestamp"],
+      "$logId": {
+        ".validate": "newData.hasChildren(['action', 'timestamp']) && newData.child('action').isString() && newData.child('timestamp').isNumber()"
+      }
+    },
+    "systemUnifiedData": {
+      ".read": "auth != null",
+      ".write": "auth != null && (auth.token.role === 'admin' || auth.token.admin === true)",
+      "_lastUpdated": {
+        ".validate": "newData.isNumber()"
+      },
+      "buses": {
+        ".indexOn": ["branch", "driverId", "plateNo"],
+        "$busIndex": {
+          ".validate": "newData.hasChildren(['id', 'plateNo', 'branch']) && newData.child('id').isString() && newData.child('plateNo').isString() && newData.child('branch').isString()"
         }
+      },
+      "cargo": {
+        ".indexOn": ["branch", "tripId", "paymentStatus", "shipmentStatus", "date"],
+        "$cargoIndex": {
+          ".validate": "newData.hasChildren(['id', 'branch', 'grandTotal']) && newData.child('id').isString() && newData.child('grandTotal').isNumber() && newData.child('grandTotal').val() >= 0 && newData.child('branch').isString()"
+        }
+      },
+      "nextCargoNo": {
+        ".validate": "newData.isNumber()"
+      },
+      "nextDebtInvNo": {
+        ".validate": "newData.isNumber()"
+      },
+      "nextTicketNo": {
+        ".validate": "newData.isNumber()"
+      },
+      "nextTransitNo": {
+        ".validate": "newData.isNumber()"
+      }
+    },
+    "systemusers": {
+      ".read": "auth != null && (auth.token.role === 'admin' || auth.token.admin === true)",
+      ".write": "auth != null && (auth.token.role === 'admin' || auth.token.admin === true)",
+      "$userIndex": {
+        ".validate": "newData.hasChildren(['username', 'password', 'role', 'branch']) && newData.child('username').isString() && newData.child('password').isString() && newData.child('role').isString() && newData.child('branch').isString()"
       }
     }
+  }
+}

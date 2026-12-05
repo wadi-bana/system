@@ -7,7 +7,13 @@
     "ignore": [
       "firebase.json",
       "**/.*",
-      "**/node_modules/**"
+      "**/node_modules/**",
+      "**/*.sql",
+      "**/*.php",
+      "**/*.md",
+      "**/package*.json",
+      "database.rules.json",
+      "wadi_bina_unified_data.json"
     ],
     "rewrites": [
       {

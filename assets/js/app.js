@@ -2,7 +2,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.2.0/firebas
 import { getDatabase, ref, get, set, update, push, onValue } from 'https://www.gstatic.com/firebasejs/13.2.0/firebase-database.js';
 
 const firebaseConfig = Object.freeze({
-    apiKey: 'AIzaSyDn_hCdQCHygTCC9J-Ra53vEDbk365efzo',
+    apiKey: "AIzaSyDn_hCdQCHygTCC9J-Ra53vEDbk365efzo",
     authDomain: 'wadi-bina-f9a77.firebaseapp.com',
     databaseURL: 'https://wadi-bina-f9a77-default-rtdb.asia-southeast1.firebasedatabase.app',
     projectId: 'wadi-bina-f9a77',
@@ -20,7 +20,7 @@ async function saveSystemData(data) {
     await set(currentSystemRef, data);
 }
 
-function listensystem(callback, onError) {
+function listenWadiBana(callback, onError) {
     return onValue(firebaseSystemRef, snapshot => callback(snapshot.val()), onError);
 }
 

@@ -6,21 +6,21 @@ import {
   set, push,update,remove,onValue} from "firebase/database";
 import { firebaseConfig } from "../../firebase-config";
 
-export const APP_KEY = "wadi bana";
+export const APP_KEY = "system";
 export const app = initializeApp(firebaseConfig, APP_KEY);
 export const db = getDatabase(app);
-export const wadiBanaRef = ref(db, APP_KEY);
-export const sectionRef = wadiBanaRef;
+export const systemRef = ref(db, APP_KEY);
+export const sectionRef = systemRef;
 const currentWadiBanaRef = ref(db, `${APP_KEY}/current`);
 
 export async function saveWadiBanaData(data) {
   await set(currentWadiBanaRef, data);
 }
 
-// الاستماع للتحديثات الفورية داخل قسم wadi bana
+// الاستماع للتحديثات الفورية داخل قسم system
 export function listenWadiBana(callback, onError) {
   return onValue(
-    wadiBanaRef,
+    systemRef,
     (snapshot) => {
       callback(snapshot.val());
     },
