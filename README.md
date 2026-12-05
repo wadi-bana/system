@@ -12,12 +12,12 @@
 
 يتطلب هذا الإعداد Node.js 22 أو أحدث، وFirebase CLI، ومشروع Firebase الحالي. نشر Cloud Functions يتطلب تفعيل الفوترة في المشروع.
 
-1. أضف Secret قويًا للجلسات؛ ولتوليد قيمة عشوائية محليًا استخدم `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`، ثم شغّل `firebase functions:secrets:set SYSTEM_SESSION_SECRET --project wadi-bina-f9a77 --config firebase/firebase.json` وأدخل القيمة عند الطلب. لا تحفظها في Git.
-2. انشر الواجهة الخلفية أولًا: `firebase deploy --only functions:systemApi --project wadi-bina-f9a77 --config firebase/firebase.json`. إذا كان نطاق الواجهة مختلفًا عن الافتراضي، اضبط `SYSTEM_ALLOWED_ORIGINS` في `functions/.env.wadi-bina-f9a77` قبل النشر.
+1. أضف Secret قويًا للجلسات؛ ولتوليد قيمة عشوائية محليًا استخدم `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`، ثم شغّل `firebase functions:secrets:set SYSTEM_SESSION_SECRET --project wadi-bina-f9a77` وأدخل القيمة عند الطلب. لا تحفظها في Git.
+2. انشر الواجهة الخلفية أولًا: `firebase deploy --only functions:systemApi --project wadi-bina-f9a77`. إذا كان نطاق الواجهة مختلفًا عن الافتراضي، اضبط `SYSTEM_ALLOWED_ORIGINS` في `functions/.env.wadi-bina-f9a77` قبل النشر.
 3. صِل Firebase Admin SDK محليًا بهوية إدارية موثوقة (مثل `GOOGLE_APPLICATION_CREDENTIALS` لملف خدمة محفوظ خارج المستودع، أو Application Default Credentials).
 4. هيّئ حساب المالك مرة واحدة. في PowerShell، عيّن `SYSTEM_OWNER_USERNAME` و`SYSTEM_OWNER_PASSWORD` (12 حرفًا على الأقل) كمتغيري بيئة، ثم شغّل `node scripts/bootstrap-internal-owner.js`. يمكن تعيين `SYSTEM_OWNER_FULL_NAME` اختياريًا. إذا كان ملف المالك موجودًا في قاعدة البيانات، استخدم اسم المستخدم نفسه؛ وإلا ينشئ البرنامج ملف المالك الأول. لا تضع كلمة المرور في الأمر أو في ملف متعقّب.
 5. انشر الواجهة على GitHub Pages. يسمح API افتراضيًا بالنطاق `https://wadi-bana.github.io`.
-6. بعد التأكد من عمل الدخول والبيانات في النسخة الجديدة، انشر القواعد التي تمنع اتصال المتصفح المباشر: `firebase deploy --only database --project wadi-bina-f9a77 --config firebase/firebase.json`.
+6. بعد التأكد من عمل الدخول والبيانات في النسخة الجديدة، انشر القواعد التي تمنع اتصال المتصفح المباشر: `firebase deploy --only database --project wadi-bina-f9a77`.
 7. عطّل موفر Email/Password في Firebase Authentication إذا لم تعد هناك تطبيقات أخرى تعتمد عليه. بعد نشر القواعد، لن تتمكن حسابات Firebase القديمة من الوصول مباشرة إلى Realtime Database.
 
 أنشئ الحسابات اللاحقة من شاشة إدارة المستخدمين، أو غيّر كلمة مرورك من الملف الشخصي. يستطيع المالك تعيين كلمة مرور جديدة للمستخدمين الآخرين من شاشة الإدارة. الحد الأدنى لكلمات المرور الجديدة 12 حرفًا. كلمات المرور القديمة في Firebase Authentication لا يمكن استخراجها أو تحويلها؛ هيّئ كلمة مرور داخلية جديدة للمالك، ثم عيّن كلمات مرور جديدة للحسابات الأخرى.
@@ -34,7 +34,7 @@
 - `scripts/bootstrap-internal-owner.js` يهيئ حساب المالك الأول دون تضمين كلمة المرور في المصدر.
 - `wadi_bana_unified.php` واجهة PHP قديمة مستقلة، وليست مدخل GitHub Pages أو جزءًا من واجهة API الحالية.
 - `wadi_bina_unified.sql` و`wadi_bina_complete_database.sql` مخططان منفصلان لـ MySQL/MariaDB.
-- `firebase/` يحتوي إعداد Firebase CLI والقواعد وملفات إعداد وتكامل Realtime Database.
+- `firebase/` يحتوي قواعد وملفات إعداد وتكامل Realtime Database؛ بقي `firebase.json` في جذر المشروع ليعمل Firebase CLI مع مجلد `functions/`.
 - `assets/js/app.js` سكربت قديم معطّل؛ `index.html` هو المدخل المدعوم.
 
 ## تنبيه

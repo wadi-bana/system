@@ -8,7 +8,7 @@
   "hosting": {
     "public": ".",
     "ignore": [
-      "firebase/firebase.json",
+      "firebase.json",
       "**/.*",
       "**/node_modules/**",
       "**/*.sql",
