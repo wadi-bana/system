@@ -5993,8 +5993,18 @@ function renderDashboardData() {
         statFour.textContent = filteredBuses.length;
         statTwo.classList.replace('text-red-400', 'text-gold');
         statThree.classList.replace('text-red-400', 'text-gold');
-        finBarChartInstance?.destroy();
-        payPieChartInstance?.destroy();
+        const barCanvas = document.getElementById('financialBarChart');
+        const registeredBarChart = Chart.getChart(barCanvas);
+        if (finBarChartInstance && finBarChartInstance !== registeredBarChart) {
+            finBarChartInstance.destroy();
+        }
+        registeredBarChart?.destroy();
+        const pieCanvas = document.getElementById('paymentStatusPieChart');
+        const registeredPieChart = Chart.getChart(pieCanvas);
+        if (payPieChartInstance && payPieChartInstance !== registeredPieChart) {
+            payPieChartInstance.destroy();
+        }
+        registeredPieChart?.destroy();
         finBarChartInstance = null;
         payPieChartInstance = null;
         return;
@@ -6019,6 +6029,11 @@ function renderDashboardData() {
 
     const ctxBar = document.getElementById('financialBarChart');
     if (ctxBar) {
+        const registeredBarChart = Chart.getChart(ctxBar);
+        if (finBarChartInstance !== registeredBarChart) {
+            finBarChartInstance?.destroy();
+            finBarChartInstance = registeredBarChart || null;
+        }
         const chartLabels = currentLang === 'en'
             ? ['Paid tickets', 'Paid cargo', 'Expenses', 'Cash box']
             : ['تذاكر مدفوعة', 'شحن مدفوع', 'المصروفات', 'الصندوق'];
@@ -6049,6 +6064,11 @@ function renderDashboardData() {
 
     const ctxPie = document.getElementById('paymentStatusPieChart');
     if (ctxPie) {
+        const registeredPieChart = Chart.getChart(ctxPie);
+        if (payPieChartInstance !== registeredPieChart) {
+            payPieChartInstance?.destroy();
+            payPieChartInstance = registeredPieChart || null;
+        }
         const paymentLabels = currentLang === 'en' ? ['Paid', 'Due / unpaid'] : ['مدفوع', 'آجل / غير مدفوع'];
         if (payPieChartInstance) {
             payPieChartInstance.data.labels = paymentLabels;
