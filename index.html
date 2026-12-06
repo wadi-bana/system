@@ -1113,10 +1113,16 @@
                         <div>• الأطفال أقل من سنتين مجاناً.</div>
                     </div>
                     <div id="tktFootNote" class="font-black text-slate-800 mt-1">أرقام التواصل بالمكاتب:</div>
-                    <div class="grid grid-cols-1 gap-0.5 font-bold text-slate-800">
-                        <div>• عجمان (الجرف 2): 0508200749 - 0558675501</div>
-                        <div>• بني ياس: 0508200754 - 0558675501</div>
-                        <div>• عدن: 0783424999 - 0776363101</div>
+                    <div class="flex items-end justify-between gap-3">
+                        <div class="grid grid-cols-1 gap-0.5 font-bold text-slate-800">
+                            <div>• عجمان (الجرف 2): 0508200749 - 0558675501</div>
+                            <div>• بني ياس: 0508200754 - 0558675501</div>
+                            <div>• عدن: 0783424999 - 0776363101</div>
+                        </div>
+                        <div class="shrink-0 text-center">
+                            <div id="ticketPreviewQr" class="w-20 h-20 bg-white border-2 border-slate-900 p-0.5 flex items-center justify-center"></div>
+                            <div class="mt-1 text-[8px] font-black text-slate-900">امسح للتحقق من التذكرة</div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1228,10 +1234,16 @@
 
                 <div class="pt-2.5 border-t border-dashed border-slate-300 text-[9.5px] text-slate-600 space-y-1">
                     <div id="cargoFootNote">* شكراً لاختياركم وادي بناء لشحن أمتعتكم. أرقام التواصل بالمكاتب:</div>
-                    <div class="grid grid-cols-1 gap-0.5 font-bold text-slate-800">
-                        <div>• عجمان (الجرف 2): 0508200749 - 0558675501</div>
-                        <div>• بني ياس: 0508200754 - 0558675501</div>
-                        <div>• عدن: 0783424999 - 0776363101</div>
+                    <div class="flex items-end justify-between gap-3">
+                        <div class="grid grid-cols-1 gap-0.5 font-bold text-slate-800">
+                            <div>• عجمان (الجرف 2): 0508200749 - 0558675501</div>
+                            <div>• بني ياس: 0508200754 - 0558675501</div>
+                            <div>• عدن: 0783424999 - 0776363101</div>
+                        </div>
+                        <div class="shrink-0 text-center">
+                            <div id="cargoPreviewQr" class="w-20 h-20 bg-white border-2 border-slate-900 p-0.5 flex items-center justify-center"></div>
+                            <div class="mt-1 text-[8px] font-black text-slate-900">امسح لمعرفة حالة الفاتورة</div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -1333,6 +1345,16 @@
 
                 <div class="pt-2.5 border-t border-dashed border-slate-300 text-[9.5px] text-slate-600 space-y-1">
                     <div>* تعتبر هذه الفاتورة سند مطالبي رسمي للحسابات الآجلة.</div>
+                    <div class="flex items-end justify-between gap-3">
+                        <div class="font-bold text-slate-800">
+                            <div>• عجمان (الجرف 2): 0508200749 - 0558675501</div>
+                            <div>• عدن: 0783424999 - 0776363101</div>
+                        </div>
+                        <div class="shrink-0 text-center">
+                            <div id="debtPreviewQr" class="w-20 h-20 bg-white border-2 border-slate-900 p-0.5 flex items-center justify-center"></div>
+                            <div class="mt-1 text-[8px] font-black text-slate-900">امسح لمعرفة حالة الفاتورة</div>
+                        </div>
+                    </div>
                 </div>
             </div>
             <div class="mt-4 flex gap-2 flex-wrap no-print">
@@ -1954,6 +1976,8 @@
                                 <option value="بني ياس">بني ياس</option>
                                 <option value="العين">العين</option>
                                 <option value="عبري">عبري</option>
+                                <option value="نزوى">نزوى</option>
+                                <option value="ثمريت">ثمريت</option>
                                 <option value="شحن">شحن</option>
                                 <option value="المكلا">المكلا</option>
                                 <option value="القيضة">القيضة</option>
@@ -2464,13 +2488,14 @@
                                     <span id="lblMainPax" class="text-xs font-bold text-emerald-400 block"><i
                                             class="fa-solid fa-user ml-1"></i> بيانات الراكب الرئيسي</span>
                                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                        <input type="text" id="passName" required placeholder="الاسم الكامل"
+                                        <input type="text" id="passName" required maxlength="120" oninput="showExistingPassengerData('name')" placeholder="الاسم الكامل"
                                             class="bg-zinc-900 border border-zinc-800 rounded-xl p-2 text-xs text-zinc-200">
-                                        <input type="tel" id="passPhone" required placeholder="رقم الهاتف"
+                                        <input type="tel" id="passPhone" required maxlength="40" oninput="showExistingPassengerData('phone')" placeholder="رقم الهاتف"
                                             class="bg-zinc-900 border border-zinc-800 rounded-xl p-2 text-xs text-zinc-200">
                                         <input type="text" id="passPassport" required placeholder="رقم الجواز / الهوية"
                                             class="bg-zinc-900 border border-zinc-800 rounded-xl p-2 text-xs text-zinc-200">
                                     </div>
+                                    <p id="passengerMatchNotice" class="hidden text-xs leading-6" role="status" aria-live="polite"></p>
                                 </div>
 
                                 <div id="extraPassengersContainer" class="space-y-3 hidden">
@@ -2489,6 +2514,8 @@
                                             <option value="بني ياس">بني ياس</option>
                                             <option value="العين">العين</option>
                                             <option value="عبري">عبري</option>
+                                            <option value="نزوى">نزوى</option>
+                                            <option value="ثمريت">ثمريت</option>
                                             <option value="شحن">شحن</option>
                                             <option value="المكلا">المكلا</option>
                                             <option value="القيضة">القيضة</option>
@@ -3776,7 +3803,7 @@
                                     <div><span id="lblQrPrintName">اسم المسافر:</span> <strong id="ticketQrPrintName"></strong></div>
                                     <div><span id="lblQrPrintRoute">المسار:</span> <span id="ticketQrPrintRoute"></span></div>
                                     <div><span id="lblQrPrintDate">تاريخ الرحلة:</span> <span id="ticketQrPrintDate"></span></div>
-                                    <div><span id="lblQrPrintPayment">حالة السداد:</span> <span id="ticketQrPrintPayment"></span></div>
+                                    <div><span id="lblQrPrintPayment">حالة السداد:</span> <span id="ticketQrPrintPayment" class="font-black"></span></div>
                                     <div class="pt-2 text-center text-xs text-slate-500">WADI-TICKET:<span id="ticketQrPrintCode"></span></div>
                                 </div>
                             </div>
@@ -3800,10 +3827,14 @@
                                     <input id="ticketCheckInCode" type="text" placeholder="رقم التذكرة"
                                         class="min-w-0 flex-1 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-100">
                                     <button type="button" onclick="handleTicketCheckIn()"
-                                        class="rounded-lg bg-gold px-4 py-2 text-xs font-black text-black"><span id="lblBarcodeCheckInButton">تحقق وسجّل</span></button>
+                                        class="rounded-lg bg-gold px-4 py-2 text-xs font-black text-black"><span id="lblBarcodeCheckInButton">قراءة وعرض الإجراءات</span></button>
                                 </div>
                             </div>
                             <p id="ticketCheckInMessage" class="mt-3 min-h-6 text-center text-sm font-bold text-zinc-300" role="status" aria-live="polite"></p>
+                            <div id="ticketQrActions" class="mt-3 hidden rounded-xl border border-zinc-700 bg-zinc-900 p-3">
+                                <div id="ticketQrActionDetails" class="mb-3 text-center text-xs font-bold text-zinc-200"></div>
+                                <div id="ticketQrActionButtons" class="flex flex-wrap justify-center gap-2"></div>
+                            </div>
                             <p id="lblBarcodeCameraHint" class="mt-2 text-[11px] leading-5 text-zinc-500">
                                 يدعم QR وAztec وData Matrix وPDF417 ورموز Code 128 وCode 39 وEAN وUPC وITF وCodabar.
                                 يحتاج تشغيل الكاميرا إلى HTTPS ويحفظ الصعود مباشرة في Firebase.
@@ -3836,8 +3867,6 @@ import {
     createAuthAccount,
     fetchOnceDbPath,
     finishProvisioning,
-    flushOfflineQueue,
-    getPendingWriteCount,
     signInWithUsername,
     signOutCurrentUser,
     subscribeDbPath,
@@ -4010,19 +4039,19 @@ let unsubscribeSystemData = null;
 let syncStatusTimeout = null;
 let lastRemoteSystemData = null;
 let remoteSystemDataReady = false;
+let pendingSystemWrite = Promise.resolve();
 
 function persistSystemDBToFirebase() {
-    saveSystemData(db).then(result => {
-        showFirebaseSyncStatus(
-            result?.queued
-                ? 'تم حفظ التغييرات محلياً وستتم مزامنتها عند عودة الاتصال.'
-                : 'تم حفظ التغييرات في قاعدة البيانات.',
-            result?.queued ? 'info' : 'success'
-        );
+    pendingSystemWrite = pendingSystemWrite
+        .catch(() => {})
+        .then(() => saveSystemData(db));
+    pendingSystemWrite.then(() => {
+        showFirebaseSyncStatus('تم حفظ التغييرات مباشرة في قاعدة البيانات.', 'success');
     }).catch(error => {
         console.error('تعذر مزامنة بيانات النظام مع Firebase:', error);
         showFirebaseSyncStatus(error.message || 'تعذر حفظ التغييرات في قاعدة البيانات.', 'error');
     });
+    return pendingSystemWrite;
 }
 
 function applyRemoteSystemData(records) {
@@ -4284,7 +4313,7 @@ const translations = {
         lblQrPrintButton: 'طباعة التذكرة', lblBarcodeCheckInTitle: 'التحقق من التذكرة عند الباص',
         lblBarcodeStartCamera: 'تشغيل الكاميرا', lblBarcodeStopCamera: 'إيقاف الكاميرا',
         lblBarcodeManualLabel: 'أو أدخل رقم التذكرة يدويًا', ticketCheckInCode: 'رقم التذكرة',
-        lblBarcodeCheckInButton: 'تحقق وسجّل',
+        lblBarcodeCheckInButton: 'قراءة وعرض الإجراءات',
         lblBarcodeCameraHint: 'يحتاج تشغيل الكاميرا إلى HTTPS أو localhost. تحفظ حالة الصعود مباشرة في Firebase.',
         lblCheckInTicket: 'رقم التذكرة', lblCheckInPassenger: 'اسم الراكب', lblCheckInTrip: 'الرحلة',
         lblCheckInTime: 'وقت الصعود', lblCheckInEmployee: 'الموظف',
@@ -4355,7 +4384,7 @@ const translations = {
         lblQrPrintButton: 'Print ticket', lblBarcodeCheckInTitle: 'Verify ticket at boarding',
         lblBarcodeStartCamera: 'Start camera', lblBarcodeStopCamera: 'Stop camera',
         lblBarcodeManualLabel: 'Or enter the ticket number manually', ticketCheckInCode: 'Ticket number',
-        lblBarcodeCheckInButton: 'Verify and check in',
+        lblBarcodeCheckInButton: 'Scan and show actions',
         lblBarcodeCameraHint: 'Camera access requires HTTPS or localhost. Check-ins are saved to Firebase and sync across devices.',
         lblCheckInTicket: 'Ticket number', lblCheckInPassenger: 'Passenger', lblCheckInTrip: 'Trip',
         lblCheckInTime: 'Boarding time', lblCheckInEmployee: 'Employee',
@@ -4554,10 +4583,6 @@ async function activateAuthenticatedUser(profile, access) {
     document.getElementById('loginOverlay')?.classList.add('hidden');
     updateUserBadge();
     loadLocalDB();
-    flushOfflineQueue().catch(error => {
-        console.error('تعذر إرسال العمليات المؤجلة:', error);
-        showFirebaseSyncStatus('تعذر مزامنة التغييرات المحفوظة محلياً.', 'error');
-    });
 }
 
 function clearAuthenticatedUser() {
@@ -5076,7 +5101,8 @@ function saveDB(forceImmediate = false) {
     db._lastUpdated = Date.now();
     if (isOwner()) db._lastOwnerOverride = Date.now();
     saveLocalSystemCache();
-    if (!isApplyingRemoteSystemData && internalSessionToken) persistSystemDBToFirebase();
+    if (!isApplyingRemoteSystemData && internalSessionToken) return persistSystemDBToFirebase();
+    return Promise.resolve();
 }
 
 function downloadDatabaseBackup(data, purpose = 'backup') {
@@ -5093,18 +5119,26 @@ function downloadDatabaseBackup(data, purpose = 'backup') {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-function exportDatabaseBackup() {
+async function fetchSynchronizedSystemData() {
+    if (!navigator.onLine || !remoteSystemDataReady) {
+        throw new Error('اتصل بالإنترنت وانتظر اكتمال تحميل قاعدة البيانات قبل النسخ الاحتياطي.');
+    }
+
+    await pendingSystemWrite;
+
+    const remoteData = await fetchOnceDbPath(CURRENT_DATA_PATH);
+    return validateDatabaseBackup({ current: remoteData });
+}
+
+async function exportDatabaseBackup() {
     if (!isOwner()) {
         alert('تنزيل النسخ الاحتياطية متاح للمالك فقط.');
         return;
     }
-    if (!remoteSystemDataReady) {
-        showFirebaseSyncStatus('انتظر حتى تكتمل مزامنة قاعدة البيانات قبل التنزيل.', 'error');
-        return;
-    }
 
     try {
-        downloadDatabaseBackup(lastRemoteSystemData || db);
+        const remoteData = await fetchSynchronizedSystemData();
+        downloadDatabaseBackup(remoteData);
         showFirebaseSyncStatus('تم تنزيل نسخة JSON من بيانات النظام.', 'success');
     } catch (error) {
         console.error('تعذر إنشاء النسخة الاحتياطية:', error);
@@ -5121,11 +5155,6 @@ async function restoreDatabaseBackup(event) {
         if (!isOwner()) throw new Error('استعادة النسخ الاحتياطية متاحة للمالك فقط.');
         if (!navigator.onLine || !remoteSystemDataReady) {
             throw new Error('اتصل بالإنترنت وانتظر اكتمال تحميل قاعدة البيانات قبل الاستعادة.');
-        }
-
-        await flushOfflineQueue();
-        if (getPendingWriteCount() > 0) {
-            throw new Error('توجد تغييرات محلية لم تتم مزامنتها. انتظر مزامنتها ثم أعد المحاولة.');
         }
 
         let parsed;
@@ -5145,7 +5174,8 @@ async function restoreDatabaseBackup(event) {
             `لن تتغير حسابات الدخول.\n\n${recordCounts}\n\nهل تريد المتابعة؟`
         )) return;
 
-        downloadDatabaseBackup(lastRemoteSystemData || db, 'before-restore');
+        const currentData = await fetchSynchronizedSystemData();
+        downloadDatabaseBackup(currentData, 'before-restore');
         restoredData._lastUpdated = Date.now();
         restoredData._lastOwnerOverride = Date.now();
         const updates = Object.fromEntries(
@@ -5156,15 +5186,10 @@ async function restoreDatabaseBackup(event) {
                     : null
             ])
         );
-        const result = await update(currentSystemRef, updates);
+        await update(currentSystemRef, updates);
         applyRemoteSystemData(restoredData);
 
-        showFirebaseSyncStatus(
-            result?.queued
-                ? 'تم وضع الاستعادة في طابور المزامنة؛ ستُرسل عند عودة الاتصال.'
-                : 'تمت استعادة قاعدة البيانات. حُفظت نسخة أمان قبل الاستبدال.',
-            result?.queued ? 'info' : 'success'
-        );
+        showFirebaseSyncStatus('تمت استعادة قاعدة البيانات مباشرة. حُفظت نسخة أمان قبل الاستبدال.', 'success');
     } catch (error) {
         console.error('تعذرت استعادة النسخة الاحتياطية:', error);
         showFirebaseSyncStatus(error.message || 'تعذرت استعادة النسخة الاحتياطية.', 'error');
@@ -5178,6 +5203,107 @@ function normalizeDuplicateValue(value) {
     if (value === null || value === undefined) return '';
     if (typeof value === 'number') return String(value).trim();
     return String(value).trim().toLocaleLowerCase('ar').replace(/\s+/g, ' ');
+}
+
+function normalizePassengerName(value) {
+    return String(value || '')
+        .normalize('NFC')
+        .toLocaleLowerCase('ar')
+        .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+}
+
+function normalizePassengerPhone(value) {
+    return String(value || '')
+        .replace(/[٠-٩]/g, digit => String(digit.charCodeAt(0) - 0x0660))
+        .replace(/[۰-۹]/g, digit => String(digit.charCodeAt(0) - 0x06f0))
+        .replace(/\D/g, '');
+}
+
+function getPassengerIdentityRecords() {
+    return (db.passengers || []).filter(booking =>
+        booking && typeof booking === 'object'
+    ).flatMap(booking => {
+        const records = [{
+            ...booking,
+            bookingId: String(booking.id),
+            ticketNo: String(booking.id),
+            isExtra: false
+        }];
+        const extraPassengers = Array.isArray(booking.extraPassengers)
+            ? booking.extraPassengers
+            : [];
+        for (const passenger of extraPassengers) {
+            if (!passenger || typeof passenger !== 'object') continue;
+            records.push({
+                ...passenger,
+                date: passenger.date || booking.date,
+                bookingId: String(booking.id),
+                isExtra: true
+            });
+        }
+        return records;
+    });
+}
+
+function showExistingPassengerData(field, matchedRecord = null) {
+    const notice = document.getElementById('passengerMatchNotice');
+    if (!notice) return;
+
+    const editId = document.getElementById('passEditId')?.value || '';
+    const name = document.getElementById('passName')?.value || '';
+    const phone = document.getElementById('passPhone')?.value || '';
+    const fields = field === 'name' ? ['name'] : field === 'phone' ? ['phone'] : ['name', 'phone'];
+    const match = matchedRecord || getPassengerIdentityRecords().find(record => {
+        if (editId && record.bookingId === String(editId)) return false;
+        return fields.some(key => {
+            const inputValue = key === 'name' ? normalizePassengerName(name) : normalizePassengerPhone(phone);
+            if (!inputValue) return false;
+            const recordValue = key === 'name'
+                ? normalizePassengerName(record.name)
+                : normalizePassengerPhone(record.phone);
+            return recordValue === inputValue;
+        });
+    });
+
+    if (!match) {
+        notice.textContent = '';
+        notice.classList.add('hidden');
+        return;
+    }
+
+    const trip = (db.trips || []).find(item => String(item.id) === String(match.tripId));
+    const details = [
+        `الاسم: ${match.name || '-'}`,
+        `الهاتف: ${match.phone || '-'}`,
+        `الجواز/الهوية: ${match.passport || '-'}`,
+        `التاريخ: ${match.date || '-'}`,
+        `التذكرة: #${match.ticketNo || match.bookingId}`,
+        trip?.route ? `الرحلة: ${trip.route}` : ''
+    ].filter(Boolean);
+    const inputDate = document.getElementById('passDate')?.value || '';
+    const ticketDate = getPassengerTicketDate(
+        document.getElementById('passOrigin')?.value || '',
+        inputDate
+    );
+    const isSameDay = Boolean(ticketDate && String(match.date || '').slice(0, 10) === ticketDate);
+    notice.textContent = `${isSameDay ? 'هذا الراكب مسجل مسبقاً في اليوم نفسه. ' : 'سجل سابق في قاعدة البيانات: '}${details.join(' | ')}`;
+    notice.classList.remove('hidden', 'text-emerald-400', 'text-red-400');
+    notice.classList.add(isSameDay ? 'text-red-400' : 'text-emerald-400');
+}
+
+function findSameDayPassengerDuplicate(passenger, date, editId) {
+    const name = normalizePassengerName(passenger.name);
+    const phone = normalizePassengerPhone(passenger.phone);
+    if (!name && !phone) return null;
+
+    return getPassengerIdentityRecords().find(record => {
+        if (editId && record.bookingId === String(editId)) return false;
+        if (!date || String(record.date || '').slice(0, 10) !== date) return false;
+        return (name && normalizePassengerName(record.name) === name) ||
+            (phone && normalizePassengerPhone(record.phone) === phone);
+    }) || null;
 }
 
 function ensureUniqueRecord(collection, candidate, options = {}) {
@@ -6918,6 +7044,7 @@ function onPassengerTripDateChanged() {
     } else {
         document.getElementById('passTripSelect').value = '';
     }
+    showExistingPassengerData();
 }
 
 function onCargoReceiptDateChanged() {
@@ -7067,25 +7194,21 @@ function exportMultiPagePDF(elementId, fileNamePrefix) {
 // ================= التذاكر والركاب =================
 function updateReportingTimeAutomatically() {
     const origin = document.getElementById('passOrigin').value;
-    const dateStr = document.getElementById('passDate').value;
     const timeInput = document.getElementById('passReportingTime');
     if (!timeInput) return;
-
-    let isWednesday = false;
-    if (dateStr) {
-        const parts = dateStr.split('-');
-        const dt = new Date(parts[0], parts[1] - 1, parts[2]);
-        if (dt.getDay() === 3) { isWednesday = true; }
-    }
 
     if (origin === 'عجمان') {
         timeInput.value = '4:00 عصراً';
     } else if (origin === 'بني ياس') {
-        timeInput.value = isWednesday ? '6:00 مساءً' : '5:30 مساءً';
+        timeInput.value = '7:30 مساءً';
     } else if (origin === 'العين') {
-        timeInput.value = '7:00 مساءً';
+        timeInput.value = '10:00 مساءً';
     } else if (origin === 'عبري') {
-        timeInput.value = '9:00 مساءً';
+        timeInput.value = '2:00 صباحاً';
+    } else if (origin === 'نزوى') {
+        timeInput.value = '4:00 صباحاً';
+    } else if (origin === 'ثمريت') {
+        timeInput.value = '6:00 صباحاً';
     } else if (origin === 'شحن') {
         timeInput.value = '7:00 صباحاً';
     } else if (origin === 'المكلا') {
@@ -7095,6 +7218,14 @@ function updateReportingTimeAutomatically() {
     } else if (origin === 'عدن') {
         timeInput.value = '6:00 صباحاً';
     }
+}
+
+function getPassengerTicketDate(origin, scheduleDate) {
+    if (!['عبري', 'نزوى', 'ثمريت'].includes(origin) || !scheduleDate) return scheduleDate;
+    const date = new Date(`${scheduleDate}T00:00:00Z`);
+    if (Number.isNaN(date.getTime())) return scheduleDate;
+    date.setUTCDate(date.getUTCDate() + 1);
+    return date.toISOString().slice(0, 10);
 }
 
 function onPassengerCountChanged() {
@@ -7131,7 +7262,7 @@ function calculatePassengerTotal() {
     document.getElementById('passManualTotal').value = String(total);
 }
 
-function handleSavePassenger(e) {
+async function handleSavePassenger(e) {
     e.preventDefault();
     const editId = document.getElementById('passEditId').value;
     const tktId = document.getElementById('passTicketNo').value.trim();
@@ -7145,6 +7276,10 @@ function handleSavePassenger(e) {
     }
 
     const selectedTrip = (db.trips || []).find(t => String(t.id) === String(tripId));
+    if (!selectedTrip) {
+        alert('الرحلة المحددة غير موجودة في قاعدة البيانات. حدّث بيانات الرحلات ثم أعد المحاولة.');
+        return;
+    }
     if (selectedTrip && selectedTrip.status === 'غادرت الرحلة') {
         const canFinanceOverride = canModifyFinancialsOrAccounts() && (
             String(financeOverrideDepartedTripId) === String(tripId) ||
@@ -7156,7 +7291,7 @@ function handleSavePassenger(e) {
         }
     }
 
-    const count = parseInt(document.getElementById('passCount').value);
+    const count = parseInt(document.getElementById('passCount').value, 10);
     let extraList = [];
     if (count > 1) {
         const nameEls = document.querySelectorAll('.extra-name');
@@ -7168,9 +7303,9 @@ function handleSavePassenger(e) {
             const assignedTicketNo = (ticketEls[idx] && ticketEls[idx].value.trim()) ? ticketEls[idx].value.trim() : String(baseNum + idx + 1);
             extraList.push({
                 ticketNo: assignedTicketNo,
-                name: el.value,
-                passport: passEls[idx] ? passEls[idx].value : '',
-                phone: phoneEls[idx] ? phoneEls[idx].value : ''
+                name: el.value.trim(),
+                passport: passEls[idx] ? passEls[idx].value.trim() : '',
+                phone: phoneEls[idx] ? phoneEls[idx].value.trim() : ''
             });
         });
     }
@@ -7179,15 +7314,73 @@ function handleSavePassenger(e) {
     const dest = document.getElementById('passDestination').value;
     const unitPriceValue = parseFloat(document.getElementById('passUnitPrice').value);
     const unitPrice = Number.isFinite(unitPriceValue) ? unitPriceValue : 0;
-    const fare = parseFloat(document.getElementById('passManualTotal').value) || 0;
+    const fare = Number(document.getElementById('passManualTotal').value);
     const dateStr = document.getElementById('passDate').value;
     const repTime = document.getElementById('passReportingTime').value;
     const agent = document.getElementById('passAgent').value;
-    const name = document.getElementById('passName').value;
-    const phone = document.getElementById('passPhone').value;
-    const passport = document.getElementById('passPassport').value;
+    const name = document.getElementById('passName').value.trim();
+    const phone = document.getElementById('passPhone').value.trim();
+    const passport = document.getElementById('passPassport').value.trim();
     const payMethod = document.getElementById('passPayMethod').value;
     const notes = document.getElementById('passNotes').value.trim();
+
+    const normalizedPhone = normalizePassengerPhone(phone);
+    if (name.length < 2 || name.length > 120) {
+        alert('يرجى إدخال اسم صحيح (من حرفين إلى 120 حرفاً).');
+        return;
+    }
+    if (!/^\+?[\d\s().\-\u0660-\u0669\u06f0-\u06f9]+$/.test(phone) ||
+        normalizedPhone.length < 7 || normalizedPhone.length > 15) {
+        alert('يرجى إدخال رقم هاتف صحيح يحتوي من 7 إلى 15 رقماً.');
+        return;
+    }
+    if (!passport || passport.length > 40) {
+        alert('يرجى إدخال رقم جواز أو هوية صحيح.');
+        return;
+    }
+    if (!Number.isInteger(count) || count < 1 || !tktId || !dateStr ||
+        !Number.isFinite(fare) || fare < 0) {
+        alert('تحقق من رقم التذكرة والتاريخ وعدد الركاب والإجمالي.');
+        return;
+    }
+
+    const ticketDate = getPassengerTicketDate(orig, dateStr);
+    const passengerIdentities = [
+        { name, phone, passport },
+        ...extraList.map(passenger => ({
+            name: String(passenger.name || '').trim(),
+            phone: String(passenger.phone || '').trim(),
+            passport: String(passenger.passport || '').trim()
+        }))
+    ];
+    const currentNames = new Set();
+    const currentPhones = new Set();
+    for (const passenger of passengerIdentities) {
+        const normalizedName = normalizePassengerName(passenger.name);
+        const passengerPhone = normalizePassengerPhone(passenger.phone);
+        if (passenger.name.length < 2 || passenger.name.length > 120 ||
+            !passenger.passport || passenger.passport.length > 40 ||
+            (passenger.phone && (!/^\+?[\d\s().\-\u0660-\u0669\u06f0-\u06f9]+$/.test(passenger.phone) ||
+                passengerPhone.length < 7 || passengerPhone.length > 15))) {
+            alert('تحقق من صحة اسم وجواز/هوية وبيانات هاتف كل راكب إضافي.');
+            return;
+        }
+        if ((normalizedName && currentNames.has(normalizedName)) ||
+            (passengerPhone && currentPhones.has(passengerPhone))) {
+            alert('توجد بيانات راكب مكررة داخل هذه التذكرة.');
+            return;
+        }
+        if (normalizedName) currentNames.add(normalizedName);
+        if (passengerPhone) currentPhones.add(passengerPhone);
+
+        const duplicate = findSameDayPassengerDuplicate(passenger, ticketDate, editId);
+        if (duplicate) {
+            showExistingPassengerData(passenger.phone ? 'phone' : 'name', duplicate);
+            alert(`لا يمكن تسجيل الراكب نفسه أكثر من مرة في اليوم ذاته. السجل السابق: ${duplicate.name || '-'}، الهاتف ${duplicate.phone || '-'}، التذكرة #${duplicate.ticketNo || duplicate.bookingId}.`);
+            return;
+        }
+    }
+
     if (!ensureUniqueRecord(db.passengers, {
         id: tktId,
         name,
@@ -7201,6 +7394,7 @@ function handleSavePassenger(e) {
         message: 'هذه التذكرة أو بيانات الراكب مكررة في نفس الرحلة.'
     })) return;
 
+    const previousPassengers = JSON.parse(JSON.stringify(db.passengers || []));
     if (editId) {
         const idx = db.passengers.findIndex(p => String(p.id) === String(editId));
         if (idx !== -1) {
@@ -7219,7 +7413,8 @@ function handleSavePassenger(e) {
             oldObj.extraPassengers = extraList;
             oldObj.origin = orig;
             oldObj.destination = dest;
-            oldObj.date = dateStr;
+            oldObj.tripDate = dateStr;
+            oldObj.date = getPassengerTicketDate(orig, dateStr);
             oldObj.reportingTime = repTime;
             oldObj.unitPrice = unitPrice;
             oldObj.fare = fare;
@@ -7229,10 +7424,6 @@ function handleSavePassenger(e) {
             oldObj.auditLog.push({ action: 'تعديل التذكرة', user: author, time: nowStr });
         }
         financeOverrideDepartedTripId = null;
-        saveDB();
-        resetPassengerForm();
-        refreshUI();
-        previewTicketImage(tktId);
     } else {
         const newPassenger = {
             id: tktId,
@@ -7245,7 +7436,8 @@ function handleSavePassenger(e) {
             extraPassengers: extraList,
             origin: orig,
             destination: dest,
-            date: dateStr,
+            tripDate: dateStr,
+            date: getPassengerTicketDate(orig, dateStr),
             reportingTime: repTime,
             unitPrice,
             fare: fare,
@@ -7258,11 +7450,20 @@ function handleSavePassenger(e) {
         };
         db.passengers.unshift(newPassenger);
         financeOverrideDepartedTripId = null;
-        saveDB();
-        resetPassengerForm();
-        refreshUI();
-        previewTicketImage(tktId);
     }
+
+    try {
+        await saveDB();
+    } catch (error) {
+        db.passengers = previousPassengers;
+        saveLocalSystemCache();
+        refreshUI();
+        showFirebaseSyncStatus(error.message || 'تعذر حفظ التذكرة في قاعدة البيانات.', 'error');
+        return;
+    }
+    resetPassengerForm();
+    refreshUI();
+    previewTicketImage(tktId);
 }
 
 function editPassenger(id) {
@@ -7282,7 +7483,8 @@ function editPassenger(id) {
     populateTripsDropdown();
     document.getElementById('passTripSelect').value = p.tripId || '';
     document.getElementById('passAgent').value = p.agent || 'أبو خالد';
-    document.getElementById('passDate').value = p.date;
+    const ticketTrip = (db.trips || []).find(t => String(t.id) === String(p.tripId));
+    document.getElementById('passDate').value = p.tripDate || ticketTrip?.date || p.date;
     document.getElementById('passCount').value = p.passengerCount;
     const unitPrice = p.unitPrice !== undefined && p.unitPrice !== null
         ? p.unitPrice
@@ -7356,7 +7558,8 @@ function previewTicketImage(id) {
     document.getElementById('imgTktDate').innerText = tkt.date;
     document.getElementById('imgTktTime').innerText = tkt.reportingTime || '4:00 عصراً';
     document.getElementById('imgTktFare').innerText = `${tkt.fare} AED`;
-    document.getElementById('imgTktPayStatus').innerText = tkt.payMethod || 'مدفوع';
+    setPaymentBadge('imgTktPayStatus', String(tkt.payMethod || '').trim() === 'مدفوع');
+    generatePreviewQr('ticketPreviewQr', `WADI-TICKET:${tkt.id}`);
 
     try {
         if (typeof JsBarcode !== 'undefined') {
@@ -7826,7 +8029,8 @@ function previewCargoImage(id) {
                 `;
     });
     document.getElementById('imgCargoGrandTotal').innerText = `${cargo.grandTotal} AED`;
-    document.getElementById('imgCargoPayStatus').innerText = cargo.paymentStatus;
+    setPaymentBadge('imgCargoPayStatus', String(cargo.paymentStatus || '').trim() === 'مدفوع');
+    generatePreviewQr('cargoPreviewQr', `WADI-CARGO:${cargo.id}`);
     document.getElementById('cargoPreviewModal').classList.remove('hidden');
 }
 
@@ -8873,6 +9077,9 @@ function previewDebtInvoice(id) {
     document.getElementById('imgDebtSubTotal').innerText = d.subTotal;
     document.getElementById('imgDebtPaid').innerText = d.paid;
     document.getElementById('imgDebtNetTotal').innerText = `${d.remaining} AED`;
+    const paid = Number(d.remaining) <= 0;
+    setPaymentBadge('lblDebtStatusBadge', paid, 'مدفوع بالكامل');
+    generatePreviewQr('debtPreviewQr', `WADI-DEBT:${d.id}`);
     document.getElementById('debtInvPreviewModal').classList.remove('hidden');
 }
 
@@ -9828,6 +10035,34 @@ function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 let ticketScannerInstance = null;
 let ticketScannerBusy = false;
 let ticketScannerLastScan = '';
+let activeQrRecord = null;
+
+function generatePreviewQr(elementId, payload) {
+    const output = document.getElementById(elementId);
+    if (!output) return;
+    output.replaceChildren();
+    if (typeof QRCode === 'undefined') {
+        output.textContent = 'QR غير متاح';
+        return;
+    }
+    new QRCode(output, {
+        text: payload,
+        width: 76,
+        height: 76,
+        colorDark: '#111827',
+        colorLight: '#ffffff',
+        correctLevel: QRCode.CorrectLevel.H
+    });
+}
+
+function setPaymentBadge(elementId, paidStatus, paidText = 'مدفوع') {
+    const badge = document.getElementById(elementId);
+    if (!badge) return;
+    badge.innerText = paidStatus ? paidText : 'غير مدفوع';
+    badge.className = paidStatus
+        ? 'px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-300 font-black'
+        : 'px-2 py-0.5 rounded-md bg-red-100 text-red-800 border border-red-300 font-black';
+}
 
 function normalizeTicketQrValue(value) {
     return String(value || '').trim()
@@ -9842,6 +10077,69 @@ function setTicketCheckInMessage(message, kind) {
     status.textContent = message || '';
     status.className = 'mt-3 min-h-6 text-center text-sm font-bold ' +
         (kind === 'success' ? 'text-emerald-300' : kind === 'error' ? 'text-red-300' : 'text-zinc-300');
+}
+
+function clearQrActions() {
+    activeQrRecord = null;
+    const actions = document.getElementById('ticketQrActions');
+    if (actions) actions.classList.add('hidden');
+}
+
+function showQrActions(type, record) {
+    activeQrRecord = { type, id: String(record.id) };
+    const container = document.getElementById('ticketQrActions');
+    const details = document.getElementById('ticketQrActionDetails');
+    const buttons = document.getElementById('ticketQrActionButtons');
+    if (!container || !details || !buttons) return;
+
+    container.classList.remove('hidden');
+    details.textContent =
+        type === 'ticket' ? `تذكرة #${record.id} — ${record.name || 'راكب'}` :
+        type === 'cargo' ? `فاتورة شحن #${record.id} — ${record.sender || 'مرسل'} ➔ ${record.receiver || 'مستلم'}` :
+        `فاتورة حساب آجل #${record.id} — ${record.customerName || 'عميل'}`;
+    buttons.replaceChildren();
+
+    if (type === 'ticket') {
+        const checkedIn = Boolean(record.checkedInAt || record.checkInAt);
+        const checkButton = document.createElement('button');
+        checkButton.type = 'button';
+        checkButton.className = checkedIn
+            ? 'rounded-lg bg-zinc-700 px-4 py-2 text-xs font-bold text-zinc-300'
+            : 'rounded-lg bg-emerald-600 px-4 py-2 text-xs font-black text-white';
+        checkButton.disabled = checkedIn;
+        checkButton.innerHTML = checkedIn
+            ? '<i class="fa-solid fa-check-double ml-1"></i> تم تأكيد الصعود'
+            : '<i class="fa-solid fa-check ml-1"></i> تأكيد الصعود';
+        checkButton.onclick = () => confirmTicketCheckIn(record.id);
+        buttons.appendChild(checkButton);
+    }
+
+    if (canModifyFinancialsOrAccounts()) {
+        let isPaid = false;
+        let paidLabel = 'تعيين كمدفوع';
+        if (type === 'ticket') isPaid = String(record.payMethod || '').trim() === 'مدفوع';
+        if (type === 'cargo') isPaid = String(record.paymentStatus || '').trim() === 'مدفوع';
+        if (type === 'debt') {
+            isPaid = Number(record.remaining) <= 0;
+            paidLabel = 'تحديد مسدد بالكامل';
+        }
+
+        const paymentButton = document.createElement('button');
+        paymentButton.type = 'button';
+        paymentButton.className = isPaid
+            ? 'rounded-lg border border-amber-500 bg-amber-950 px-4 py-2 text-xs font-bold text-amber-300'
+            : 'rounded-lg bg-emerald-600 px-4 py-2 text-xs font-black text-white';
+        paymentButton.innerHTML = isPaid
+            ? '<i class="fa-solid fa-circle-xmark ml-1"></i> تعيين كغير مدفوع'
+            : `<i class="fa-solid fa-circle-check ml-1"></i> ${paidLabel}`;
+        paymentButton.onclick = () => updateQrPaymentStatus(type, record.id, !isPaid);
+        buttons.appendChild(paymentButton);
+    } else {
+        const locked = document.createElement('span');
+        locked.className = 'text-[11px] text-zinc-500';
+        locked.textContent = 'تغيير السداد متاح للإدارة المالية المعتمدة فقط.';
+        buttons.appendChild(locked);
+    }
 }
 
 function generateTicketQr() {
@@ -9881,7 +10179,7 @@ function generateTicketQr() {
     document.getElementById('ticketQrPrintRoute').textContent =
         (ticket.origin || '-') + ' → ' + (ticket.destination || '-');
     document.getElementById('ticketQrPrintDate').textContent = ticket.date || '-';
-    document.getElementById('ticketQrPrintPayment').textContent = ticket.payMethod || '-';
+    setPaymentBadge('ticketQrPrintPayment', String(ticket.payMethod || '').trim() === 'مدفوع');
     document.getElementById('ticketQrPrintCode').textContent = ticket.id;
     details.classList.remove('hidden');
     if (message) message.textContent = 'تم إنشاء رمز QR للتذكرة.';
@@ -9916,6 +10214,39 @@ function renderTicketCheckIns() {
 }
 
 function handleTicketCheckIn(rawValue) {
+    clearQrActions();
+    const raw = String(rawValue || document.getElementById('ticketCheckInCode')?.value || '').trim();
+    if (/^WADI-CARGO:/i.test(raw)) {
+        const id = raw.replace(/^WADI-CARGO:/i, '').trim();
+        const invoice = (db.cargo || []).find(item => String(item.id).trim().toLowerCase() === id.toLowerCase());
+        if (!invoice) {
+            setTicketCheckInMessage('فاتورة الشحن غير موجودة في السجل.', 'error');
+            return false;
+        }
+        const paid = String(invoice.paymentStatus || '').trim() === 'مدفوع';
+        setTicketCheckInMessage(
+            `فاتورة شحن #${invoice.id} — ${paid ? 'مدفوع' : 'غير مدفوع'}${!paid && invoice.grandTotal ? ` — المبلغ: ${invoice.grandTotal} AED` : ''}`,
+            paid ? 'success' : 'error'
+        );
+        showQrActions('cargo', invoice);
+        return true;
+    }
+    if (/^WADI-DEBT:/i.test(raw)) {
+        const id = raw.replace(/^WADI-DEBT:/i, '').trim();
+        const invoice = (db.debtInvoices || []).find(item => String(item.id).trim().toLowerCase() === id.toLowerCase());
+        if (!invoice) {
+            setTicketCheckInMessage('فاتورة الحساب الآجل غير موجودة في السجل.', 'error');
+            return false;
+        }
+        const remaining = Number(invoice.remaining) || 0;
+        const paid = remaining <= 0;
+        setTicketCheckInMessage(
+            `فاتورة آجل #${invoice.id} — ${paid ? 'مدفوع بالكامل' : `غير مدفوع — المتبقي ${remaining} AED`}`,
+            paid ? 'success' : 'error'
+        );
+        showQrActions('debt', invoice);
+        return true;
+    }
     const input = document.getElementById('ticketCheckInCode');
     const code = normalizeTicketQrValue(rawValue || input?.value);
     if (!code) {
@@ -9927,9 +10258,26 @@ function handleTicketCheckIn(rawValue) {
         setTicketCheckInMessage('التذكرة غير موجودة في سجل الركاب.', 'error');
         return false;
     }
+    const ticketPaid = String(ticket.payMethod || '').trim() === 'مدفوع';
+    const ticketPaymentText = ticketPaid ? 'مدفوع' : 'غير مدفوع';
+    const checkedIn = Boolean(ticket.checkedInAt || ticket.checkInAt);
+    setTicketCheckInMessage(
+        `التذكرة ${ticket.id} — ${ticket.name || 'الراكب'} — السداد: ${ticketPaymentText} — ${checkedIn ? 'تم تأكيد الصعود مسبقاً.' : 'بانتظار تأكيد الصعود.'}`,
+        checkedIn ? 'success' : (ticketPaid ? 'success' : 'error')
+    );
+    showQrActions('ticket', ticket);
+    return true;
+}
+
+function confirmTicketCheckIn(ticketId) {
+    if (!activeQrRecord || activeQrRecord.type !== 'ticket' || String(activeQrRecord.id) !== String(ticketId)) return;
+    const idx = (db.passengers || []).findIndex(item => String(item.id) === String(ticketId));
+    if (idx === -1) return;
+    const ticket = db.passengers[idx];
     if (ticket.checkedInAt || ticket.checkInAt) {
-        setTicketCheckInMessage('سبق تسجيل صعود التذكرة رقم ' + ticket.id + '.', 'error');
-        return false;
+        setTicketCheckInMessage(`سبق تأكيد صعود التذكرة رقم ${ticket.id}.`, 'error');
+        showQrActions('ticket', ticket);
+        return;
     }
     const time = getFormattedDateTime();
     const user = getCurrentUserName();
@@ -9938,10 +10286,68 @@ function handleTicketCheckIn(rawValue) {
     if (!Array.isArray(ticket.auditLog)) ticket.auditLog = [];
     ticket.auditLog.push({ action: 'تسجيل صعود الراكب', user, time });
     saveDB();
-    if (input) input.value = '';
-    setTicketCheckInMessage('تم التحقق من التذكرة ' + ticket.id + ' وتسجيل صعود ' + (ticket.name || 'الراكب') + '.', 'success');
+    const paymentText = String(ticket.payMethod || '').trim() === 'مدفوع' ? 'مدفوع' : 'غير مدفوع';
+    setTicketCheckInMessage(`تم تأكيد صعود التذكرة ${ticket.id} — حالة السداد: ${paymentText}.`, 'success');
+    showQrActions('ticket', ticket);
     renderTicketCheckIns();
-    return true;
+}
+
+function updateQrPaymentStatus(type, recordId, shouldBePaid) {
+    if (!canModifyFinancialsOrAccounts()) {
+        alert('تغيير حالة السداد متاح للإدارة المالية والمدير العام والمحاسب فقط!');
+        return;
+    }
+    const now = getFormattedDateTime();
+    const user = getCurrentUserName();
+
+    if (type === 'ticket') {
+        const idx = (db.passengers || []).findIndex(item => String(item.id) === String(recordId));
+        if (idx === -1) return;
+        const record = db.passengers[idx];
+        record.payMethod = shouldBePaid ? 'مدفوع' : 'غير مدفوع';
+        if (!Array.isArray(record.auditLog)) record.auditLog = [];
+        record.auditLog.push({ action: `تحديث سداد التذكرة من QR إلى: ${record.payMethod}`, user, time: now });
+        saveDB();
+        if (typeof refreshUI === 'function') refreshUI();
+        setTicketCheckInMessage(`تم تحديث سداد التذكرة #${record.id}: ${record.payMethod}.`, 'success');
+        showQrActions('ticket', record);
+    } else if (type === 'cargo') {
+        const idx = (db.cargo || []).findIndex(item => String(item.id) === String(recordId));
+        if (idx === -1) return;
+        const record = db.cargo[idx];
+        record.paymentStatus = shouldBePaid ? 'مدفوع' : 'غير مدفوع';
+        if (!Array.isArray(record.auditLog)) record.auditLog = [];
+        record.auditLog.push({ action: `تحديث سداد فاتورة الشحن من QR إلى: ${record.paymentStatus}`, user, time: now });
+        saveDB();
+        if (typeof refreshUI === 'function') refreshUI();
+        setTicketCheckInMessage(`تم تحديث سداد فاتورة الشحن #${record.id}: ${record.paymentStatus}.`, 'success');
+        showQrActions('cargo', record);
+    } else if (type === 'debt') {
+        const idx = (db.debtInvoices || []).findIndex(item => String(item.id) === String(recordId));
+        if (idx === -1) return;
+        const record = db.debtInvoices[idx];
+        const subTotal = Number(record.subTotal) || 0;
+        if (shouldBePaid) {
+            record.paid = subTotal;
+            record.remaining = 0;
+        } else {
+            record.paid = 0;
+            record.remaining = subTotal;
+        }
+        if (!Array.isArray(record.auditLog)) record.auditLog = [];
+        record.auditLog.push({
+            action: shouldBePaid ? 'تحديد فاتورة الحساب الآجل مسددة بالكامل من QR' : 'تحديد فاتورة الحساب الآجل كغير مدفوعة من QR',
+            user,
+            time: now
+        });
+        saveDB();
+        if (typeof refreshUI === 'function') refreshUI();
+        setTicketCheckInMessage(
+            `تم تحديث فاتورة الحساب الآجل #${record.id}: ${shouldBePaid ? 'مدفوع بالكامل' : `غير مدفوع — المتبقي ${record.remaining} AED`}.`,
+            'success'
+        );
+        showQrActions('debt', record);
+    }
 }
 
 async function startTicketScanner() {
@@ -10079,13 +10485,6 @@ function printTicketQr() {
     window.setTimeout(() => frame.remove(), 1500);
 }
 
-window.addEventListener('rtdb-write-queued', () => {
-    showFirebaseSyncStatus(
-        'تم حفظ التغيير محلياً وسيُزامن عند عودة الاتصال.',
-        'info'
-    );
-});
-
 Object.assign(window, {
     switchTab,     switchFinancialSubTab, toggleLanguage,
     handleLogin, handleLogout, handlePasswordReset, loadPersonalProfile, handleProfileImageChange, removeProfileImage, savePersonalProfile,
@@ -10095,7 +10494,7 @@ Object.assign(window, {
     openTripDetailsModal, switchTripDetailsBranch, updateTripTicketPaymentFromFinance, updateTripCargoPaymentFromFinance, openAddTicketForDepartedTrip, openAddCargoForDepartedTrip,
     handleSaveDriverAccount, editDriverAccount, resetDriverForm, deleteDriverAccount, previewDriverAccount, calculateDriverNet,
     onEmpRoleTypeChange, handleSaveEmployee, editEmployee, resetEmployeeForm, deleteEmployee, handleSaveAdvance, handleCashReceiptForEmployee,
-    handleSavePassenger, editPassenger, resetPassengerForm, onPassengerCountChanged, updateReportingTimeAutomatically,
+    handleSavePassenger, editPassenger, resetPassengerForm, onPassengerCountChanged, updateReportingTimeAutomatically, showExistingPassengerData,
     handleSaveCargo, editCargo, resetCargoForm, addCargoItemRow, calculateCargoTotal,
     handleCargoImagesSelect, removeCargoAttachment, renderCargoFormImagesPreview, viewCargoPhotos,
     toggleManualTransitForm, handleTransitDragOver, handleTransitDragLeave, handleTransitDrop, handleTransitPdfFiles,
@@ -10106,7 +10505,8 @@ Object.assign(window, {
     handleSaveVoucher, handleSaveDebtInvoice,
     handleSaveUser, editUser, deleteUser, toggleUserActive, resetUserForm, changeCurrentPassword,
     previewTicketImage, previewCargoImage, previewDebtInvoice, openManifestModal, openCargoManifestModal,
-    generateTicketQr, startTicketScanner, stopTicketScanner, handleTicketCheckIn, renderTicketCheckIns, printTicketQr,
+    generateTicketQr, startTicketScanner, stopTicketScanner, handleTicketCheckIn, confirmTicketCheckIn,
+    updateQrPaymentStatus, renderTicketCheckIns, printTicketQr,
     renderPassengerManifestTable, renderCargoManifestTable, printManifestPassenger, printManifestCargo,
     printDocumentA5, printDocumentLandscape,
     downloadCapturedImage, exportToPDF, exportMultiPagePDF, closeModal, handleGlobalSearch, resetGlobalSearch,

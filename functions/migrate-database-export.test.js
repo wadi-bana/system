@@ -173,11 +173,31 @@ test('database backups validate every collection and exclude user profiles', asy
     assert.equal(backup.version, 1);
 });
 
+test('database backups accept Firebase RTDB export wrappers and indexed collections', async () => {
+    const { validateDatabaseBackup } = await import('../assets/js/database-backup.mjs');
+    const collections = Object.fromEntries([
+        'buses', 'trips', 'drivers', 'employees', 'passengers',
+        'cargo', 'vouchers', 'debtInvoices', 'transitVisas'
+    ].map(key => [key, {}]));
+    collections.buses = { '1': { id: 'bus-2' }, '0': { id: 'bus-1' } };
+    delete collections.trips;
+
+    const restored = validateDatabaseBackup({
+        wadi_bina_system: { current: collections, users: { secret: true } }
+    });
+    assert.deepEqual(restored.buses.map(bus => bus.id), ['bus-1', 'bus-2']);
+    assert.deepEqual(restored.trips, []);
+    assert.equal(Object.hasOwn(restored, 'users'), false);
+});
+
 test('database backup validation rejects malformed JSON data shapes', async () => {
     const { validateDatabaseBackup } = await import('../assets/js/database-backup.mjs');
     assert.throws(() => validateDatabaseBackup(null), /صالح/);
     assert.throws(() => validateDatabaseBackup({ format: 'unknown', version: 1 }), /غير مدعوم/);
-    assert.throws(() => validateDatabaseBackup({ buses: {} }), /buses/);
+    assert.throws(() => validateDatabaseBackup({ buses: null }), /buses/);
+    assert.throws(() => validateDatabaseBackup({
+        buses: { unexpected: { id: 'bus-1' } }
+    }), /buses/);
     assert.throws(() => validateDatabaseBackup({
         buses: [null],
         trips: [],

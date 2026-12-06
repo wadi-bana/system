@@ -28,6 +28,7 @@ export function validateDatabaseBackup(input) {
     }
 
     let source = input;
+    let allowMissingCollections = false;
     if (input.format !== undefined) {
         if (input.format !== DATABASE_BACKUP_FORMAT || input.version !== 1) {
             throw new Error('صيغة أو إصدار النسخة الاحتياطية غير مدعوم.');
@@ -35,21 +36,29 @@ export function validateDatabaseBackup(input) {
         source = input.data;
     } else if (input.wadi_bina_system?.current !== undefined) {
         source = input.wadi_bina_system.current;
+        allowMissingCollections = true;
     } else if (input.system?.current !== undefined) {
         source = input.system.current;
+        allowMissingCollections = true;
     } else if (input.current !== undefined) {
         source = input.current;
+        allowMissingCollections = true;
     }
 
     if (!source || typeof source !== 'object' || Array.isArray(source)) {
         throw new Error('لا تحتوي النسخة الاحتياطية على بيانات النظام.');
+    }
+    if (!BACKUP_COLLECTION_KEYS.some(key => Object.prototype.hasOwnProperty.call(source, key))) {
+        throw new Error('لا تحتوي النسخة الاحتياطية على مجموعات بيانات النظام.');
     }
 
     const restored = {};
     for (const key of BACKUP_COLLECTION_KEYS) {
         const collection = source[key];
         let records;
-        if (Array.isArray(collection)) {
+        if (collection === undefined && allowMissingCollections) {
+            records = [];
+        } else if (Array.isArray(collection)) {
             records = collection;
         } else if (collection && typeof collection === 'object') {
             const entries = Object.entries(collection);

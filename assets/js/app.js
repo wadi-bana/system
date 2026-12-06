@@ -6,7 +6,6 @@ import {
   subscribeDbPath,
   fetchOnceDbPath,
   finishProvisioning,
-  flushOfflineQueue,
   signInWithUsername,
   signOutCurrentUser,
   watchAuthState
@@ -1998,7 +1997,6 @@ async function handleAuthStateChanged(firebaseUser) {
     };
     state.data.users = { [firebaseUser.uid]: profile };
     startListeners();
-    await flushOfflineQueue();
     updateUserBadge();
     refreshUI();
   } catch (err) {

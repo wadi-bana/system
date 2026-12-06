@@ -34,7 +34,6 @@ const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
 const PROVISIONING_APP_NAME = "user-provisioning";
-const OFFLINE_QUEUE_KEY = "WADI_BINA_RTDB_QUEUE_V1";
 let provisioningAuth = null;
 
 function getProvisioningAuth() {
@@ -94,99 +93,29 @@ async function changeOwnPassword(currentPassword, newPassword) {
   await updatePassword(user, newPassword);
 }
 
-function readQueue() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY) || "[]");
-    if (!Array.isArray(raw) || raw.some(op =>
-      !op || typeof op.uid !== "string" || typeof op.path !== "string"
-    )) {
-      throw new Error("صيغة طابور المزامنة المحلي غير صالحة.");
-    }
-    return raw;
-  } catch (error) {
-    console.error("تعذر قراءة طابور المزامنة المحلي:", error);
-    throw error;
-  }
-}
-
-function writeQueue(queue) {
-  try {
-    localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(queue));
-  } catch (err) {
-    console.error("تعذر حفظ طابور المزامنة المحلي:", err);
-    throw err;
-  }
-}
-
-function enqueueOperation(op) {
-  const queue = readQueue();
-  queue.push({ ...op, queuedAt: Date.now() });
-  writeQueue(queue);
-}
-
-async function applyRemoteOperation(op) {
-  if (!auth.currentUser || auth.currentUser.uid !== op.uid) {
-    throw new Error("تعذر تنفيذ عملية مؤجلة: يجب تسجيل الدخول بالحساب نفسه.");
-  }
-
-  const targetRef = ref(db, op.path);
-  if (op.type === "remove") {
-    await remove(targetRef);
-  } else if (op.type === "update") {
-    await update(targetRef, op.payload);
-  } else {
-    await set(targetRef, op.payload);
-  }
-}
-
 async function writeDbPath(path, payload, type = "set") {
   const cleanPath = String(path || "").replace(/^\/+|\/+$/g, "");
-  const uid = auth.currentUser?.uid;
   if (!cleanPath && type !== "update") throw new Error("مسار قاعدة البيانات غير صالح");
-  if (!uid) throw new Error("يجب تسجيل الدخول قبل حفظ البيانات.");
-
-  const operation = { uid, path: cleanPath, payload, type };
+  if (!auth.currentUser) throw new Error("يجب تسجيل الدخول قبل حفظ البيانات.");
   if (!navigator.onLine) {
-    enqueueOperation(operation);
-    window.dispatchEvent(new CustomEvent("rtdb-write-queued"));
-    return { queued: true };
+    const error = new Error("لا يوجد اتصال بالإنترنت. لم يتم حفظ التغيير.");
+    window.dispatchEvent(new CustomEvent("rtdb-write-error", { detail: error }));
+    throw error;
   }
 
   try {
-    await applyRemoteOperation(operation);
-    return { queued: false };
+    const targetRef = ref(db, cleanPath);
+    if (type === "remove") {
+      await remove(targetRef);
+    } else if (type === "update") {
+      await update(targetRef, payload);
+    } else {
+      await set(targetRef, payload);
+    }
   } catch (err) {
     window.dispatchEvent(new CustomEvent("rtdb-write-error", { detail: err }));
     throw err;
   }
-}
-
-async function flushOfflineQueue() {
-  if (!navigator.onLine || !auth.currentUser) return;
-
-  const uid = auth.currentUser.uid;
-  const queue = readQueue();
-  if (!queue.length) return;
-
-  const remaining = [];
-  for (const op of queue) {
-    if (op.uid !== uid) {
-      remaining.push(op);
-      continue;
-    }
-    try {
-      await applyRemoteOperation(op);
-    } catch (err) {
-      remaining.push(op);
-      window.dispatchEvent(new CustomEvent("rtdb-write-error", { detail: err }));
-      break;
-    }
-  }
-  writeQueue(remaining);
-}
-
-function getPendingWriteCount() {
-  return readQueue().length;
 }
 
 function subscribeDbPath(path, callback, onError = console.error) {
@@ -212,12 +141,6 @@ async function signOutCurrentUser() {
   if (auth.currentUser) await signOut(auth);
 }
 
-window.addEventListener("online", () => {
-  flushOfflineQueue().catch(err => {
-    console.error("تعذر إرسال العمليات المؤجلة:", err);
-  });
-});
-
 export {
   app,
   auth,
@@ -227,8 +150,6 @@ export {
   db,
   fetchOnceDbPath,
   finishProvisioning,
-  flushOfflineQueue,
-  getPendingWriteCount,
   signInWithUsername,
   signOutCurrentUser,
   subscribeDbPath,
