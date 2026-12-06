@@ -1,0 +1,8 @@
+com.wadibina.driver.app-pngs-0 C:\Users\user\Pictures\المسح الضوئي\system\driver_app\app\build\generated\res\pngs\debug
+com.wadibina.driver.app-resValues-1 C:\Users\user\Pictures\المسح الضوئي\system\driver_app\app\build\generated\res\resValues\debug
+com.wadibina.driver.app-updated_navigation_xml-2 C:\Users\user\Pictures\المسح الضوئي\system\driver_app\app\build\generated\updated_navigation_xml\debug
+com.wadibina.driver.app-packageDebugResources-3 C:\Users\user\Pictures\المسح الضوئي\system\driver_app\app\build\intermediates\incremental\debug\packageDebugResources\merged.dir
+com.wadibina.driver.app-packageDebugResources-4 C:\Users\user\Pictures\المسح الضوئي\system\driver_app\app\build\intermediates\incremental\debug\packageDebugResources\stripped.dir
+com.wadibina.driver.app-debug-5 C:\Users\user\Pictures\المسح الضوئي\system\driver_app\app\build\intermediates\merged_res\debug\mergeDebugResources
+com.wadibina.driver.app-debug-6 C:\Users\user\Pictures\المسح الضوئي\system\driver_app\app\src\debug\res
+com.wadibina.driver.app-main-7 C:\Users\user\Pictures\المسح الضوئي\system\driver_app\app\src\main\res
