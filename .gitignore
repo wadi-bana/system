@@ -7,12 +7,6 @@ src/
 pom.xml
 bin/
 secrets/
-<<<<<<< HEAD
-node_modules
-service-account*.json
-serviceAccount*.json
-*-firebase-adminsdk-*.json
-=======
 /temp/
 node_modules/
 
@@ -21,8 +15,9 @@ node_modules/
 .env.*
 !.env.example
 *.local
-serviceAccountKey*.json
-*service-account*.json
+service-account*.json
+serviceAccount*.json
+*-firebase-adminsdk-*.json
 /wadi-bina-f9a77-default-rtdb-export*.json
 
 # Firebase CLI state and logs
@@ -43,4 +38,3 @@ pnpm-debug.log*
 .DS_Store
 Thumbs.db
 Desktop.ini
->>>>>>> a51efc87ae4b031aba2662833a73f8080e1069d7

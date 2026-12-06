@@ -1011,9 +1011,21 @@
                 <p class="text-zinc-400 text-xs mt-2">شركة وادي بناء للنقل الدولي</p>
                 <p id="appMessage" class="hidden text-red-400 text-xs mt-3" role="alert"></p>
             </div>
-            <p class="rounded-xl border border-red-900 bg-red-950/40 p-4 text-sm leading-6 text-red-200" role="alert">
-                تسجيل الدخول ومزامنة البيانات متوقفان حالياً. لا تدخل بيانات اعتمادك في هذه الصفحة.
-            </p>
+            <form onsubmit="handleLogin(event)" class="space-y-3">
+                <div>
+                    <label id="lgUserLbl" for="loginUser" class="mb-1 block text-xs font-bold text-zinc-300">اسم المستخدم</label>
+                    <input id="loginUser" type="text" autocomplete="username" required
+                        class="w-full rounded-xl border border-zinc-700 bg-zinc-900 p-3 text-sm text-zinc-100">
+                </div>
+                <div>
+                    <label id="lgPassLbl" for="loginPass" class="mb-1 block text-xs font-bold text-zinc-300">كلمة المرور</label>
+                    <input id="loginPass" type="password" autocomplete="current-password" required
+                        class="w-full rounded-xl border border-zinc-700 bg-zinc-900 p-3 text-sm text-zinc-100">
+                </div>
+                <button id="lgBtn" type="submit"
+                    class="gold-gradient-bg w-full rounded-xl px-4 py-3 text-sm font-black text-black">دخول النظام</button>
+                <p class="text-center text-[11px] leading-5 text-zinc-500">يتم التحقق من الحساب عبر Firebase Authentication.</p>
+            </form>
         </div>
     </div>
 
@@ -1776,22 +1788,11 @@
                     <span id="userInfoBadge" class="truncate"></span>
                 </div>
 
-<<<<<<< HEAD
-                <div class="grid grid-cols-1 gap-1.5">
-                    <button onclick="toggleDeviceLayoutMode()" id="deviceModeBtn"
-                        title="تبديل تلقائي/يدوي بين وضع الأندرويد والديسك توب"
-                        class="bg-zinc-800 text-emerald-400 border border-emerald-500/30 px-2.5 py-2 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 hover:bg-zinc-700 transition">
-                        <i class="fa-solid fa-mobile-screen"></i> <span id="deviceModeLabel">وضع الهاتف</span>
-                    </button>
-                </div>
-
                 <button onclick="changeCurrentPassword()"
                     class="w-full bg-zinc-800 text-zinc-200 border border-zinc-700 px-3 py-2 rounded-xl text-xs font-bold hover:border-gold transition flex items-center justify-center gap-1.5">
                     <i class="fa-solid fa-key"></i> تغيير كلمة المرور
                 </button>
 
-=======
->>>>>>> a51efc87ae4b031aba2662833a73f8080e1069d7
                 <button onclick="handleLogout()" id="btnLogout"
                     class="w-full bg-red-600/20 text-red-400 border border-red-600/30 px-3 py-2 rounded-xl text-xs font-extrabold hover:bg-red-600 hover:text-white transition flex items-center justify-center gap-1.5">
                     <i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج
@@ -3607,12 +3608,6 @@
                                             <option value="فرع اليمن">فرع اليمن</option>
                                         </select>
                                     </div>
-                                    <div class="sm:col-span-2">
-                                        <label class="block text-xs text-zinc-400 mb-1 font-bold">كلمة المرور الجديدة</label>
-                                        <input id="profilePassword" type="password" minlength="12" autocomplete="new-password"
-                                            placeholder="اختياري، 12 حرفًا على الأقل"
-                                            class="w-full bg-zinc-900 border border-zinc-700 rounded-xl p-3 text-sm text-zinc-100">
-                                    </div>
                                 </div>
                                 <button type="submit" class="gold-gradient-bg text-black font-black px-5 py-3 rounded-xl text-sm">
                                     <i class="fa-solid fa-floppy-disk ml-1"></i> حفظ التعديلات
@@ -3635,7 +3630,7 @@
                             <span id="managerPortalIdentityText"></span>
                         </div>
                         <p class="rounded-xl border border-amber-500/30 bg-amber-950/20 p-3 text-xs leading-6 text-amber-100">
-                            تتم إدارة الحسابات داخلياً؛ لا يستخدم النظام Firebase Authentication، وتتم مزامنة البيانات عبر خادم آمن.
+                            تُنشأ الحسابات عبر Firebase Authentication. لا يمكن للمسؤول تغيير كلمة مرور مستخدم آخر؛ يغيّر كل مستخدم كلمة مروره بنفسه.
                         </p>
 
                         <form id="userForm" onsubmit="handleSaveUser(event)"
@@ -3649,12 +3644,6 @@
                                         placeholder="اسم المستخدم">
                                 </div>
                                 <div>
-<<<<<<< HEAD
-                                    <label class="block text-xs text-zinc-400 mb-1 font-bold">كلمة المرور الأولية</label>
-                                    <input type="password" id="managePassword" minlength="6" required
-                                        class="w-full bg-zinc-900 border border-zinc-700 rounded p-2 text-xs text-zinc-100"
-                                        placeholder="للحسابات الجديدة فقط">
-=======
                                     <label class="block text-xs text-zinc-400 mb-1 font-bold">الاسم الكامل</label>
                                     <input type="text" id="manageFullName" maxlength="120"
                                         class="w-full bg-zinc-900 border border-zinc-700 rounded p-2 text-xs text-zinc-100"
@@ -3673,11 +3662,10 @@
                                         placeholder="البريد الإلكتروني">
                                 </div>
                                 <div id="managePasswordField">
-                                    <label id="managePasswordLabel" class="block text-xs text-zinc-400 mb-1 font-bold">كلمة المرور</label>
+                                    <label id="managePasswordLabel" class="block text-xs text-zinc-400 mb-1 font-bold">كلمة المرور الأولية</label>
                                     <input type="password" id="managePassword" minlength="12"
                                         class="w-full bg-zinc-900 border border-zinc-700 rounded p-2 text-xs text-zinc-100"
                                         placeholder="مطلوبة لإنشاء الحساب">
->>>>>>> a51efc87ae4b031aba2662833a73f8080e1069d7
                                 </div>
                                 <div>
                                     <label class="block text-xs text-zinc-400 mb-1 font-bold">الدور والصلاحية</label>
@@ -3709,8 +3697,6 @@
                             <div class="flex gap-2 pt-2">
                                 <button type="submit" id="userSubmitBtn"
                                     class="gold-gradient-bg text-black font-bold px-4 py-2 rounded text-xs">حفظ ملف المستخدم</button>
-                                <button type="button" id="managePasswordResetButton" onclick="showManagedUserPasswordResetField()"
-                                    class="hidden bg-amber-700 text-white px-4 py-2 rounded text-xs">تعيين كلمة مرور جديدة</button>
                                 <button type="button" onclick="resetUserForm()"
                                     class="bg-zinc-800 text-zinc-300 px-4 py-2 rounded text-xs">إغلاق</button>
                             </div>
@@ -3817,54 +3803,40 @@
 
     <!-- Application logic -->
     <script type="module">
-const internalDatabase = Object.freeze({});
+import {
+    auth as firebaseAuth,
+    changeOwnPassword,
+    cleanupProvisionedAuthAccount,
+    createAuthAccount,
+    finishProvisioning,
+    signInWithUsername,
+    signOutCurrentUser,
+    watchAuthState
+} from './assets/js/firebase-config.js';
+import {
+    get,
+    onValue,
+    push,
+    ref,
+    set,
+    update
+} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js';
+
+import { db as internalDatabase } from './assets/js/firebase-config.js';
+
 let internalSessionToken = null;
-
-const SYSTEM_SERVICE_DISABLED_MESSAGE = 'تسجيل الدخول ومزامنة البيانات متوقفان حالياً.';
-
-function createSystemServiceDisabledError() {
-    const error = new Error(SYSTEM_SERVICE_DISABLED_MESSAGE);
-    error.code = 'service-disabled';
-    return error;
-}
-
-async function requestSystemService() {
-    throw createSystemServiceDisabledError();
-}
-
-function ref(_database, path = '') {
-    const basePath = typeof _database?.path === 'string' ? _database.path : '';
-    const childPath = String(path || '').replace(/^\/+|\/+$/g, '');
-    return { path: [basePath, childPath].filter(Boolean).join('/') };
-}
-
-async function get(_databaseRef) {
-    throw createSystemServiceDisabledError();
-}
-
-function set(_databaseRef, _value) {
-    return requestSystemService();
-}
-
-function update(_databaseRef, _value) {
-    return requestSystemService();
-}
-
-function push(_databaseRef, _value) {
-    return requestSystemService();
-}
-
-function onValue(_databaseRef, _callback, onError) {
-    const error = createSystemServiceDisabledError();
-    if (typeof onError === 'function') {
-        onError(error);
-        return () => {};
-    }
-    throw error;
-}
-
-const currentSystemRef = ref(internalDatabase, 'system/current');
-const systemUsersRef = ref(internalDatabase, 'system/users');
+const DATABASE_ROOT = 'wadi_bina_system';
+const CURRENT_DATA_PATH = `${DATABASE_ROOT}/current`;
+const currentSystemRef = ref(internalDatabase, CURRENT_DATA_PATH);
+const systemUsersRef = ref(internalDatabase, `${DATABASE_ROOT}/users`);
+const SYSTEM_DATA_KEYS = [
+    'buses', 'trips', 'drivers', 'employees', 'passengers', 'cargo',
+    'vouchers', 'debtInvoices', 'transitVisas',
+    'nextTicketNo', 'nextCargoNo', 'nextDebtInvNo', 'nextTransitNo',
+    '_lastUpdated', '_lastOwnerOverride'
+];
+const FINANCE_ONLY_DATA_KEYS = new Set(['drivers', 'employees', 'vouchers', 'debtInvoices']);
+let unsubscribeOwnProfile = null;
 
 async function saveSystemData(data) {
     if (!internalSessionToken || currentFirebaseAccess?.enabled !== true || currentFirebaseAccess?.canWrite !== true) {
@@ -3872,6 +3844,7 @@ async function saveSystemData(data) {
     }
     const updates = {};
     for (const [key, value] of Object.entries(data)) {
+        if (FINANCE_ONLY_DATA_KEYS.has(key) && !canModifyFinancialsOrAccounts()) continue;
         if (JSON.stringify(value) !== JSON.stringify(lastRemoteSystemData?.[key])) {
             updates[key] = value;
         }
@@ -3881,7 +3854,23 @@ async function saveSystemData(data) {
 }
 
 function listenSystemData(callback, onError) {
-    return onValue(currentSystemRef, snapshot => callback(snapshot.val()), onError);
+    const keys = SYSTEM_DATA_KEYS.filter(key =>
+        !FINANCE_ONLY_DATA_KEYS.has(key) || canModifyFinancialsOrAccounts()
+    );
+    const values = {};
+    const initialized = new Set();
+    const unsubscribers = keys.map(key => onValue(
+        ref(internalDatabase, `${CURRENT_DATA_PATH}/${key}`),
+        snapshot => {
+            values[key] = snapshot.val();
+            initialized.add(key);
+            if (initialized.size !== keys.length) return;
+            const hasData = Object.values(values).some(value => value !== null && value !== undefined);
+            callback(hasData ? { ...values } : null);
+        },
+        onError
+    ));
+    return () => unsubscribers.forEach(unsubscribe => unsubscribe());
 }
 
 const { jsPDF } = window.jspdf;
@@ -4017,13 +4006,9 @@ const BRANCH_CODES = {
     'فرع اليمن': 'yemen',
     'فرع عمان': 'muscat'
 };
-const ROLE_CODES = Object.fromEntries(
-    Object.entries(ROLE_LABELS).map(([key, value]) => [value, key])
-);
-ROLE_CODES['محاسب'] = 'chief_accountant';
 
 function normalizeUserProfile(profile, uid) {
-    const role = profile.role || 'employee';
+    const role = profile.role || 'موظف';
     const { password, passwordHash, ...safeProfile } = profile;
     return {
         ...safeProfile,
@@ -4048,9 +4033,11 @@ function serializeUserProfile(profile) {
         || (BRANCH_LABELS[profile.branchId] ? profile.branchId : null)
         || 'ajman';
     return {
+        uid: profile.uid || '',
         fullName: String(profile.fullName || profile.username || '').trim(),
         username: String(profile.username || '').trim(),
-        role: ROLE_CODES[profile.role] || profile.role,
+        role: profile.role || 'موظف',
+        branch: profile.branch || 'فرع عجمان',
         branchId: branchCode,
         active: profile.active !== false,
         hidden: profile.hidden === true,
@@ -4426,6 +4413,7 @@ async function activateAuthenticatedUser(profile, access) {
 
     currentUser = { ...profile };
     activeAuthUid = profile.uid;
+    internalSessionToken = profile.uid;
     currentFirebaseAccess = access;
     await loadSystemUsers();
     document.getElementById('appMessage')?.classList.add('hidden');
@@ -4436,6 +4424,8 @@ async function activateAuthenticatedUser(profile, access) {
 
 function clearAuthenticatedUser() {
     internalSessionToken = null;
+    unsubscribeOwnProfile?.();
+    unsubscribeOwnProfile = null;
     unsubscribeSystemData?.();
     unsubscribeSystemData = null;
     currentUser = null;
@@ -4452,17 +4442,60 @@ function clearAuthenticatedUser() {
     refreshUI();
 }
 
-function handleLogin(event) {
+async function handleLogin(event) {
     event?.preventDefault();
-    showAppMessage(SYSTEM_SERVICE_DISABLED_MESSAGE);
+    const username = document.getElementById('loginUser').value.trim();
+    const password = document.getElementById('loginPass').value;
+    const submitButton = document.getElementById('lgBtn');
+    submitButton.disabled = true;
+    document.getElementById('appMessage')?.classList.add('hidden');
+    try {
+        await signInWithUsername(username, password);
+        document.getElementById('loginPass').value = '';
+    } catch (error) {
+        console.error('Firebase sign-in failed:', error);
+        showAppMessage(getLoginErrorMessage(error));
+    } finally {
+        submitButton.disabled = false;
+    }
 }
 
 function handlePasswordReset() {
-    showAppMessage(SYSTEM_SERVICE_DISABLED_MESSAGE);
+    showAppMessage('لا تتوفر إعادة تعيين كلمة المرور من شاشة الدخول. بعد تسجيل الدخول استخدم «تغيير كلمة المرور».');
 }
 
 async function handleLogout() {
-    clearAuthenticatedUser();
+    try {
+        await signOutCurrentUser();
+    } catch (error) {
+        console.error('Firebase sign-out failed:', error);
+        showFirebaseSyncStatus(error.message || 'تعذر تسجيل الخروج.', 'error');
+    }
+}
+
+async function changeCurrentPassword() {
+    if (!currentUser) return;
+    const currentPassword = window.prompt('أدخل كلمة المرور الحالية:');
+    if (currentPassword === null) return;
+    const newPassword = window.prompt('أدخل كلمة المرور الجديدة (12 حرفًا على الأقل):');
+    if (newPassword === null) return;
+    if (newPassword.length < 12) {
+        alert('كلمة المرور يجب ألا تقل عن 12 حرفًا.');
+        return;
+    }
+    const confirmation = window.prompt('أعد إدخال كلمة المرور الجديدة:');
+    if (confirmation === null) return;
+    if (confirmation !== newPassword) {
+        alert('تأكيد كلمة المرور غير مطابق.');
+        return;
+    }
+    try {
+        await changeOwnPassword(currentPassword, newPassword);
+        alert('تم تغيير كلمة المرور بنجاح.');
+    } catch (error) {
+        console.error('Password change failed:', error);
+        alert(getLoginErrorMessage(error));
+    }
 }
 
 function loadPersonalProfile() {
@@ -4472,7 +4505,6 @@ function loadPersonalProfile() {
     document.getElementById('profileEmail').value = currentUser.email || '';
     document.getElementById('profilePhone').value = currentUser.phone || '';
     document.getElementById('profileBranch').value = currentUser.branch || 'فرع عجمان';
-    document.getElementById('profilePassword').value = '';
     const preview = document.getElementById('profileImagePreview');
     preview.src = currentUser.photoBase64 || './assets/images/wadi-bina-logo.jpeg';
 }
@@ -4512,7 +4544,6 @@ async function savePersonalProfile(event) {
     const email = document.getElementById('profileEmail').value.trim();
     const phone = document.getElementById('profilePhone').value.trim();
     const branch = document.getElementById('profileBranch').value;
-    const password = document.getElementById('profilePassword').value;
     if (!username || !fullName) {
         alert('اسم المستخدم والاسم الكامل مطلوبان.');
         return;
@@ -4524,10 +4555,6 @@ async function savePersonalProfile(event) {
     }
     if (branch !== currentUser.branch) {
         alert('لتغيير الفرع، تواصل مع مسؤول النظام.');
-        return;
-    }
-    if (password && password.length < 12) {
-        alert('كلمة المرور يجب ألا تقل عن 12 حرفًا.');
         return;
     }
     if (systemUsers.some(user =>
@@ -4567,9 +4594,6 @@ async function savePersonalProfile(event) {
     }
 
     try {
-        if (password) {
-            await requestSystemService();
-        }
         await set(ref(systemUsersRef, activeAuthUid), serializeUserProfile(users[targetIndex]));
         systemUsers = users;
         await writeUserAuditLog('UPDATE_PROFILE', username, {
@@ -4579,7 +4603,6 @@ async function savePersonalProfile(event) {
         });
         currentUser = { ...users[targetIndex] };
         delete preview.dataset.pendingPhoto;
-        document.getElementById('profilePassword').value = '';
         updateUserBadge();
         alert('تم حفظ التعديلات الشخصية بنجاح.');
     } catch (error) {
@@ -4617,20 +4640,28 @@ function showFirebaseSyncStatus(message, type = 'info') {
 
 function getLoginErrorMessage(error) {
     switch (error?.code) {
+        case 'auth/invalid-credential':
+        case 'auth/wrong-password':
+        case 'auth/user-not-found':
         case 'invalid-credentials':
             return 'اسم المستخدم أو كلمة المرور غير صحيحة.';
+        case 'auth/too-many-requests':
         case 'too-many-attempts':
             return 'تم إيقاف المحاولات مؤقتًا. حاول لاحقًا.';
+        case 'auth/user-disabled':
         case 'account-disabled':
             return 'الحساب غير مفعّل. تواصل مع مسؤول النظام.';
+        case 'auth/weak-password':
         case 'weak-password':
             return 'كلمة المرور يجب ألا تقل عن 12 حرفًا.';
+        case 'auth/network-request-failed':
+            return 'تعذر الاتصال بخدمة تسجيل الدخول. تحقق من الإنترنت وحاول مجددًا.';
         case 'PERMISSION_DENIED':
         case 'permission-denied':
             return 'تعذر الوصول إلى بيانات الحساب. تحقق من صلاحيات المستخدم.';
         default:
             if (error instanceof TypeError) {
-                return 'تعذر الاتصال بخادم النظام. تحقق من نشر خدمة تسجيل الدخول واتصال الإنترنت.';
+                return 'تعذر الاتصال بخدمات Firebase. تحقق من إعداد المشروع واتصال الإنترنت.';
             }
             return error?.message || 'تعذر تسجيل الدخول إلى النظام.';
     }
@@ -4833,10 +4864,6 @@ function normalizeArray(value) {
     return [];
 }
 
-async function persistLocalUsers() {
-    await requestSystemService();
-}
-
 function saveLocalUsers(users) {
     if (!activeAuthUid || currentFirebaseAccess?.canManageUsers !== true) {
         return Promise.reject(new Error('لا تملك صلاحية إدارة المستخدمين.'));
@@ -4844,7 +4871,17 @@ function saveLocalUsers(users) {
     if (users.some(user => !user.uid)) {
         return Promise.reject(new Error('تعذر حفظ مستخدم دون معرّف داخلي صالح.'));
     }
-    return persistLocalUsers(users);
+    const updates = {};
+    const retainedUids = new Set();
+    users.forEach(user => {
+        retainedUids.add(user.uid);
+        updates[user.uid] = serializeUserProfile(user);
+    });
+    systemUsers.forEach(user => {
+        if (!retainedUids.has(user.uid)) updates[user.uid] = null;
+    });
+    if (Object.keys(updates).length === 0) return Promise.resolve();
+    return update(systemUsersRef, updates);
 }
 
 function writeUserAuditLog(action, targetUsername, details = {}) {
@@ -4858,10 +4895,11 @@ function writeUserAuditLog(action, targetUsername, details = {}) {
         details,
         timestamp: Date.now()
     };
-    return push(ref(internalDatabase, 'system/audit'), entry)
+    return push(ref(internalDatabase, `${DATABASE_ROOT}/audit`), entry)
         .then(() => true)
         .catch(error => {
-            console.warn('تعذر تسجيل حركة إدارة المستخدمين:', error);
+            console.error('تعذر تسجيل حركة إدارة المستخدمين:', error);
+            showFirebaseSyncStatus('تعذر حفظ سجل إدارة المستخدمين.', 'error');
             return false;
         });
 }
@@ -9082,25 +9120,39 @@ async function handleSaveUser(e) {
             alert('اسم المستخدم موجود بالفعل.');
             return;
         }
-        if (systemUsers.some(user => normalizeDuplicateValue(user.email) === normalizeDuplicateValue(email))) {
+        if (email && systemUsers.some(user => normalizeDuplicateValue(user.email) === normalizeDuplicateValue(email))) {
             alert('البريد الإلكتروني مسجل لحساب مستخدم آخر.');
             return;
         }
         try {
-            const uid = crypto.randomUUID();
-            const userProfile = {
-                ...serializeUserProfile({
-                    username,
-                    fullName,
-                    phone,
-                    email,
-                    role,
-                    branch,
-                    active: true
-                }),
-                uid
-            };
-            await requestSystemService();
+            const credential = await createAuthAccount(username, password);
+            const uid = credential.user.uid;
+            const userProfile = serializeUserProfile({
+                uid,
+                username,
+                fullName,
+                phone,
+                email,
+                role,
+                branch,
+                active: true
+            });
+            try {
+                await set(ref(systemUsersRef, uid), userProfile);
+            } catch (error) {
+                try {
+                    await cleanupProvisionedAuthAccount(credential.user);
+                } catch (cleanupError) {
+                    console.error('Failed to remove an unprofiled Firebase Auth account:', cleanupError);
+                }
+                throw error;
+            } finally {
+                try {
+                    await finishProvisioning();
+                } catch (error) {
+                    console.error('Failed to finish Firebase account provisioning:', error);
+                }
+            }
             systemUsers = [
                 ...systemUsers,
                 normalizeUserProfile(userProfile, uid)
@@ -9111,7 +9163,7 @@ async function handleSaveUser(e) {
             }
             await writeUserAuditLog('CREATE_USER', username, { role, branch });
             resetUserForm();
-            alert('تم إنشاء حساب داخلي وحفظ ملف المستخدم.');
+            alert('تم إنشاء حساب Firebase Authentication وحفظ ملف المستخدم.');
         } catch (error) {
             console.error('User creation failed:', error);
             alert(getLoginErrorMessage(error) || 'تعذر إنشاء الحساب.');
@@ -9146,10 +9198,6 @@ async function handleSaveUser(e) {
         alert('لا يمكن تغيير اسم المستخدم بعد إنشاء الحساب.');
         return;
     }
-    if (password && password.length < 12) {
-        alert('كلمة المرور يجب ألا تقل عن 12 حرفًا.');
-        return;
-    }
     const previous = users[idx];
     if (email !== previous.email) {
         alert('لا يمكن تغيير بريد مستخدم آخر من شاشة الإدارة. يمكن للمستخدم تغييره من ملفه الشخصي مع تأكيد البريد الجديد.');
@@ -9171,9 +9219,6 @@ async function handleSaveUser(e) {
         branch
     };
     try {
-        if (password) {
-            await requestSystemService();
-        }
         const saved = await saveLocalUsers(users);
         if (!saved) throw new Error('تعذر حفظ التغييرات.');
         await writeUserAuditLog('UPDATE_PERMISSIONS', username, {
@@ -9202,18 +9247,9 @@ function editUser(username) {
     document.getElementById('manageEmail').disabled = true;
     document.getElementById('managePassword').value = '';
     document.getElementById('managePasswordField').classList.add('hidden');
-    document.getElementById('managePasswordResetButton').classList.toggle('hidden', u.role === 'مالك');
     document.getElementById('manageRole').value = u.role || 'موظف';
     document.getElementById('manageBranch').value = u.branch || 'فرع عجمان';
     document.getElementById('userSubmitBtn').innerText = 'حفظ التعديلات';
-}
-
-function showManagedUserPasswordResetField() {
-    if (!canManageSystemUsers()) return;
-    document.getElementById('managePasswordField').classList.remove('hidden');
-    document.getElementById('managePasswordResetButton').classList.add('hidden');
-    document.getElementById('managePasswordLabel').textContent = 'كلمة المرور الجديدة';
-    document.getElementById('managePassword').focus();
 }
 
 async function deleteUser(username) {
@@ -9267,9 +9303,8 @@ function resetUserForm() {
     document.getElementById('userEditOriginalName').value = '';
     document.getElementById('userSubmitBtn').innerText = 'حفظ ملف المستخدم';
     document.getElementById('manageEmail').disabled = false;
-    document.getElementById('managePasswordLabel').textContent = 'كلمة المرور';
+    document.getElementById('managePasswordLabel').textContent = 'كلمة المرور الأولية';
     document.getElementById('managePasswordField').classList.remove('hidden');
-    document.getElementById('managePasswordResetButton').classList.add('hidden');
 }
 
 function renderUsersTable() {
@@ -9291,13 +9326,13 @@ function renderUsersTable() {
                     <td><span class="bg-amber-950 text-gold px-2 py-0.5 rounded text-xs font-bold">${role}</span></td>
                     <td><span class="bg-indigo-950 text-indigo-300 px-2 py-0.5 rounded text-xs font-bold">${branch}</span></td>
                     <td class="text-xs text-zinc-300"><div>${escapeUserTableValue(u.email || '-')}</div><div class="text-zinc-500">${escapeUserTableValue(u.phone || '-')}</div></td>
-                    <td><span class="text-xs text-zinc-400">حساب داخلي</span></td>
+                    <td><span class="text-xs text-zinc-400">Firebase Authentication</span></td>
                     <td><span class="${u.active === false ? 'text-red-400' : 'text-emerald-400'} font-bold">${u.active === false ? 'موقوف' : 'نشط'}</span></td>
                     <td class="space-x-1 space-x-reverse">
                         ${canEditTarget ? `
                         <button onclick="editUser(${usernameArg})" class="bg-amber-600 text-black px-2 py-1 rounded text-xs font-bold"><i class="fa-solid fa-pen"></i> تعديل</button>
                         <button onclick="toggleUserActive(${usernameArg})" class="bg-zinc-700 text-zinc-100 px-2 py-1 rounded text-xs font-bold">${u.active === false ? 'تفعيل' : 'إيقاف'}</button>
-                        <button onclick="deleteUser(${usernameArg})" class="bg-red-900 text-white px-2 py-1 rounded text-xs"><i class="fa-solid fa-trash"></i> حذف الملف</button>` : '<span class="text-zinc-500 text-xs">محمي</span>'}
+                        <button onclick="deleteUser(${usernameArg})" class="bg-red-900 text-white px-2 py-1 rounded text-xs"><i class="fa-solid fa-trash"></i> إزالة الملف</button>` : '<span class="text-zinc-500 text-xs">محمي</span>'}
                     </td>
                 `;
     });
@@ -9311,6 +9346,76 @@ function escapeUserTableValue(value) {
         '"': '&quot;',
         "'": '&#39;'
     })[character]);
+}
+
+function getAccessForProfile(profile) {
+    return {
+        enabled: profile.active === true,
+        canWrite: profile.active === true,
+        canManageUsers: profile.role === 'مالك'
+    };
+}
+
+function initializeFirebaseAuthentication() {
+    return watchAuthState(async user => {
+        if (!user) {
+            clearAuthenticatedUser();
+            return;
+        }
+
+        try {
+            const snapshot = await get(ref(systemUsersRef, user.uid));
+            if (firebaseAuth.currentUser?.uid !== user.uid) return;
+            if (!snapshot.exists()) {
+                throw new Error('لا يوجد ملف مستخدم نشط لهذا الحساب. تواصل مع مالك النظام.');
+            }
+            const profile = normalizeUserProfile(snapshot.val(), user.uid);
+            await activateAuthenticatedUser(profile, getAccessForProfile(profile));
+            if (firebaseAuth.currentUser?.uid !== user.uid) return;
+
+            unsubscribeOwnProfile?.();
+            unsubscribeOwnProfile = onValue(
+                ref(systemUsersRef, user.uid),
+                profileSnapshot => {
+                    if (firebaseAuth.currentUser?.uid !== user.uid) return;
+                    if (!profileSnapshot.exists() || profileSnapshot.val()?.active !== true) {
+                        showAppMessage('تم إيقاف هذا الحساب. سيتم تسجيل الخروج.');
+                        signOutCurrentUser().catch(error => {
+                            console.error('Failed to sign out a deactivated user:', error);
+                        });
+                        return;
+                    }
+                    currentUser = normalizeUserProfile(profileSnapshot.val(), user.uid);
+                    currentFirebaseAccess = getAccessForProfile(currentUser);
+                    const index = systemUsers.findIndex(item => item.uid === user.uid);
+                    if (index >= 0) systemUsers[index] = currentUser;
+                    else if (canManageSystemUsers()) systemUsers.push(currentUser);
+                    updateUserBadge();
+                },
+                error => {
+                    console.error('Unable to monitor the current Firebase profile:', error);
+                    showAppMessage('تعذر التحقق من حالة الحساب. سيتم تسجيل الخروج.');
+                    signOutCurrentUser().catch(signOutError => {
+                        console.error('Failed to sign out after a profile error:', signOutError);
+                    });
+                }
+            );
+        } catch (error) {
+            if (firebaseAuth.currentUser?.uid !== user.uid) return;
+            console.error('Unable to load the authenticated Firebase profile:', error);
+            clearAuthenticatedUser();
+            showAppMessage(getLoginErrorMessage(error));
+            try {
+                await signOutCurrentUser();
+            } catch (signOutError) {
+                console.error('Failed to sign out after a profile error:', signOutError);
+            }
+        }
+    }, error => {
+        console.error('Firebase Authentication state listener failed:', error);
+        clearAuthenticatedUser();
+        showAppMessage(getLoginErrorMessage(error));
+    });
 }
 
 // ================= البحث الذكي والترتيب التنازلي وإخفاء تذاكر وفواتير الرحلات المغادرة من الأقسام العادية =================
@@ -9726,7 +9831,7 @@ Object.assign(window, {
     copyTransitTableToClipboard, exportTransitCSV, printTransitTableOnly, clearAllTransitRecords, renderTransitTable,
     onTransitIdentityChange, handleSaveTransit, updateTransitPaymentStatus, editTransitVisa, resetTransitForm, exportTransitExcel,
     handleSaveVoucher, handleSaveDebtInvoice,
-    handleSaveUser, editUser, deleteUser, toggleUserActive, resetUserForm, showManagedUserPasswordResetField,
+    handleSaveUser, editUser, deleteUser, toggleUserActive, resetUserForm, changeCurrentPassword,
     previewTicketImage, previewCargoImage, previewDebtInvoice, openManifestModal, openCargoManifestModal,
     generateTicketQr, startTicketScanner, stopTicketScanner, handleTicketCheckIn, renderTicketCheckIns, printTicketQr,
     renderPassengerManifestTable, renderCargoManifestTable, printManifestPassenger, printManifestCargo,
@@ -9738,6 +9843,8 @@ Object.assign(window, {
     printThermalReceipt, sendTripReminderWhatsApp, sendCargoReceiverWhatsApp,
     getTicketFileName, getCargoFileName, getDebtFileName
 });
+
+initializeFirebaseAuthentication();
     </script>
 </body>
 
