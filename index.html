@@ -99,7 +99,8 @@
             color: var(--gold-primary);
             padding: 10px;
             border-bottom: 2px solid var(--border-color);
-            white-space: nowrap;
+            white-space: normal;
+            overflow-wrap: anywhere;
         }
 
         .custom-table td {
@@ -491,7 +492,20 @@
         }
 
         .overflow-x-auto > .custom-table {
-            min-width: 620px;
+            width: 100%;
+            min-width: 100%;
+            table-layout: auto;
+        }
+
+        .custom-table th {
+            white-space: normal;
+            overflow-wrap: anywhere;
+            word-break: normal;
+        }
+
+        .custom-table td {
+            overflow-wrap: anywhere;
+            word-break: normal;
         }
 
         @media (max-width: 640px) {
@@ -520,7 +534,9 @@
             }
 
             .overflow-x-auto > .custom-table {
-                min-width: 580px;
+                width: 100%;
+                min-width: 100%;
+                table-layout: auto;
             }
         }
 
@@ -616,7 +632,8 @@
             color: var(--gold-primary);
             padding: 10px;
             border-bottom: 2px solid rgba(214, 180, 81, 0.25);
-            white-space: nowrap;
+            white-space: normal;
+            overflow-wrap: anywhere;
         }
 
         .custom-table td {
@@ -712,7 +729,20 @@
         }
 
         .overflow-x-auto>.custom-table {
-            min-width: 620px;
+            width: 100%;
+            min-width: 100%;
+            table-layout: auto;
+        }
+
+        .custom-table th {
+            white-space: normal;
+            overflow-wrap: anywhere;
+            word-break: normal;
+        }
+
+        .custom-table td {
+            overflow-wrap: anywhere;
+            word-break: normal;
         }
 
         html.device-mobile body {
@@ -817,7 +847,9 @@
             }
 
             .overflow-x-auto>.custom-table {
-                min-width: 580px;
+                width: 100%;
+                min-width: 100%;
+                table-layout: auto;
             }
         }
 
