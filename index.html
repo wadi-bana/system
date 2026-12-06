@@ -1011,9 +1011,26 @@
                 <p class="text-zinc-400 text-xs mt-2">شركة وادي بناء للنقل الدولي</p>
                 <p id="appMessage" class="hidden text-red-400 text-xs mt-3" role="alert"></p>
             </div>
-            <p class="rounded-xl border border-red-900 bg-red-950/40 p-4 text-sm leading-6 text-red-200" role="alert">
-                تسجيل الدخول ومزامنة البيانات متوقفان حالياً. لا تدخل بيانات اعتمادك في هذه الصفحة.
-            </p>
+            <form onsubmit="handleLogin(event)" class="space-y-4">
+                <div>
+                    <label id="lgUserLbl" for="loginUser" class="block text-xs font-bold text-zinc-300 mb-2">اسم المستخدم</label>
+                    <input type="text" id="loginUser" autocomplete="username" required
+                        class="w-full bg-darkbg border border-zinc-700 rounded-xl px-4 py-3 text-sm text-zinc-100 outline-none focus:border-gold">
+                </div>
+                <div>
+                    <label for="loginPass" class="block text-xs font-bold text-zinc-300 mb-2">كلمة المرور</label>
+                    <input type="password" id="loginPass" autocomplete="current-password" required
+                        class="w-full bg-darkbg border border-zinc-700 rounded-xl px-4 py-3 text-sm text-zinc-100 outline-none focus:border-gold">
+                </div>
+                <button type="submit" id="lgBtn"
+                    class="w-full gold-gradient-bg text-black font-extrabold py-3 rounded-xl shadow-lg hover:opacity-90 transition">
+                    دخول النظام
+                </button>
+                <button type="button" id="forgotPasswordBtn" onclick="handlePasswordReset(event)"
+                    class="w-full text-xs text-zinc-300 underline underline-offset-4 hover:text-gold">
+                    نسيت كلمة المرور؟
+                </button>
+            </form>
         </div>
     </div>
 
@@ -3793,19 +3810,33 @@
 
     <!-- Application logic -->
     <script type="module">
+const systemApiUrl = 'https://asia-southeast1-system-1-3c69a.cloudfunctions.net/systemApi';
 const internalDatabase = Object.freeze({});
 let internalSessionToken = null;
 
-const SYSTEM_SERVICE_DISABLED_MESSAGE = 'تسجيل الدخول ومزامنة البيانات متوقفان حالياً.';
+async function callSystemApi(action, payload = {}) {
+    const hadSession = Boolean(internalSessionToken);
+    const headers = { 'Content-Type': 'application/json' };
+    if (internalSessionToken) headers.Authorization = `Bearer ${internalSessionToken}`;
 
-function createSystemServiceDisabledError() {
-    const error = new Error(SYSTEM_SERVICE_DISABLED_MESSAGE);
-    error.code = 'service-disabled';
-    return error;
-}
-
-async function requestSystemService() {
-    throw createSystemServiceDisabledError();
+    const response = await fetch(systemApiUrl, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ action, ...payload })
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+        const fallbackMessage = response.status === 404
+            ? 'خدمة النظام systemApi غير موجودة (HTTP 404). تحقق من نشرها على المشروع والمنطقة الصحيحين.'
+            : `تعذر إكمال الطلب إلى خادم النظام (HTTP ${response.status}).`;
+        const error = new Error(result.message || fallbackMessage);
+        error.code = result.error || (response.status === 404 ? 'service-not-found' : 'request-failed');
+        if (hadSession && (response.status === 401 || error.code === 'account-disabled')) {
+            handleLogout();
+        }
+        throw error;
+    }
+    return result;
 }
 
 function ref(_database, path = '') {
@@ -3814,29 +3845,105 @@ function ref(_database, path = '') {
     return { path: [basePath, childPath].filter(Boolean).join('/') };
 }
 
-async function get(_databaseRef) {
-    throw createSystemServiceDisabledError();
+async function get(databaseRef) {
+    const result = await callSystemApi('db/get', { path: databaseRef.path });
+    return {
+        exists: () => result.exists,
+        val: () => result.value
+    };
 }
 
-function set(_databaseRef, _value) {
-    return requestSystemService();
+function set(databaseRef, value) {
+    return callSystemApi('db/set', { path: databaseRef.path, value });
 }
 
-function update(_databaseRef, _value) {
-    return requestSystemService();
+function update(databaseRef, value) {
+    return callSystemApi('db/update', { path: databaseRef.path, value });
 }
 
-function push(_databaseRef, _value) {
-    return requestSystemService();
+function push(databaseRef, value) {
+    return callSystemApi('db/push', { path: databaseRef.path, value });
 }
 
-function onValue(_databaseRef, _callback, onError) {
-    const error = createSystemServiceDisabledError();
-    if (typeof onError === 'function') {
-        onError(error);
-        return () => {};
+function onValue(databaseRef, callback, onError) {
+    let stopped = false;
+    let controller = null;
+    let reconnectTimer = null;
+    let reconnectDelay = 1500;
+
+    async function connect() {
+        if (stopped || controller || document.visibilityState === 'hidden' || !internalSessionToken) return;
+        controller = new AbortController();
+        try {
+            const response = await fetch(systemApiUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: `Bearer ${internalSessionToken}`
+                },
+                body: JSON.stringify({ action: 'db/stream', path: databaseRef.path }),
+                signal: controller.signal
+            });
+            if (!response.ok) {
+                const result = await response.json().catch(() => ({}));
+                const error = new Error(result.message || `تعذر الاتصال ببث البيانات (HTTP ${response.status}).`);
+                error.code = result.error || 'stream-failed';
+                if (response.status === 401 || error.code === 'account-disabled') handleLogout();
+                throw error;
+            }
+            if (!response.body) throw new Error('المتصفح لا يدعم بثّ تحديثات قاعدة البيانات.');
+
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+            let buffer = '';
+            while (!stopped) {
+                const { value, done } = await reader.read();
+                if (done) break;
+                buffer += decoder.decode(value, { stream: true });
+                let separator;
+                while ((separator = buffer.indexOf('\n\n')) !== -1) {
+                    const frame = buffer.slice(0, separator);
+                    buffer = buffer.slice(separator + 2);
+                    const data = frame.split('\n')
+                        .filter(line => line.startsWith('data:'))
+                        .map(line => line.slice(5).trim())
+                        .join('\n');
+                    if (!data) continue;
+                    const value = JSON.parse(data);
+                    reconnectDelay = 1500;
+                    callback({ val: () => value, exists: () => value !== null });
+                }
+            }
+        } catch (error) {
+            if (!stopped && error.name !== 'AbortError') {
+                onError(error);
+                reconnectDelay = Math.min(reconnectDelay * 2, 30000);
+            }
+        } finally {
+            controller = null;
+            if (!stopped && internalSessionToken && document.visibilityState !== 'hidden') {
+                reconnectTimer = window.setTimeout(connect, reconnectDelay);
+            }
+        }
     }
-    throw error;
+
+    function handleVisibilityChange() {
+        if (document.visibilityState === 'hidden') {
+            window.clearTimeout(reconnectTimer);
+            controller?.abort();
+        } else {
+            connect();
+        }
+    }
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    connect();
+    return () => {
+        stopped = true;
+        window.clearTimeout(reconnectTimer);
+        controller?.abort();
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
 }
 
 const currentSystemRef = ref(internalDatabase, 'system/current');
@@ -4428,13 +4535,42 @@ function clearAuthenticatedUser() {
     refreshUI();
 }
 
-function handleLogin(event) {
+async function handleLogin(event) {
     event?.preventDefault();
-    showAppMessage(SYSTEM_SERVICE_DISABLED_MESSAGE);
+    const usernameInput = document.getElementById('loginUser');
+    const passwordInput = document.getElementById('loginPass');
+    const loginButton = document.getElementById('lgBtn');
+    const username = String(usernameInput?.value || '').trim();
+    const password = String(passwordInput?.value || '');
+
+    if (!username || !password) {
+        showAppMessage('أدخل اسم المستخدم وكلمة المرور.');
+        return;
+    }
+
+    if (loginButton) loginButton.disabled = true;
+    try {
+        const result = await callSystemApi('auth/login', { username, password });
+        internalSessionToken = result.token;
+        await activateAuthenticatedUser(
+            normalizeUserProfile(result.profile, result.profile.uid),
+            result.access
+        );
+        if (passwordInput) passwordInput.value = '';
+        showFirebaseSyncStatus('تم تسجيل الدخول والاتصال ببيانات النظام.', 'success');
+    } catch (error) {
+        internalSessionToken = null;
+        console.error('Internal sign-in failed:', error);
+        showAppMessage(getLoginErrorMessage(error));
+    } finally {
+        if (loginButton) loginButton.disabled = false;
+    }
 }
 
 function handlePasswordReset() {
-    showAppMessage(SYSTEM_SERVICE_DISABLED_MESSAGE);
+    showAppMessage(currentLang === 'ar'
+        ? 'لاسترجاع كلمة المرور، تواصل مع مالك النظام ليعيّن لك كلمة مرور جديدة.'
+        : 'Contact the system owner to set a new password for your account.');
 }
 
 async function handleLogout() {
@@ -4544,7 +4680,8 @@ async function savePersonalProfile(event) {
 
     try {
         if (password) {
-            await requestSystemService();
+            const result = await callSystemApi('auth/change-password', { password });
+            internalSessionToken = result.token;
         }
         await set(ref(systemUsersRef, activeAuthUid), serializeUserProfile(users[targetIndex]));
         systemUsers = users;
@@ -4809,8 +4946,19 @@ function normalizeArray(value) {
     return [];
 }
 
-async function persistLocalUsers() {
-    await requestSystemService();
+async function persistLocalUsers(users = systemUsers) {
+    const previousUsers = systemUsers;
+    const removedUids = previousUsers
+        .filter(user => !users.some(nextUser => nextUser.uid === user.uid))
+        .map(user => user.uid);
+    await callSystemApi('users/save', {
+        users: users.map(user => ({ uid: user.uid, ...serializeUserProfile(user) })),
+        removedUids
+    });
+    systemUsers = users;
+    systemUsersLoaded = true;
+    if (currentTab === 'users') renderUsersTable();
+    return true;
 }
 
 function saveLocalUsers(users) {
@@ -9076,7 +9224,7 @@ async function handleSaveUser(e) {
                 }),
                 uid
             };
-            await requestSystemService();
+            await callSystemApi('users/create', { profile: userProfile, password });
             systemUsers = [
                 ...systemUsers,
                 normalizeUserProfile(userProfile, uid)
@@ -9148,7 +9296,10 @@ async function handleSaveUser(e) {
     };
     try {
         if (password) {
-            await requestSystemService();
+            await callSystemApi('users/set-password', {
+                uid: users[idx].uid,
+                password
+            });
         }
         const saved = await saveLocalUsers(users);
         if (!saved) throw new Error('تعذر حفظ التغييرات.');
