@@ -148,6 +148,7 @@ async function writeDbPath(path, payload, type = "set") {
   const operation = { uid, path: cleanPath, payload, type };
   if (!navigator.onLine) {
     enqueueOperation(operation);
+    window.dispatchEvent(new CustomEvent("rtdb-write-queued"));
     return { queued: true };
   }
 

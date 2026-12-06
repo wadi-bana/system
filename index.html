@@ -9948,6 +9948,13 @@ function printTicketQr() {
     window.setTimeout(() => frame.remove(), 1500);
 }
 
+window.addEventListener('rtdb-write-queued', () => {
+    showFirebaseSyncStatus(
+        'تم حفظ التغيير محلياً وسيُزامن عند عودة الاتصال.',
+        'info'
+    );
+});
+
 Object.assign(window, {
     switchTab,     switchFinancialSubTab, toggleLanguage,
     handleLogin, handleLogout, handlePasswordReset, loadPersonalProfile, handleProfileImageChange, removeProfileImage, savePersonalProfile,
