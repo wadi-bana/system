@@ -1,9 +1,11 @@
 import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {
   EmailAuthProvider,
+  browserLocalPersistence,
   createUserWithEmailAndPassword,
   deleteUser as deleteFirebaseAuthUser,
   getAuth,
+  initializeAuth,
   onAuthStateChanged,
   reauthenticateWithCredential,
   signInWithEmailAndPassword,
@@ -31,7 +33,7 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
+const auth = initializeAuth(app, { persistence: browserLocalPersistence });
 const db = getDatabase(app);
 const PROVISIONING_APP_NAME = "user-provisioning";
 let provisioningAuth = null;

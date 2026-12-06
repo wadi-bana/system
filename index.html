@@ -1008,7 +1008,7 @@
 <body class="bg-darkbg text-zinc-100 min-h-screen flex flex-col justify-between selection:bg-gold selection:text-black">
 
     <!-- LOGIN OVERLAY -->
-    <div class="modal-overlay" id="loginOverlay">
+    <div class="modal-overlay hidden" id="loginOverlay">
         <div class="modal-card" style="max-width: 400px;">
             <div class="text-center mb-5">
                 <img src="./assets/images/wadi-bina-logo.jpeg" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2220%22 fill=%22%23141619%22/><text x=%2250%22 y=%2258%22 font-size=%2232%22 font-weight=%22bold%22 text-anchor=%22middle%22 fill=%22%23D4AF37%22>WB</text></svg>'" alt="شعار شركة وادي بناء"
@@ -3834,9 +3834,9 @@
                                     class="rounded-xl bg-zinc-700 px-4 py-2.5 text-xs font-bold text-zinc-200 disabled:opacity-50"><span id="lblBarcodeStopCamera">إيقاف الكاميرا</span></button>
                             </div>
                             <div class="mt-4 rounded-xl border border-zinc-800 bg-zinc-950/50 p-4">
-                                <label id="lblBarcodeManualLabel" for="ticketCheckInCode" class="mb-2 block text-xs font-bold text-zinc-300">أو أدخل رقم التذكرة يدويًا</label>
+                                <label id="lblBarcodeManualLabel" for="ticketCheckInCode" class="mb-2 block text-xs font-bold text-zinc-300">أو أدخل رقم التذكرةاو الفاتورة يدويا يدويًا</label>
                                 <div class="flex gap-2">
-                                    <input id="ticketCheckInCode" type="text" placeholder="رقم التذكرة"
+                                    <input id="ticketCheckInCode" type="text" placeholder="رقم التذكرة/رقم الفاتورة"
                                         class="min-w-0 flex-1 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-100">
                                     <button type="button" onclick="handleTicketCheckIn()"
                                         class="rounded-lg bg-gold px-4 py-2 text-xs font-black text-black"><span id="lblBarcodeCheckInButton">قراءة وعرض الإجراءات</span></button>
