@@ -1030,6 +1030,10 @@
                 </div>
                 <button id="lgBtn" type="submit"
                     class="gold-gradient-bg w-full rounded-xl px-4 py-3 text-sm font-black text-black">دخول النظام</button>
+                <button type="button" id="forgotPasswordBtn" onclick="handlePasswordReset(event)"
+                    class="w-full text-xs text-zinc-300 underline underline-offset-4 hover:text-gold">
+                    نسيت كلمة المرور؟
+                </button>
                 <p class="text-center text-[11px] leading-5 text-zinc-500">يتم التحقق من الحساب عبر Firebase Authentication.</p>
             </form>
         </div>
@@ -3814,25 +3818,110 @@ import {
     changeOwnPassword,
     cleanupProvisionedAuthAccount,
     createAuthAccount,
+    fetchOnceDbPath,
     finishProvisioning,
+    flushOfflineQueue,
     signInWithUsername,
     signOutCurrentUser,
-    watchAuthState
+    subscribeDbPath,
+    watchAuthState,
+    writeDbPath
 } from './assets/js/firebase-config.js';
-import {
-    get,
-    onValue,
-    push,
-    ref,
-    set,
-    update
-} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js';
-
 import { db as internalDatabase } from './assets/js/firebase-config.js';
 
 let internalSessionToken = null;
 const DATABASE_ROOT = 'wadi_bina_system';
 const CURRENT_DATA_PATH = `${DATABASE_ROOT}/current`;
+const LOCAL_DB_CACHE_PREFIX = 'WADI_BINA_RTDB_CACHE_V2:';
+
+function ref(parent, path = '') {
+    const parentPath = typeof parent?.__rtdbPath === 'string' ? parent.__rtdbPath : '';
+    const childPath = String(path || '').replace(/^\/+|\/+$/g, '');
+    return { __rtdbPath: [parentPath, childPath].filter(Boolean).join('/') };
+}
+
+function snapshotFor(value) {
+    return {
+        exists: () => value !== null && value !== undefined,
+        val: () => value
+    };
+}
+
+async function get(reference) {
+    return snapshotFor(await fetchOnceDbPath(reference.__rtdbPath));
+}
+
+function onValue(reference, callback, onError = console.error) {
+    return subscribeDbPath(
+        reference.__rtdbPath,
+        value => callback(snapshotFor(value)),
+        onError
+    );
+}
+
+function set(reference, value) {
+    return writeDbPath(reference.__rtdbPath, value);
+}
+
+function update(reference, value) {
+    return writeDbPath(reference.__rtdbPath, value, 'update');
+}
+
+function push(reference, value) {
+    const key = crypto.randomUUID();
+    return set(ref(reference, key), value).then(() => ({ key }));
+}
+
+function getLocalSystemCache(uid = activeAuthUid) {
+    if (!uid) return null;
+    try {
+        const cached = localStorage.getItem(`${LOCAL_DB_CACHE_PREFIX}${uid}`);
+        if (!cached) return null;
+        const records = JSON.parse(cached);
+        return records && typeof records === 'object' && !Array.isArray(records)
+            ? records
+            : null;
+    } catch (error) {
+        console.warn('تعذر قراءة نسخة البيانات المحلية:', error);
+        return null;
+    }
+}
+
+function saveLocalSystemCache() {
+    if (!activeAuthUid) return;
+    try {
+        localStorage.setItem(
+            `${LOCAL_DB_CACHE_PREFIX}${activeAuthUid}`,
+            JSON.stringify(db)
+        );
+    } catch (error) {
+        console.warn('تعذر حفظ نسخة البيانات المحلية:', error);
+    }
+}
+
+function saveLocalProfileCache(profile) {
+    try {
+        localStorage.setItem(
+            `WADI_BINA_AUTH_PROFILE_V1:${profile.uid}`,
+            JSON.stringify(profile)
+        );
+    } catch (error) {
+        console.warn('تعذر حفظ ملف المستخدم محلياً:', error);
+    }
+}
+
+function getLocalProfileCache(uid) {
+    try {
+        const cached = localStorage.getItem(`WADI_BINA_AUTH_PROFILE_V1:${uid}`);
+        if (!cached) return null;
+        const profile = JSON.parse(cached);
+        return profile?.uid === uid && profile.active === true ? profile : null;
+    } catch (error) {
+        console.warn('تعذر قراءة ملف المستخدم المحلي:', error);
+        return null;
+    }
+}
+
 const currentSystemRef = ref(internalDatabase, CURRENT_DATA_PATH);
 const systemUsersRef = ref(internalDatabase, `${DATABASE_ROOT}/users`);
 const SYSTEM_DATA_KEYS = [
@@ -3856,7 +3945,7 @@ async function saveSystemData(data) {
         }
     }
     updates._lastUpdated = Date.now();
-    await update(currentSystemRef, updates);
+    return update(currentSystemRef, updates);
 }
 
 function listenSystemData(callback, onError) {
@@ -3900,8 +3989,13 @@ let syncStatusTimeout = null;
 let lastRemoteSystemData = null;
 
 function persistSystemDBToFirebase() {
-    saveSystemData(db).then(() => {
-        showFirebaseSyncStatus('تم حفظ التغييرات في قاعدة البيانات.', 'success');
+    saveSystemData(db).then(result => {
+        showFirebaseSyncStatus(
+            result?.queued
+                ? 'تم حفظ التغييرات محلياً وستتم مزامنتها عند عودة الاتصال.'
+                : 'تم حفظ التغييرات في قاعدة البيانات.',
+            result?.queued ? 'info' : 'success'
+        );
     }).catch(error => {
         console.error('تعذر مزامنة بيانات النظام مع Firebase:', error);
         showFirebaseSyncStatus(error.message || 'تعذر حفظ التغييرات في قاعدة البيانات.', 'error');
@@ -3918,6 +4012,7 @@ function applyRemoteSystemData(records) {
         } finally {
             isApplyingRemoteSystemData = false;
         }
+        saveLocalSystemCache();
         lastRemoteSystemData = null;
         showFirebaseSyncStatus('لا توجد بيانات محفوظة في قاعدة البيانات بعد.', 'info');
         return;
@@ -3944,6 +4039,7 @@ function applyRemoteSystemData(records) {
         };
         validateAndRepairDB();
         lastRemoteSystemData = JSON.parse(JSON.stringify(db));
+        saveLocalSystemCache();
         refreshUI();
         checkAutoDownloadFromUrl();
     } catch (error) {
@@ -4060,7 +4156,16 @@ async function loadSystemUsers() {
         return;
     }
 
-    const snapshot = await get(systemUsersRef);
+    let snapshot;
+    try {
+        snapshot = await get(systemUsersRef);
+    } catch (error) {
+        if (navigator.onLine) throw error;
+        systemUsers = currentUser ? [currentUser] : [];
+        systemUsersLoaded = true;
+        showFirebaseSyncStatus('إدارة المستخدمين غير متاحة دون اتصال.', 'info');
+        return;
+    }
     const remoteUsers = snapshot.exists() ? snapshot.val() : {};
     systemUsers = Object.entries(remoteUsers || {})
         .filter(([uid, profile]) => profile && !/^\d+$/.test(uid))
@@ -4426,6 +4531,10 @@ async function activateAuthenticatedUser(profile, access) {
     document.getElementById('loginOverlay')?.classList.add('hidden');
     updateUserBadge();
     loadLocalDB();
+    flushOfflineQueue().catch(error => {
+        console.error('تعذر إرسال العمليات المؤجلة:', error);
+        showFirebaseSyncStatus('تعذر مزامنة التغييرات المحفوظة محلياً.', 'error');
+    });
 }
 
 function clearAuthenticatedUser() {
@@ -4451,13 +4560,14 @@ function clearAuthenticatedUser() {
 async function handleLogin(event) {
     event?.preventDefault();
     const username = document.getElementById('loginUser').value.trim();
-    const password = document.getElementById('loginPass').value;
+    const passwordInput = document.getElementById('loginPass');
+    const password = passwordInput.value;
     const submitButton = document.getElementById('lgBtn');
     submitButton.disabled = true;
     document.getElementById('appMessage')?.classList.add('hidden');
     try {
         await signInWithUsername(username, password);
-        document.getElementById('loginPass').value = '';
+        passwordInput.value = '';
     } catch (error) {
         console.error('Firebase sign-in failed:', error);
         showAppMessage(getLoginErrorMessage(error));
@@ -4467,7 +4577,7 @@ async function handleLogin(event) {
 }
 
 function handlePasswordReset() {
-    showAppMessage('لا تتوفر إعادة تعيين كلمة المرور من شاشة الدخول. بعد تسجيل الدخول استخدم «تغيير كلمة المرور».');
+    showAppMessage('إذا نسيت كلمة المرور، تواصل مع مالك النظام ليعيد تعيينها. لا تُرسل كلمة المرور عبر المحادثات العامة.');
 }
 
 async function handleLogout() {
@@ -4911,6 +5021,16 @@ function writeUserAuditLog(action, targetUsername, details = {}) {
 }
 
 function loadLocalDB() {
+    const cachedData = getLocalSystemCache();
+    if (cachedData) applyRemoteSystemData(cachedData);
+    if (!navigator.onLine) {
+        showFirebaseSyncStatus(
+            cachedData
+                ? 'أنت غير متصل. تُعرض آخر نسخة محلية وستتم المزامنة عند عودة الاتصال.'
+                : 'أنت غير متصل ولا توجد نسخة محلية من بيانات النظام.',
+            'info'
+        );
+    }
     refreshUI();
     checkAutoDownloadFromUrl();
     if (!internalSessionToken || currentFirebaseAccess?.enabled !== true) return;
@@ -4925,6 +5045,7 @@ function saveDB(forceImmediate = false) {
     calculateNextSequenceNumbers();
     db._lastUpdated = Date.now();
     if (isOwner()) db._lastOwnerOverride = Date.now();
+    saveLocalSystemCache();
     if (!isApplyingRemoteSystemData && internalSessionToken) persistSystemDBToFirebase();
 }
 
@@ -9169,7 +9290,7 @@ async function handleSaveUser(e) {
             }
             await writeUserAuditLog('CREATE_USER', username, { role, branch });
             resetUserForm();
-            alert('تم إنشاء حساب Firebase Authentication وحفظ ملف المستخدم.');
+            alert('تم إنشاء الحساب وحفظ ملف المستخدم.');
         } catch (error) {
             console.error('User creation failed:', error);
             alert(getLoginErrorMessage(error) || 'تعذر إنشاء الحساب.');
@@ -9370,12 +9491,25 @@ function initializeFirebaseAuthentication() {
         }
 
         try {
-            const snapshot = await get(ref(systemUsersRef, user.uid));
-            if (firebaseAuth.currentUser?.uid !== user.uid) return;
-            if (!snapshot.exists()) {
-                throw new Error('لا يوجد ملف مستخدم نشط لهذا الحساب. تواصل مع مالك النظام.');
+            let profile;
+            try {
+                const snapshot = await get(ref(systemUsersRef, user.uid));
+                if (!snapshot.exists()) {
+                    throw new Error('لا يوجد ملف مستخدم نشط لهذا الحساب. تواصل مع مالك النظام.');
+                }
+                profile = normalizeUserProfile(snapshot.val(), user.uid);
+                saveLocalProfileCache(profile);
+            } catch (error) {
+                if (navigator.onLine) throw error;
+                profile = getLocalProfileCache(user.uid);
+                if (!profile) throw error;
+                profile = normalizeUserProfile(profile, user.uid);
+                showFirebaseSyncStatus(
+                    'أنت غير متصل. تُعرض آخر نسخة محلية، وستتم المزامنة عند عودة الاتصال.',
+                    'info'
+                );
             }
-            const profile = normalizeUserProfile(snapshot.val(), user.uid);
+            if (firebaseAuth.currentUser?.uid !== user.uid) return;
             await activateAuthenticatedUser(profile, getAccessForProfile(profile));
             if (firebaseAuth.currentUser?.uid !== user.uid) return;
 
@@ -9392,6 +9526,7 @@ function initializeFirebaseAuthentication() {
                         return;
                     }
                     currentUser = normalizeUserProfile(profileSnapshot.val(), user.uid);
+                    saveLocalProfileCache(currentUser);
                     currentFirebaseAccess = getAccessForProfile(currentUser);
                     const index = systemUsers.findIndex(item => item.uid === user.uid);
                     if (index >= 0) systemUsers[index] = currentUser;
@@ -9818,6 +9953,13 @@ function printTicketQr() {
     frame.contentWindow.print();
     window.setTimeout(() => frame.remove(), 1500);
 }
+
+window.addEventListener('rtdb-write-queued', () => {
+    showFirebaseSyncStatus(
+        'تم حفظ التغيير محلياً وسيُزامن عند عودة الاتصال.',
+        'info'
+    );
+});
 
 Object.assign(window, {
     switchTab,     switchFinancialSubTab, toggleLanguage,

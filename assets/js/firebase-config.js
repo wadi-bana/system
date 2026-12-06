@@ -97,11 +97,15 @@ async function changeOwnPassword(currentPassword, newPassword) {
 function readQueue() {
   try {
     const raw = JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY) || "[]");
-    return Array.isArray(raw)
-      ? raw.filter(op => op && typeof op.uid === "string" && typeof op.path === "string")
-      : [];
-  } catch {
-    return [];
+    if (!Array.isArray(raw) || raw.some(op =>
+      !op || typeof op.uid !== "string" || typeof op.path !== "string"
+    )) {
+      throw new Error("صيغة طابور المزامنة المحلي غير صالحة.");
+    }
+    return raw;
+  } catch (error) {
+    console.error("تعذر قراءة طابور المزامنة المحلي:", error);
+    throw error;
   }
 }
 
@@ -109,7 +113,8 @@ function writeQueue(queue) {
   try {
     localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(queue));
   } catch (err) {
-    console.warn("تعذر حفظ طابور المزامنة المحلي:", err);
+    console.error("تعذر حفظ طابور المزامنة المحلي:", err);
+    throw err;
   }
 }
 
@@ -137,12 +142,13 @@ async function applyRemoteOperation(op) {
 async function writeDbPath(path, payload, type = "set") {
   const cleanPath = String(path || "").replace(/^\/+|\/+$/g, "");
   const uid = auth.currentUser?.uid;
-  if (!cleanPath) throw new Error("مسار قاعدة البيانات غير صالح");
+  if (!cleanPath && type !== "update") throw new Error("مسار قاعدة البيانات غير صالح");
   if (!uid) throw new Error("يجب تسجيل الدخول قبل حفظ البيانات.");
 
   const operation = { uid, path: cleanPath, payload, type };
   if (!navigator.onLine) {
     enqueueOperation(operation);
+    window.dispatchEvent(new CustomEvent("rtdb-write-queued"));
     return { queued: true };
   }
 

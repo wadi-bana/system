@@ -15,6 +15,15 @@
     "firebase-tools": "^15.37.0",
     "nodemon": "^3.1.14"
   },
+<<<<<<< HEAD
+=======
+  "scripts": {
+    "bootstrap:admin": "node scripts/bootstrap-admin.cjs",
+    "import:users": "node scripts/import-internal-users.js",
+    "reset:user-password": "node scripts/reset-user-password.cjs",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+>>>>>>> 19f19410d4855b56535ac6cf1cba201290fe9586
   "repository": {
     "type": "git",
     "url": "git+https://github.com/wadi-bana/system.git"
