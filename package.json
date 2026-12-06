@@ -20,6 +20,7 @@
     "bootstrap:admin": "node scripts/bootstrap-admin.cjs",
     "import:users": "node scripts/import-internal-users.js",
     "reset:user-password": "node scripts/reset-user-password.cjs",
+    "start": "node scripts/serve.cjs",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {

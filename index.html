@@ -4,6 +4,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <script>
+        if (/^https?:$/.test(window.location.protocol) && /\/index\.html$/i.test(window.location.pathname)) {
+            const cleanPath = window.location.pathname.replace(/\/index\.html$/i, '/');
+            window.history.replaceState(null, '', cleanPath + window.location.search + window.location.hash);
+        }
+    </script>
     <title id="pageTitle">شركة وادي بناء للنقل الدولي | النظام الموحد المتكامل</title>
     <link rel="icon" href="data:,">
     <script>
