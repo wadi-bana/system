@@ -16,7 +16,7 @@ const auth = getAuth(app);
 const db = getDatabase(app);
 const root = "wadi_bina_system";
 
-const state = { uid: null, profile: null, lookups: {}, expenses: {}, operations: {}, selectedRecord: null };
+const state = { uid: null, profile: null, lookups: {}, expenses: {}, markers: {}, operations: {}, selectedRecord: null, unsubscribers: [] };
 const $ = id => document.getElementById(id);
 const number = value => Number(value) || 0;
 
@@ -40,6 +40,20 @@ function setConnection(online, message) {
   el.classList.toggle("offline", !online);
 }
 
+function setFeedback(message, isError = false) {
+  const box = $("driverFeedback");
+  if (!box) return;
+  box.textContent = message;
+  box.classList.toggle("visible", Boolean(message));
+  box.classList.toggle("error", Boolean(isError));
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
+
 async function write(path, payload, mode = "set") {
   if (!navigator.onLine) throw new Error("لا يوجد اتصال بالإنترنت. لم يتم حفظ التغيير.");
   const target = ref(db, path);
@@ -48,7 +62,6 @@ async function write(path, payload, mode = "set") {
 }
 
 async function handleLogin(event) {
-  event.preventEvent?.();
   event.preventDefault();
   $("loginError").textContent = "";
   try {
@@ -74,22 +87,28 @@ async function loadProfile(user) {
 }
 
 function startSubscriptions() {
+  state.unsubscribers.splice(0).forEach(unsubscribe => unsubscribe());
   const uid = state.uid;
-  onValue(ref(db, `${root}/driverOperations/${uid}/lookups`), snap => {
+  state.unsubscribers.push(onValue(ref(db, `${root}/driverOperations/${uid}/lookups`), snap => {
     state.lookups = snap.exists() ? snap.val() : {};
     renderLookups();
-  }, error => setConnection(false, "تعذر تحميل البيانات المصرح بها."));
-  onValue(ref(db, `${root}/driverOperations/${uid}/expenses`), snap => {
+  }, error => setConnection(false, "تعذر تحميل البيانات المصرح بها.")));
+  state.unsubscribers.push(onValue(ref(db, `${root}/driverOperations/${uid}/expenses`), snap => {
     state.expenses = snap.exists() ? snap.val() : {};
     renderExpenses();
-  }, error => setConnection(false, "تعذر تحميل المصروفات."));
+  }, error => setConnection(false, "تعذر تحميل المصروفات.")));
+  state.unsubscribers.push(onValue(ref(db, `${root}/driverOperations/${uid}/admin/processed`), snap => {
+    state.markers = snap.exists() ? snap.val() : {};
+    renderRecent();
+    renderExpenses();
+  }, error => setConnection(false, "تعذر تحميل حالة المزامنة.")));
   for (const kind of ["tickets", "cargoInvoices", "debtInvoices", "collections", "paymentReceipts"]) {
-    onValue(ref(db, `${root}/driverOperations/${uid}/${kind}`), snap => {
+    state.unsubscribers.push(onValue(ref(db, `${root}/driverOperations/${uid}/${kind}`), snap => {
       state.operations[kind] = snap.exists() ? snap.val() : {};
       renderRecent();
-    });
+    }));
   }
-  onValue(ref(db, ".info/connected"), snap => setConnection(snap.val() === true));
+  state.unsubscribers.push(onValue(ref(db, ".info/connected"), snap => setConnection(snap.val() === true)));
 }
 
 function tripEntries() {
@@ -97,14 +116,26 @@ function tripEntries() {
 }
 
 function currentTrip() {
-  const trips = tripEntries().filter(trip => trip.status !== "غادرت الرحلة");
+  const trips = tripEntries().filter(trip => trip.editable === true && trip.status !== "غادرت الرحلة");
   trips.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
   return trips[0] || null;
+}
+
+function currentTripOutstanding(tripId) {
+  const balances = [
+    ...Object.values(state.lookups.passengers || {}),
+    ...Object.values(state.lookups.cargo || {}),
+    ...Object.values(state.lookups.debtInvoices || {})
+  ];
+  return balances
+    .filter(record => String(record.tripId || "") === String(tripId))
+    .reduce((sum, record) => sum + Math.max(0, number(record.balance)), 0);
 }
 
 function renderLookups() {
   const trip = currentTrip();
   $("currentTripTitle").textContent = trip ? `${trip.route || "رحلة"} — ${trip.date || "-"}` : "لا توجد رحلة حالية";
+  $("currentTripBranch").textContent = state.profile?.branch || "الفرع";
   fillTripSelects(trip?.id);
   if (!$("ticketId").dataset.initialized) {
     $("ticketId").value = state.lookups.meta?.nextTicketNo || "";
@@ -119,14 +150,13 @@ function renderLookups() {
     $("debtId").dataset.initialized = "true";
   }
   const tripId = trip?.id;
-  const expenses = Object.values(state.expenses).filter(e => e.tripId === tripId);
-  const total = expenses.reduce((sum, e) => sum + number(e.amount), 0);
-  $("tripExpenses").textContent = `${total} AED`;
+  $("tripDue").textContent = trip ? `${currentTripOutstanding(tripId)} AED` : "—";
   renderExpenses();
 }
 
 function fillTripSelects(selectedId) {
-  const options = tripEntries().map(trip => `<option value="${trip.id}">${trip.date || "-"} — ${trip.route || trip.id}</option>`).join("");
+  const options = tripEntries().filter(trip => trip.editable === true)
+    .map(trip => `<option value="${escapeHtml(trip.id)}">${escapeHtml(trip.date || "-")} — ${escapeHtml(trip.route || trip.id)}</option>`).join("");
   for (const id of ["ticketTrip", "cargoTrip", "expenseTrip"]) {
     const select = $(id);
     if (select) {
@@ -140,26 +170,42 @@ function renderExpenses() {
   const trip = currentTrip();
   const rows = Object.entries(state.expenses).sort((a, b) => number(b[1].createdAt) - number(a[1].createdAt));
   $("expenseList").innerHTML = rows.length ? rows.map(([id, e]) => {
-    const editable = trip && e.tripId === trip.id && e.status !== "processed";
-    return `<div class="operation-row"><span>${e.desc || "مصروف"}<br><small>${tripEntries().find(t => t.id === e.tripId)?.route || e.tripId}</small></span><b>${number(e.amount)} AED</b><span class="${editable ? "unpaid" : "paid"}">${editable ? "قابل للإضافة للرحلة الحالية" : "سجل سابق للقراءة"}</span></div>`;
+    const marker = state.markers[id];
+    const editable = Boolean(trip && String(e.tripId) === String(trip.id) && marker?.state !== "processing");
+    const tripLabel = tripEntries().find(t => String(t.id) === String(e.tripId));
+    const stateLabel = editable ? (marker?.state === "complete" ? "مزامن · قابل للتعديل" : "قيد المزامنة · قابل للتعديل") : "سجل سابق · للقراءة فقط";
+    return `<div class="operation-row"><span>${escapeHtml(e.desc || "مصروف")}<br><small>${escapeHtml(tripLabel?.route || e.tripId)}</small><br><small>${escapeHtml(e.note || "")}</small></span><b>${number(e.amount)} AED</b><span class="${editable ? "unpaid" : "paid"}">${stateLabel}</span>${editable ? `<button type="button" data-edit-expense="${escapeHtml(id)}">تعديل</button>` : ""}</div>`;
   }).join("") : "لا توجد مصروفات مسجلة.";
   const currentExpenses = Object.values(state.expenses).filter(e => trip && e.tripId === trip.id);
   $("tripExpenses").textContent = `${currentExpenses.reduce((sum, e) => sum + number(e.amount), 0)} AED`;
-  $("tripDue").textContent = `${currentExpenses.reduce((sum, e) => sum + number(e.amount), 0)} AED`;
+  $("tripDue").textContent = trip ? `${currentTripOutstanding(trip.id)} AED` : "—";
+  const expenseTrip = $("expenseTrip");
+  if (expenseTrip) {
+    expenseTrip.disabled = !trip;
+    if (trip) expenseTrip.value = trip.id;
+  }
 }
 
 function renderRecent() {
   const rows = [];
   for (const kind of ["tickets", "cargoInvoices", "debtInvoices", "collections", "paymentReceipts"]) {
-    for (const [id, item] of Object.entries(state.operations[kind] || {})) {
-      rows.push({ id, kind, item });
+    const records = state.operations[kind] || {};
+    if (kind === "collections" || kind === "paymentReceipts") {
+      for (const [sourceType, sourceRecords] of Object.entries(records)) {
+        for (const [sourceId, item] of Object.entries(sourceRecords || {})) {
+          rows.push({ id: `collections_${sourceType}_${sourceId}`, kind, item });
+        }
+      }
+    } else {
+      for (const [id, item] of Object.entries(records)) rows.push({ id, kind, item });
     }
   }
   rows.sort((a, b) => number(b.item.createdAt || b.item.timestamp) - number(a.item.createdAt || a.item.timestamp));
   $("recentOperations").innerHTML = rows.length ? rows.slice(0, 8).map(({ kind, item }) => {
     const label = kind === "collections" ? "تحصيل" : kind === "paymentReceipts" ? "إيصال" : kind === "tickets" ? "تذكرة" : kind === "cargoInvoices" ? "شحن" : "فاتورة آجلة";
-    const status = item.status === "processed" ? "تمت المزامنة" : "بانتظار المزامنة";
-    return `<div class="operation-row"><span>${label} #${item.record?.id || item.sourceId || ""}</span><span class="${status === "تمت المزامنة" ? "paid" : "unpaid"}">${status}</span></div>`;
+    const marker = state.markers[id];
+    const status = marker?.state === "complete" ? "تمت المزامنة" : marker?.state === "rejected" ? "مرفوضة للمراجعة" : "بانتظار المزامنة";
+    return `<div class="operation-row"><span>${label} #${escapeHtml(item.record?.id || item.sourceId || "")}</span><span class="${status === "تمت المزامنة" ? "paid" : "unpaid"}">${status}</span></div>`;
   }).join("") : "لا توجد عمليات بعد.";
 }
 
@@ -169,11 +215,16 @@ async function createOperation(kind, payload) {
   return operationId;
 }
 
+function validRecordId(value) {
+  return /^[A-Za-z0-9_-]{1,48}$/.test(String(value || ""));
+}
+
 async function submitTicket(event) {
   event.preventDefault();
   const tripId = $("ticketTrip").value;
   if (!tripId) throw new Error("اختر الرحلة الحالية.");
   const id = $("ticketId").value.trim();
+  if (!validRecordId(id)) throw new Error("رقم التذكرة يجب أن يحتوي أرقاماً أو أحرفاً إنجليزية أو شرطة فقط.");
   const record = {
     id,
     tripId,
@@ -194,13 +245,15 @@ async function submitTicket(event) {
   await createOperation("tickets", { uid: state.uid, kind: "ticket", status: "pending", tripId, branch: record.branch, record, createdAt: Date.now() });
   event.target.reset();
   $("ticketId").value = Number(id) + 1;
-  alert("تم إرسال التذكرة للإدارة ومزامنتها عند قبولها.");
+  setFeedback(`تم إرسال التذكرة #${id}. تظهر في الإدارة بعد اعتماد المزامنة.`);
+  return `تم إرسال التذكرة #${id}.`;
 }
 
 async function submitCargo(event) {
   event.preventDefault();
   const tripId = $("cargoTrip").value;
   const id = $("cargoId").value.trim();
+  if (!validRecordId(id)) throw new Error("رقم الفاتورة غير صالح.");
   const record = {
     id,
     tripId,
@@ -218,12 +271,14 @@ async function submitCargo(event) {
   await createOperation("cargoInvoices", { uid: state.uid, kind: "cargoInvoice", status: "pending", tripId, branch: record.branch, record, createdAt: Date.now() });
   event.target.reset();
   $("cargoId").value = Number(id) + 1;
-  alert("تم إرسال فاتورة الشحن للإدارة.");
+  setFeedback(`تم إرسال فاتورة الشحن #${id} للإدارة.`);
+  return `تم إرسال فاتورة الشحن #${id}.`;
 }
 
 async function submitDebt(event) {
   event.preventDefault();
   const id = $("debtId").value.trim();
+  if (!validRecordId(id)) throw new Error("رقم الفاتورة غير صالح.");
   const subTotal = number($("debtTotal").value);
   const paid = number($("debtPaid").value);
   const tripId = currentTrip()?.id || "";
@@ -241,14 +296,17 @@ async function submitDebt(event) {
   await createOperation("debtInvoices", { uid: state.uid, kind: "debtInvoice", status: "pending", tripId, branch: record.branch, record, createdAt: Date.now() });
   event.target.reset();
   $("debtId").value = Number(id) + 1;
-  alert("تم إرسال الفاتورة الآجلة للإدارة.");
+  setFeedback(`تم إرسال الفاتورة الآجلة #${id} للإدارة.`);
+  return `تم إرسال الفاتورة الآجلة #${id}.`;
 }
 
 async function submitExpense(event) {
   event.preventDefault();
   const trip = currentTrip();
   if (!trip || $("expenseTrip").value !== trip.id) throw new Error("يمكن إضافة المصروفات للرحلة الحالية فقط.");
-  await createOperation("expenses", {
+  const operationId = $("expenseOperationId").value || "";
+  const prior = operationId ? state.expenses[operationId] : null;
+  const payload = {
     uid: state.uid,
     kind: "expense",
     tripId: trip.id,
@@ -256,10 +314,45 @@ async function submitExpense(event) {
     desc: $("expenseDesc").value.trim(),
     amount: number($("expenseAmount").value),
     note: $("expenseNote").value.trim(),
-    createdAt: Date.now()
-  });
+    createdAt: prior ? Number(prior.createdAt) : Date.now(),
+    updatedAt: Date.now()
+  };
+  if (!payload.desc || payload.amount <= 0) throw new Error("أدخل بنداً ومبلغاً أكبر من صفر.");
+  if (operationId) await write(`${root}/driverOperations/${state.uid}/expenses/${operationId}`, payload);
+  else await createOperation("expenses", payload);
   event.target.reset();
-  alert("تم إرسال المصروف للإدارة.");
+  $("expenseOperationId").value = "";
+  $("expenseSubmit").textContent = "إضافة مصروف للرحلة الحالية";
+  $("expenseCancelEdit").classList.add("hidden");
+  setFeedback(operationId ? "تم إرسال تعديل المصروف للمزامنة." : "تمت إضافة المصروف للرحلة الحالية.");
+  return operationId ? "تم تحديث المصروف." : "تمت إضافة المصروف.";
+}
+
+function editExpense(id) {
+  const expense = state.expenses[id];
+  const trip = currentTrip();
+  const marker = state.markers[id];
+  if (!expense || !trip || String(expense.tripId) !== String(trip.id) || marker?.state === "processing") {
+    setFeedback("هذا السجل غير قابل للتعديل؛ المصروفات التاريخية للقراءة فقط.", true);
+    return;
+  }
+  $("expenseOperationId").value = id;
+  $("expenseTrip").value = trip.id;
+  $("expenseDesc").value = expense.desc || "";
+  $("expenseAmount").value = number(expense.amount);
+  $("expenseNote").value = expense.note || "";
+  $("expenseSubmit").textContent = "حفظ تعديل المصروف";
+  $("expenseCancelEdit").classList.remove("hidden");
+  showPage("expensesPage");
+  $("expenseDesc").focus();
+  setFeedback("تعديل مصروف الرحلة الحالية. ستبقى الرحلات السابقة للقراءة فقط.");
+}
+
+function cancelExpenseEdit() {
+  $("expenseForm").reset();
+  $("expenseOperationId").value = "";
+  $("expenseSubmit").textContent = "إضافة مصروف للرحلة الحالية";
+  $("expenseCancelEdit").classList.add("hidden");
 }
 
 function lookupRecord() {
@@ -286,21 +379,23 @@ async function confirmCollection() {
   if (!confirm("تأكيد تحصيل كامل الرصيد وإنشاء إيصال غير قابل للتعديل؟")) return;
   const amount = number(record.balance);
   if (amount <= 0) return;
-  const operationId = `collection_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-  const receiptId = `receipt_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-  const timestamp = Date.now();
   const sourceType = record.type === "ticket" ? "ticket" : record.type === "cargo" ? "cargo" : "debt";
+  if (!validRecordId(record.id)) throw new Error("رقم السجل غير صالح للتحصيل.");
+  const operationId = `${sourceType}_${record.id}`;
+  const timestamp = Date.now();
+  const receiptId = operationId;
   await update(ref(db, `${root}/driverOperations/${state.uid}`), {
-    [`collections/${operationId}`]: { uid: state.uid, kind: "collection", sourceType, sourceId: record.id, amount, status: "confirmed", createdAt: timestamp },
-    [`paymentReceipts/${receiptId}`]: { uid: state.uid, kind: "paymentReceipt", sourceType, sourceId: record.id, amount, timestamp }
+    [`collections/${sourceType}/${record.id}`]: { uid: state.uid, kind: "collection", sourceType, sourceId: record.id, amount, status: "confirmed", createdAt: timestamp },
+    [`paymentReceipts/${sourceType}/${record.id}`]: { uid: state.uid, kind: "paymentReceipt", sourceType, sourceId: record.id, amount, timestamp }
   });
   $("confirmCollection").classList.add("hidden");
   $("scanResult").innerHTML = `<strong class="paid">تم تأكيد التحصيل وإرسال الإيصال</strong><p>رقم الإيصال: ${receiptId}</p>`;
+  setFeedback(`تم تسجيل التحصيل ${amount} AED وإرسال الإيصال #${receiptId}.`);
 }
 
 async function startScanner() {
   if (!("mediaDevices" in navigator)) {
-    alert("الكاميرا غير مدعومة على هذا الجهاز. أدخل الرقم يدويًا.");
+    setFeedback("الكاميرا غير مدعومة على هذا الجهاز. أدخل الرقم يدويًا.", true);
     return;
   }
   try {
@@ -324,21 +419,58 @@ async function startScanner() {
       };
       requestAnimationFrame(scan);
     } else {
-      alert("أدخل الرقم يدويًا؛ قارئ الباركود التلقائي غير متاح في هذا المتصفح.");
+      setFeedback("أدخل الرقم يدويًا؛ قارئ الباركود التلقائي غير متاح في هذا المتصفح.", true);
     }
   } catch {
-    alert("تعذر تشغيل الكاميرا. تحقق من إذن الكاميرا أو أدخل الرقم يدويًا.");
+    setFeedback("تعذر تشغيل الكاميرا. تحقق من إذن الكاميرا أو أدخل الرقم يدويًا.", true);
+  }
+}
+
+async function submitWithFeedback(event, action) {
+  event.preventDefault();
+  const button = event.currentTarget.querySelector('[type="submit"]');
+  const original = button?.textContent || "";
+  if (button) {
+    button.disabled = true;
+    button.textContent = "جارٍ الإرسال…";
+  }
+  setFeedback("جارٍ حفظ العملية في قاعدة البيانات…");
+  try {
+    const message = await action(event);
+    if (message) setFeedback(message);
+  } catch (error) {
+    console.error("Driver operation was not saved:", error);
+    setFeedback(error.message || "تعذر حفظ العملية. تحقق من الاتصال والصلاحيات.", true);
+  } finally {
+    if (button) {
+      button.disabled = false;
+      button.textContent = original;
+      if (event.currentTarget.id === "expenseForm" && !$("expenseOperationId").value) {
+        button.textContent = "إضافة مصروف للرحلة الحالية";
+      }
+    }
   }
 }
 
 $("loginForm").addEventListener("submit", handleLogin);
 $("logoutBtn").addEventListener("click", () => signOut(auth));
-$("ticketForm").addEventListener("submit", submitTicket);
-$("cargoForm").addEventListener("submit", submitCargo);
-$("debtForm").addEventListener("submit", submitDebt);
-$("expenseForm").addEventListener("submit", submitExpense);
+$("ticketForm").addEventListener("submit", event => submitWithFeedback(event, submitTicket));
+$("cargoForm").addEventListener("submit", event => submitWithFeedback(event, submitCargo));
+$("debtForm").addEventListener("submit", event => submitWithFeedback(event, submitDebt));
+$("expenseForm").addEventListener("submit", event => submitWithFeedback(event, submitExpense));
+$("expenseCancelEdit").addEventListener("click", cancelExpenseEdit);
+$("expenseList").addEventListener("click", event => {
+  const button = event.target.closest("[data-edit-expense]");
+  if (button) editExpense(button.dataset.editExpense);
+});
 $("lookupBtn").addEventListener("click", lookupRecord);
-$("confirmCollection").addEventListener("click", confirmCollection);
+$("confirmCollection").addEventListener("click", async () => {
+  try {
+    await confirmCollection();
+  } catch (error) {
+    setFeedback(error.message || "تعذر تسجيل التحصيل.", true);
+  }
+});
 $("startScanner").addEventListener("click", startScanner);
 document.querySelectorAll("[data-page]").forEach(button => button.addEventListener("click", () => showPage(button.dataset.page)));
 document.querySelectorAll("[data-invoice]").forEach(button => button.addEventListener("click", () => {
@@ -351,9 +483,11 @@ window.addEventListener("online", () => setConnection(true));
 
 onAuthStateChanged(auth, async user => {
   if (!user) {
+    state.unsubscribers.splice(0).forEach(unsubscribe => unsubscribe());
     state.uid = null;
     $("driverView").classList.add("hidden");
     $("loginView").classList.remove("hidden");
+    setFeedback("");
     return;
   }
   try {

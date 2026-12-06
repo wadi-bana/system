@@ -9,6 +9,8 @@ export const BACKUP_COLLECTION_KEYS = [
     'cargo',
     'vouchers',
     'debtInvoices',
+    'paymentReceipts',
+    'driverExpenses',
     'transitVisas'
 ];
 

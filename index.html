@@ -2259,6 +2259,28 @@
                             </table>
                         </div>
                     </div>
+                    <div class="bg-cardbg border border-bordergold rounded-2xl overflow-hidden shadow-xl">
+                        <div class="p-4 border-b border-zinc-800">
+                            <span class="font-bold text-gold text-xs">مصروفات تطبيق السائق · متزامنة مع الرحلة</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="custom-table" id="driverOperationsExpensesTable">
+                                <thead><tr><th>التاريخ</th><th>الرحلة</th><th>السائق</th><th>البند</th><th>المبلغ</th><th>الملاحظة</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="bg-cardbg border border-bordergold rounded-2xl overflow-hidden shadow-xl">
+                        <div class="p-4 border-b border-zinc-800">
+                            <span class="font-bold text-emerald-300 text-xs">إيصالات تحصيل السائقين · سجل تدقيقي</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="custom-table" id="driverPaymentReceiptsTable">
+                                <thead><tr><th>الوقت</th><th>رقم الإيصال</th><th>نوع السجل</th><th>رقم السجل</th><th>المبلغ</th><th>السائق</th></tr></thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
                 </section>
 
                 <!-- TAB BUSES: تسجيل الباصات وربطها بالسائقين والرحلات -->
@@ -3916,7 +3938,9 @@ import {
     subscribeDbPath,
     waitForDatabaseConnection,
     watchAuthState,
-    writeDbPath
+    writeDbPath,
+    claimDriverOperation,
+    finishDriverOperationClaim
 } from './assets/js/firebase-config.js';
 import {
     BACKUP_COLLECTION_KEYS,
@@ -4023,10 +4047,11 @@ const systemUsersRef = ref(internalDatabase, `${DATABASE_ROOT}/users`);
 const SYSTEM_DATA_KEYS = [
     'buses', 'trips', 'drivers', 'employees', 'passengers', 'cargo',
     'vouchers', 'debtInvoices', 'transitVisas',
+    'paymentReceipts', 'driverExpenses',
     'nextTicketNo', 'nextCargoNo', 'nextDebtInvNo', 'nextTransitNo',
     '_lastUpdated', '_lastOwnerOverride'
 ];
-const FINANCE_ONLY_DATA_KEYS = new Set(['drivers', 'employees', 'vouchers', 'debtInvoices']);
+const FINANCE_ONLY_DATA_KEYS = new Set(['drivers', 'employees', 'vouchers', 'debtInvoices', 'paymentReceipts', 'driverExpenses']);
 let unsubscribeOwnProfile = null;
 
 async function saveSystemData(data) {
@@ -4081,6 +4106,11 @@ let currentPreviewDebt = null;
 let financeOverrideDepartedTripId = null;
 let isApplyingRemoteSystemData = false;
 let unsubscribeSystemData = null;
+let unsubscribeDriverOperations = null;
+let unsubscribeDriverProfiles = null;
+let driverOperationsSnapshot = {};
+let driverProfilesSnapshot = {};
+let driverOperationQueue = Promise.resolve();
 let syncStatusTimeout = null;
 let lastRemoteSystemData = null;
 let remoteSystemDataReady = false;
@@ -4132,7 +4162,9 @@ function applyRemoteSystemData(records) {
             cargo: normalizeArray(latestRecord.cargo),
             vouchers: normalizeArray(latestRecord.vouchers),
             debtInvoices: normalizeArray(latestRecord.debtInvoices),
-            transitVisas: normalizeArray(latestRecord.transitVisas)
+            transitVisas: normalizeArray(latestRecord.transitVisas),
+            paymentReceipts: normalizeArray(latestRecord.paymentReceipts),
+            driverExpenses: normalizeArray(latestRecord.driverExpenses)
         };
         validateAndRepairDB();
         lastRemoteSystemData = JSON.parse(JSON.stringify(db));
@@ -4285,6 +4317,8 @@ function createEmptySystemData() {
         cargo: [],
         vouchers: [],
         debtInvoices: [],
+        paymentReceipts: [],
+        driverExpenses: [],
         transitVisas: [],
         nextTicketNo: 1,
         nextCargoNo: 1,
@@ -4632,6 +4666,12 @@ async function activateAuthenticatedUser(profile, access) {
 
 function clearAuthenticatedUser() {
     internalSessionToken = null;
+    unsubscribeDriverOperations?.();
+    unsubscribeDriverProfiles?.();
+    unsubscribeDriverOperations = null;
+    unsubscribeDriverProfiles = null;
+    driverOperationsSnapshot = {};
+    driverProfilesSnapshot = {};
     unsubscribeOwnProfile?.();
     unsubscribeOwnProfile = null;
     unsubscribeSystemData?.();
@@ -5119,6 +5159,358 @@ function writeUserAuditLog(action, targetUsername, details = {}) {
         });
 }
 
+function driverIntegrationAdmin() {
+    return Boolean(currentUser && ['مالك', 'مدير عام'].includes(currentUser.role));
+}
+
+function isActiveDriver(profile) {
+    return Boolean(profile && profile.active === true && ['سائق', 'driver'].includes(profile.role));
+}
+
+function sameDriverBranch(record, profile) {
+    return !profile.branch || profile.branch === 'جميع الفروع' || (record.branch || profile.branch) === profile.branch;
+}
+
+function driverOperationPath(uid, operationKind, operationId) {
+    return `${DATABASE_ROOT}/driverOperations/${uid}/${operationKind}/${operationId}`;
+}
+
+function driverOperationVersion(operation, kind) {
+    return Number(kind === 'expenses' ? operation.updatedAt || operation.createdAt : operation.createdAt) || 0;
+}
+
+function getOperationMarker(uid, operationId) {
+    return fetchOnceDbPath(`${DATABASE_ROOT}/driverOperations/${uid}/admin/processed/${operationId}`);
+}
+
+function makeDriverLookups(uid, profile) {
+    const branchMatches = item => sameDriverBranch(item, profile);
+    const trips = (db.trips || [])
+        .filter(trip => branchMatches(trip))
+        .slice()
+        .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || compareInvoiceIdsDesc(a, b));
+    const currentTrip = trips.find(trip => trip.status !== 'غادرت الرحلة') || null;
+    const lookupTrips = {};
+    for (const trip of trips) {
+        lookupTrips[String(trip.id)] = {
+            id: String(trip.id),
+            date: trip.date || '',
+            route: trip.route || '',
+            busInfo: trip.busInfo || '',
+            status: trip.status || 'مجدولة',
+            editable: Boolean(currentTrip && String(currentTrip.id) === String(trip.id))
+        };
+    }
+
+    const passengers = {};
+    for (const passenger of db.passengers || []) {
+        if (!branchMatches(passenger)) continue;
+        const id = String(passenger.id);
+        passengers[id] = {
+            id,
+            type: 'ticket',
+            name: passenger.name || '',
+            fare: Number(passenger.fare) || 0,
+            balance: passenger.payMethod === 'مدفوع' ? 0 : Number(passenger.fare) || 0,
+            status: passenger.payMethod || 'غير مدفوع',
+            tripId: String(passenger.tripId || ''),
+            branch: passenger.branch || profile.branch || ''
+        };
+    }
+    const cargo = {};
+    for (const invoice of db.cargo || []) {
+        if (!branchMatches(invoice)) continue;
+        const id = String(invoice.id);
+        const total = Number(invoice.grandTotal) || 0;
+        cargo[id] = {
+            id,
+            type: 'cargo',
+            name: invoice.receiver || invoice.sender || '',
+            fare: total,
+            balance: invoice.paymentStatus === 'مدفوع' ? 0 : Math.max(0, total - (Number(invoice.paidAmount) || 0)),
+            status: invoice.paymentStatus || 'غير مدفوع',
+            tripId: String(invoice.tripId || ''),
+            branch: invoice.branch || profile.branch || ''
+        };
+    }
+    const debts = {};
+    for (const invoice of db.debtInvoices || []) {
+        if (!branchMatches(invoice)) continue;
+        const id = String(invoice.id);
+        const balance = Number(invoice.remaining) || 0;
+        debts[id] = {
+            id,
+            type: 'debt',
+            name: invoice.customerName || '',
+            fare: Number(invoice.subTotal) || 0,
+            balance: Math.max(0, balance),
+            status: balance <= 0 ? 'مدفوع' : 'غير مدفوع',
+            tripId: String(invoice.tripId || ''),
+            branch: invoice.branch || profile.branch || ''
+        };
+    }
+    const latestAccount = currentTrip && (db.drivers || []).find(account =>
+        String(account.tripId || '') === String(currentTrip.id) ||
+        (String(account.date || '') === String(currentTrip.date || '') &&
+            String(account.driverName || '').trim() === String(profile.username || profile.fullName || '').trim())
+    );
+    return {
+        trips: lookupTrips,
+        passengers,
+        cargo,
+        debtInvoices: debts,
+        account: latestAccount ? {
+            tripId: String(currentTrip.id),
+            tripDue: Number(latestAccount.tripDue) || 0,
+            remaining: Number(latestAccount.remaining) || 0,
+            netDue: Number(latestAccount.netDue) || 0,
+            totalExpenses: Number(latestAccount.totalExpenses) || 0
+        } : null,
+        meta: {
+            nextTicketNo: Number(db.nextTicketNo) || 115,
+            nextCargoNo: Number(db.nextCargoNo) || 158,
+            nextDebtInvNo: Number(db.nextDebtInvNo) || 1
+        }
+    };
+}
+
+async function publishDriverLookups() {
+    if (!driverIntegrationAdmin() || !remoteSystemDataReady) return;
+    for (const [uid, rawProfile] of Object.entries(driverProfilesSnapshot)) {
+        const profile = normalizeUserProfile(rawProfile, uid);
+        if (!isActiveDriver(profile)) continue;
+        const path = `${DATABASE_ROOT}/driverOperations/${uid}/lookups`;
+        const lookups = makeDriverLookups(uid, profile);
+        try {
+            const existing = await fetchOnceDbPath(path);
+            if (JSON.stringify(existing) !== JSON.stringify(lookups)) {
+                await writeDbPath(path, lookups);
+            }
+        } catch (error) {
+            console.error('تعذر تحديث بيانات تطبيق السائق:', uid, error);
+            showFirebaseSyncStatus('تعذر تحديث بيانات الرحلات للسائقين.', 'error');
+        }
+    }
+}
+
+function operationSourceExists(kind, record) {
+    const collection = kind === 'tickets' ? db.passengers
+        : kind === 'cargoInvoices' ? db.cargo
+            : db.debtInvoices;
+    return (collection || []).some(item => String(item.id) === String(record.id));
+}
+
+function getCanonicalCollection(sourceType) {
+    return sourceType === 'ticket' ? db.passengers
+        : sourceType === 'cargo' ? db.cargo
+            : sourceType === 'debt' ? db.debtInvoices
+                : null;
+}
+
+function getCanonicalBalance(sourceType, record) {
+    if (!record) return null;
+    if (sourceType === 'ticket') return record.payMethod === 'مدفوع' ? 0 : Math.max(0, Number(record.fare) || 0);
+    if (sourceType === 'cargo') return record.paymentStatus === 'مدفوع' ? 0 : Math.max(0, (Number(record.grandTotal) || 0) - (Number(record.paidAmount) || 0));
+    if (sourceType === 'debt') return Math.max(0, Number(record.remaining) || 0);
+    return null;
+}
+
+function appendCanonicalReceipt(uid, operationId, collection) {
+    const current = db.paymentReceipts || [];
+    if (current.some(receipt => String(receipt.id) === operationId)) return false;
+    db.paymentReceipts = [{
+        id: operationId,
+        uid,
+        sourceType: collection.sourceType,
+        sourceId: String(collection.sourceId),
+        amount: Number(collection.amount),
+        branch: collection.branch || '',
+        timestamp: Number(collection.createdAt) || Date.now()
+    }, ...current];
+    return true;
+}
+
+async function markDriverOperation(uid, operationId, token, state, details = {}) {
+    return finishDriverOperationClaim(uid, operationId, token, state, details);
+}
+
+async function processDriverRecord(uid, profile, kind, operationId, operation) {
+    const expectedStatus = kind === 'collections' ? 'confirmed' : 'pending';
+    if (!isActiveDriver(profile) || operation.uid !== uid || operation.status !== expectedStatus) return;
+    const version = driverOperationVersion(operation, kind);
+    const claim = await claimDriverOperation(uid, operationId, version);
+    if (!claim) return;
+    try {
+        if (kind === 'tickets' || kind === 'cargoInvoices' || kind === 'debtInvoices') {
+            const record = operation.record;
+            if (!record || !record.id || !sameDriverBranch(record, profile) || operationSourceExists(kind, record)) {
+                await markDriverOperation(uid, operationId, claim.token, 'rejected', { kind, reason: 'invalid-or-duplicate-record' });
+                return;
+            }
+            const target = kind === 'tickets' ? db.passengers : kind === 'cargoInvoices' ? db.cargo : db.debtInvoices;
+            target.unshift({
+                ...record,
+                id: String(record.id),
+                tripId: String(record.tripId || operation.tripId || ''),
+                branch: profile.branch || record.branch || 'فرع عجمان',
+                createdBy: profile.username || profile.fullName || 'سائق',
+                createdAt: new Date(Number(operation.createdAt) || Date.now()).toISOString(),
+                originUid: uid,
+                originOperationId: operationId
+            });
+            await saveDB();
+            await markDriverOperation(uid, operationId, claim.token, 'complete', { kind, recordId: String(record.id) });
+            refreshUI();
+            return;
+        }
+
+        if (kind === 'expenses') {
+            const editableTrip = driverProfilesSnapshot[uid]
+                && driverOperationsSnapshot[uid]?.lookups?.trips?.[String(operation.tripId)]?.editable === true;
+            if (!editableTrip || !sameDriverBranch(operation, profile) || Number(operation.amount) <= 0) {
+                await markDriverOperation(uid, operationId, claim.token, 'rejected', { kind, reason: 'trip-not-editable' });
+                return;
+            }
+            const existing = (db.driverExpenses || []).find(item => String(item.id) === operationId);
+            const expense = {
+                id: operationId,
+                uid,
+                driverName: profile.username || profile.fullName || 'سائق',
+                tripId: String(operation.tripId),
+                branch: profile.branch || operation.branch || 'فرع عجمان',
+                desc: String(operation.desc || ''),
+                amount: Number(operation.amount),
+                note: String(operation.note || ''),
+                createdAt: Number(operation.createdAt) || Date.now(),
+                updatedAt: version,
+                driverOperationId: operationId
+            };
+            if (existing) {
+                if (existing.uid !== uid || String(existing.tripId) !== expense.tripId) {
+                    await markDriverOperation(uid, operationId, claim.token, 'rejected', { kind, reason: 'immutable-expense-identity' });
+                    return;
+                }
+                Object.assign(existing, expense);
+            } else {
+                db.driverExpenses = [expense, ...(db.driverExpenses || [])];
+            }
+            await saveDB();
+            await markDriverOperation(uid, operationId, claim.token, 'complete', { kind, recordId: operationId });
+            refreshUI();
+            return;
+        }
+
+        if (kind === 'collections') {
+            const receipts = db.paymentReceipts || [];
+            if (receipts.some(receipt => String(receipt.id) === operationId)) {
+                await markDriverOperation(uid, operationId, claim.token, 'complete', { kind, sourceId: operation.sourceId });
+                return;
+            }
+            const source = getCanonicalCollection(operation.sourceType);
+            const record = (source || []).find(item => String(item.id) === String(operation.sourceId));
+            const amount = Number(operation.amount) || 0;
+            const currentBalance = getCanonicalBalance(operation.sourceType, record);
+            if (!record || amount <= 0 || currentBalance === null || Math.abs(currentBalance - amount) > 0.001) {
+                await markDriverOperation(uid, operationId, claim.token, 'rejected', { kind, reason: 'balance-changed' });
+                return;
+            }
+            if (operation.sourceType === 'ticket') {
+                record.payMethod = 'مدفوع';
+                record.paidAmount = amount;
+            } else if (operation.sourceType === 'cargo') {
+                record.paymentStatus = 'مدفوع';
+                record.paidAmount = amount;
+            } else {
+                record.paid = (Number(record.paid) || 0) + amount;
+                record.remaining = Math.max(0, currentBalance - amount);
+            }
+            appendCanonicalReceipt(uid, operationId, operation);
+            await saveDB();
+            await markDriverOperation(uid, operationId, claim.token, 'complete', {
+                kind,
+                sourceId: String(operation.sourceId),
+                amount
+            });
+            refreshUI();
+        }
+    } catch (error) {
+        await markDriverOperation(uid, operationId, claim.token, 'retry', { kind, lastError: String(error.message || error).slice(0, 180) }).catch(() => {});
+        throw error;
+    }
+}
+
+async function processDriverOperations() {
+    if (!driverIntegrationAdmin() || !remoteSystemDataReady) return;
+    const processKind = async (uid, profile, kind) => {
+        const records = driverOperationsSnapshot[uid]?.[kind] || {};
+        if (kind === 'collections') {
+            for (const [sourceType, sourceRecords] of Object.entries(records)) {
+                for (const [sourceId, operation] of Object.entries(sourceRecords || {})) {
+                    await processDriverRecord(uid, profile, kind, `${kind}_${sourceType}_${sourceId}`, operation);
+                }
+            }
+            return;
+        }
+        for (const [operationId, operation] of Object.entries(records)) {
+            await processDriverRecord(uid, profile, kind, operationId, operation);
+        }
+    };
+    for (const [uid, rawProfile] of Object.entries(driverProfilesSnapshot)) {
+        const profile = normalizeUserProfile(rawProfile, uid);
+        if (!isActiveDriver(profile)) continue;
+        await processKind(uid, profile, 'tickets');
+        await processKind(uid, profile, 'cargoInvoices');
+        await processKind(uid, profile, 'debtInvoices');
+        await processKind(uid, profile, 'expenses');
+        await processKind(uid, profile, 'collections');
+    }
+}
+
+function scheduleDriverOperationSync() {
+    driverOperationQueue = driverOperationQueue
+        .catch(() => {})
+        .then(async () => {
+            await publishDriverLookups();
+            await processDriverOperations();
+        })
+        .catch(error => {
+            console.error('تعذر مزامنة عمليات السائقين:', error);
+            showFirebaseSyncStatus('تعذر مزامنة عمليات السائقين. ستتم إعادة المحاولة عند تحديث البيانات.', 'error');
+        });
+}
+
+function startDriverOperationsIntegration() {
+    unsubscribeDriverOperations?.();
+    unsubscribeDriverProfiles?.();
+    unsubscribeDriverOperations = null;
+    unsubscribeDriverProfiles = null;
+    driverOperationsSnapshot = {};
+    driverProfilesSnapshot = {};
+    if (!driverIntegrationAdmin() || !internalSessionToken) return;
+    unsubscribeDriverOperations = onValue(
+        ref(internalDatabase, `${DATABASE_ROOT}/driverOperations`),
+        snapshot => {
+            driverOperationsSnapshot = snapshot.val() || {};
+            scheduleDriverOperationSync();
+        },
+        error => {
+            console.error('تعذر قراءة عمليات السائقين:', error);
+            showFirebaseSyncStatus('تعذر تحميل عمليات السائقين.', 'error');
+        }
+    );
+    unsubscribeDriverProfiles = onValue(
+        ref(internalDatabase, `${DATABASE_ROOT}/users`),
+        snapshot => {
+            driverProfilesSnapshot = snapshot.val() || {};
+            scheduleDriverOperationSync();
+        },
+        error => {
+            console.error('تعذر تحميل ملفات السائقين:', error);
+            showFirebaseSyncStatus('تعذر تحميل قائمة السائقين.', 'error');
+        }
+    );
+}
+
 function loadLocalDB() {
     const cachedData = getLocalSystemCache();
     if (cachedData) applyRemoteSystemData(cachedData);
@@ -5138,10 +5530,12 @@ function loadLocalDB() {
     unsubscribeSystemData = listenSystemData(records => {
         remoteSystemDataReady = true;
         applyRemoteSystemData(records);
+        scheduleDriverOperationSync();
     }, error => {
         console.error('تعذر قراءة بيانات النظام من Firebase:', error);
         showFirebaseSyncStatus('تعذر الاتصال ببيانات Firebase.', 'error');
     });
+    startDriverOperationsIntegration();
 }
 
 function saveDB(forceImmediate = false) {
@@ -5589,6 +5983,7 @@ function refreshUI() {
     populateTripBusesDropdown();
     renderTripsTable();
     renderDriversTable();
+    renderDriverOperationsTables();
     renderEmployeesSalaryTable();
     populateAdvanceEmployeesDropdown();
     renderFinancialLog();
@@ -5604,6 +5999,50 @@ function refreshUI() {
         renderUsersTable();
     }
     if (currentTab === 'profile') loadPersonalProfile();
+}
+
+function renderDriverOperationsTables() {
+    const expenseBody = document.querySelector('#driverOperationsExpensesTable tbody');
+    const receiptBody = document.querySelector('#driverPaymentReceiptsTable tbody');
+    if (expenseBody) {
+        const expenses = (db.driverExpenses || [])
+            .slice()
+            .sort((a, b) => Number(b.updatedAt || b.createdAt || 0) - Number(a.updatedAt || a.createdAt || 0));
+        expenseBody.innerHTML = expenses.length ? expenses.map(expense => {
+            const trip = (db.trips || []).find(item => String(item.id) === String(expense.tripId));
+            const date = Number(expense.createdAt)
+                ? new Date(Number(expense.createdAt)).toLocaleString('ar-AE')
+                : String(expense.createdAt || '—');
+            return `<tr>
+                <td>${escapeUserTableValue(date)}</td>
+                <td>${escapeUserTableValue(trip ? `${trip.date || ''} · ${trip.route || trip.id}` : expense.tripId)}</td>
+                <td>${escapeUserTableValue(expense.driverName || 'سائق')}</td>
+                <td>${escapeUserTableValue(expense.desc || 'مصروف')}</td>
+                <td class="text-amber-300 font-bold">${Number(expense.amount) || 0} AED</td>
+                <td>${escapeUserTableValue(expense.note || '—')}</td>
+            </tr>`;
+        }).join('') : '<tr><td colspan="6" class="text-center text-zinc-500 py-4">لا توجد مصروفات واردة من تطبيق السائق.</td></tr>';
+    }
+    if (receiptBody) {
+        const labels = { ticket: 'تذكرة', cargo: 'شحن', debt: 'فاتورة آجلة' };
+        const receipts = (db.paymentReceipts || [])
+            .slice()
+            .sort((a, b) => Number(b.timestamp || 0) - Number(a.timestamp || 0));
+        receiptBody.innerHTML = receipts.length ? receipts.map(receipt => {
+            const driver = driverProfilesSnapshot[receipt.uid] || {};
+            const time = Number(receipt.timestamp)
+                ? new Date(Number(receipt.timestamp)).toLocaleString('ar-AE')
+                : '—';
+            return `<tr>
+                <td>${escapeUserTableValue(time)}</td>
+                <td class="font-bold text-emerald-300">${escapeUserTableValue(receipt.id || '—')}</td>
+                <td>${escapeUserTableValue(labels[receipt.sourceType] || receipt.sourceType || '—')}</td>
+                <td>${escapeUserTableValue(receipt.sourceId || '—')}</td>
+                <td class="text-emerald-300 font-bold">${Number(receipt.amount) || 0} AED</td>
+                <td>${escapeUserTableValue(driver.username || driver.fullName || receipt.uid || 'سائق')}</td>
+            </tr>`;
+        }).join('') : '<tr><td colspan="6" class="text-center text-zinc-500 py-4">لا توجد إيصالات تحصيل حتى الآن.</td></tr>';
+    }
 }
 
 const CARGO_DELIVERY_STATUSES = ['جديد', 'تم الشحن', 'في مكتب عدن', 'في مكتب عجمان', 'في مكتب بني ياس', 'تم التسليم'];

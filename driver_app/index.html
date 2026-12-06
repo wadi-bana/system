@@ -33,20 +33,23 @@
         <button id="logoutBtn" class="icon-button" type="button" aria-label="تسجيل الخروج">خروج</button>
       </header>
       <div id="connectionState" class="connection-state" role="status">متصل بقاعدة البيانات</div>
+      <div id="driverFeedback" class="driver-feedback" role="status" aria-live="polite"></div>
 
       <div id="homePage" class="page">
         <article class="balance-card">
-          <div><span>الرحلة الحالية</span><strong id="currentTripTitle">جاري التحميل...</strong></div>
+          <div class="trip-heading"><span class="trip-kicker">دفتر الرحلة · WADI BINA</span><span id="currentTripBranch" class="trip-branch">الفرع</span></div>
+          <strong id="currentTripTitle" class="trip-route">جاري التحميل...</strong>
+          <div class="trip-track" aria-hidden="true"><i></i><b></b><i></i></div>
           <div class="balance-grid">
-            <div><span>المصروفات</span><b id="tripExpenses">0 AED</b></div>
-            <div><span>المستحق</span><b id="tripDue">0 AED</b></div>
+            <div><span>مصروفات مسجلة</span><b id="tripExpenses">0 AED</b></div>
+            <div><span>المتبقي للتحصيل</span><b id="tripDue">—</b></div>
           </div>
         </article>
         <nav class="shortcut-grid" aria-label="اختصارات السائق">
-          <button data-page="bookPage">حجز تذكرة<span>＋</span></button>
-          <button data-page="invoicePage">فاتورة<span>▣</span></button>
-          <button data-page="scanPage">مسح باركود<span>⌗</span></button>
-          <button data-page="expensesPage">المصاريف<span>₪</span></button>
+          <button data-page="bookPage"><span class="shortcut-mark">01</span>حجز تذكرة<span class="shortcut-icon">＋</span></button>
+          <button data-page="invoicePage"><span class="shortcut-mark">02</span>فاتورة<span class="shortcut-icon">▣</span></button>
+          <button data-page="scanPage"><span class="shortcut-mark">03</span>مسح باركود<span class="shortcut-icon">⌗</span></button>
+          <button data-page="expensesPage"><span class="shortcut-mark">04</span>المصاريف<span class="shortcut-icon">₪</span></button>
         </nav>
         <article class="summary-card">
           <h2>آخر العمليات</h2>
@@ -114,11 +117,13 @@
       <div id="expensesPage" class="page hidden">
         <h1>مصروفات الرحلة</h1>
         <form id="expenseForm" class="form-card">
+          <input id="expenseOperationId" type="hidden">
           <label>الرحلة <select id="expenseTrip" required></select></label>
           <label>البند <input id="expenseDesc" required></label>
           <label>المبلغ <input id="expenseAmount" type="number" min="0" step="0.01" required></label>
           <label>ملاحظة <input id="expenseNote"></label>
-          <button class="primary" type="submit">إضافة مصروف</button>
+          <button id="expenseSubmit" class="primary" type="submit">إضافة مصروف للرحلة الحالية</button>
+          <button id="expenseCancelEdit" class="secondary hidden" type="button">إلغاء التعديل</button>
         </form>
         <article class="summary-card">
           <h2>السجلات السابقة والحالية</h2>
@@ -127,11 +132,11 @@
       </div>
 
       <nav class="bottom-nav" aria-label="التنقل الرئيسي">
-        <button data-page="homePage" class="active">الرئيسية</button>
-        <button data-page="bookPage">حجز</button>
-        <button data-page="invoicePage">فاتورة</button>
-        <button data-page="scanPage">مسح</button>
-        <button data-page="expensesPage">مصروفات</button>
+        <button data-page="homePage" class="active"><span>⌂</span>الرئيسية</button>
+        <button data-page="bookPage"><span>＋</span>حجز</button>
+        <button data-page="invoicePage"><span>▤</span>فاتورة</button>
+        <button data-page="scanPage"><span>⌗</span>مسح</button>
+        <button data-page="expensesPage"><span>◷</span>مصروفات</button>
       </nav>
     </section>
   </main>
