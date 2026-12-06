@@ -15,10 +15,6 @@
     "firebase-tools": "^15.37.0",
     "nodemon": "^3.1.14"
   },
-  "scripts": {
-    "bootstrap:admin": "node scripts/bootstrap-admin.cjs",
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/wadi-bana/system.git"
@@ -27,6 +23,11 @@
   "author": "",
   "license": "ISC",
   "type": "commonjs",
+  "scripts": {
+    "bootstrap:admin": "node scripts/bootstrap-admin.cjs",
+    "start": "node scripts/serve.cjs",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
   "bugs": {
     "url": "https://github.com/wadi-bana/system/issues"
   },
