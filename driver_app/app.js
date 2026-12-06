@@ -201,7 +201,7 @@ function renderRecent() {
     }
   }
   rows.sort((a, b) => number(b.item.createdAt || b.item.timestamp) - number(a.item.createdAt || a.item.timestamp));
-  $("recentOperations").innerHTML = rows.length ? rows.slice(0, 8).map(({ kind, item }) => {
+  $("recentOperations").innerHTML = rows.length ? rows.slice(0, 8).map(({ id, kind, item }) => {
     const label = kind === "collections" ? "تحصيل" : kind === "paymentReceipts" ? "إيصال" : kind === "tickets" ? "تذكرة" : kind === "cargoInvoices" ? "شحن" : "فاتورة آجلة";
     const marker = state.markers[id];
     const status = marker?.state === "complete" ? "تمت المزامنة" : marker?.state === "rejected" ? "مرفوضة للمراجعة" : "بانتظار المزامنة";
@@ -238,7 +238,7 @@ async function submitTicket(event) {
     destination: $("ticketDestination").value.trim(),
     date: new Date().toISOString().slice(0, 10),
     fare: number($("ticketFare").value),
-    payMethod: $("ticketPayment").value,
+    payMethod: "غير مدفوع",
     branch: state.profile.branch || "فرع عجمان",
     notes: "من تطبيق السائق"
   };
@@ -280,7 +280,7 @@ async function submitDebt(event) {
   const id = $("debtId").value.trim();
   if (!validRecordId(id)) throw new Error("رقم الفاتورة غير صالح.");
   const subTotal = number($("debtTotal").value);
-  const paid = number($("debtPaid").value);
+  const paid = 0;
   const tripId = currentTrip()?.id || "";
   const record = {
     id,
