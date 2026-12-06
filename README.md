@@ -11,7 +11,7 @@
 
 ## إعداد Firebase المجاني
 
-1. في مشروع Firebase `system-1-3c69a`، فعّل Email/Password من `Authentication > Sign-in method`.
+1. في مشروع Firebase `system-1-3c69a`، فعّل Email/Password من `Authentication > Sign-in method`، وأضف نطاق الموقع المنشور تحت `Authentication > Settings > Authorized domains`.
 2. أنشئ قاعدة Realtime Database على الرابط المعرّف في `assets/js/firebase-config.js`، ثم انشر قواعد `database.rules.json`:
    ```powershell
    firebase login
@@ -21,9 +21,15 @@
    ```powershell
    $env:GOOGLE_APPLICATION_CREDENTIALS = "C:\path\to\service-account.json"
    $env:BOOTSTRAP_ADMIN_USERNAME = "owner"
-   $env:BOOTSTRAP_ADMIN_PASSWORD = Read-Host "Initial password"
-   npm run bootstrap:admin
-   Remove-Item Env:BOOTSTRAP_ADMIN_PASSWORD
+   $securePassword = Read-Host "Initial password" -AsSecureString
+   $passwordPointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($securePassword)
+   try {
+     $env:BOOTSTRAP_ADMIN_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($passwordPointer)
+     npm run bootstrap:admin
+   } finally {
+     Remove-Item Env:BOOTSTRAP_ADMIN_PASSWORD -ErrorAction SilentlyContinue
+     [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($passwordPointer)
+   }
    ```
    يتطلب حساب الخدمة صلاحية Firebase Authentication Admin وRealtime Database Admin. يرفض البرنامج إنشاء مالك أول إذا وُجد ملف مستخدم بالفعل.
 4. سجّل الدخول باسم المستخدم وكلمة المرور اللذين حددتهما. يستطيع المالك إنشاء ملفات دخول جديدة من صفحة المستخدمين؛ كل مستخدم يغيّر كلمة مروره بنفسه من زر «تغيير كلمة المرور». لا يستطيع المدير تعيين كلمة مرور شخص آخر دون خادم Admin موثوق.
@@ -31,7 +37,7 @@
 
 إدارة صلاحيات حسابات المستخدمين تتطلب وجود ملف مستخدم نشط في Realtime Database. قواعد قاعدة البيانات تمنع الوصول غير المصادق عليه، وتقصر بيانات المستخدمين والإدارة المالية على الأدوار المناسبة. يعتمد التشغيل المجاني على حصص Firebase Spark؛ راجع حدود الخطة في Firebase Console.
 
-تم حذف كلمات المرور من `data.json` الحالي؛ كانت النسخ السابقة تتضمن كلمات مرور ضمن ملف قابل للنشر. اعتبر كلمات المرور القديمة مكشوفة وغيّرها، ولا تعتمد على حذفها من النسخة الحالية لإزالتها من تاريخ Git.
+لا يعتمد تسجيل الدخول على كلمات مرور داخل ملفات JSON أو المتصفح. إذا سبق نشر ملف يتضمن كلمات مرور، اعتبرها مكشوفة وغيّرها؛ حذفها من النسخة الحالية لا يزيلها من تاريخ Git.
 =======
 لا يحفظ التطبيق البيانات محلياً في المتصفح. لا تستعد خدمات تسجيل الدخول أو المزامنة إلا بعد إعداد ونشر خدمة خلفية آمنة جديدة.
 >>>>>>> a51efc87ae4b031aba2662833a73f8080e1069d7
