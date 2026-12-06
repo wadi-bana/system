@@ -18,6 +18,7 @@ import {
   onValue,
   ref,
   remove,
+  runTransaction,
   set,
   update
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
@@ -135,6 +136,37 @@ async function fetchOnceDbPath(path) {
   return snap.exists() ? snap.val() : null;
 }
 
+async function claimDriverOperation(uid, operationId, version, now = Date.now()) {
+  const markerRef = ref(db, `wadi_bina_system/driverOperations/${uid}/admin/processed/${operationId}`);
+  const claimToken = crypto.randomUUID();
+  const result = await runTransaction(markerRef, current => {
+    if (["complete", "rejected"].includes(current?.state) && Number(current.version) >= Number(version)) return;
+    if (current?.state === "processing" && now - Number(current.claimedAt || 0) < 120000) return;
+    return {
+      state: "processing",
+      version: Number(version) || 0,
+      claimToken,
+      claimedAt: now
+    };
+  }, { applyLocally: false });
+  return result.committed ? { token: claimToken, marker: result.snapshot.val() } : null;
+}
+
+async function finishDriverOperationClaim(uid, operationId, claimToken, state, details = {}) {
+  const markerRef = ref(db, `wadi_bina_system/driverOperations/${uid}/admin/processed/${operationId}`);
+  const result = await runTransaction(markerRef, current => {
+    if (!current || current.claimToken !== claimToken) return;
+    return {
+      ...current,
+      ...details,
+      state,
+      completedAt: Date.now(),
+      claimToken: null
+    };
+  }, { applyLocally: false });
+  return result.committed;
+}
+
 function waitForDatabaseConnection(timeoutMs = 10000) {
   return new Promise((resolve, reject) => {
     let unsubscribe = () => {};
@@ -174,9 +206,11 @@ export {
   changeOwnPassword,
   cleanupProvisionedAuthAccount,
   createAuthAccount,
+  claimDriverOperation,
   db,
   fetchOnceDbPath,
   finishProvisioning,
+  finishDriverOperationClaim,
   signInWithUsername,
   signOutCurrentUser,
   subscribeDbPath,
