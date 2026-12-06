@@ -2,9 +2,55 @@
   "rules": {
     ".read": false,
     ".write": false,
-       "system": {
-      ".read": "auth != null && auth.token.app == 'system'",
-      ".write": "auth != null && auth.token.app == 'system'"
+    "wadi_bina_system": {
+      "users": {
+        ".read": "auth != null && root.child('wadi_bina_system/users').child(auth.uid).child('active').val() == true && (root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مالك' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مدير عام')",
+        "$uid": {
+          ".read": "auth != null && (auth.uid == $uid || (root.child('wadi_bina_system/users').child(auth.uid).child('active').val() == true && (root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مالك' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مدير عام')))",
+          ".write": "auth != null && auth.uid != $uid && root.child('wadi_bina_system/users').child(auth.uid).child('active').val() == true && (root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مالك' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مدير عام')",
+          ".validate": "!newData.child('password').exists() && newData.hasChildren(['uid', 'username', 'role', 'branch', 'active'])"
+        }
+      },
+      "buses": {
+        ".read": "auth != null && root.child('wadi_bina_system/users').child(auth.uid).child('active').val() == true",
+        ".write": "auth != null && root.child('wadi_bina_system/users').child(auth.uid).child('active').val() == true"
+      },
+      "trips": {
+        ".read": "auth != null && root.child('wadi_bina_system/users').child(auth.uid).child('active').val() == true",
+        ".write": "auth != null && root.child('wadi_bina_system/users').child(auth.uid).child('active').val() == true"
+      },
+      "passengers": {
+        ".read": "auth != null && root.child('wadi_bina_system/users').child(auth.uid).child('active').val() == true",
+        ".write": "auth != null && root.child('wadi_bina_system/users').child(auth.uid).child('active').val() == true"
+      },
+      "cargo": {
+        ".read": "auth != null && root.child('wadi_bina_system/users').child(auth.uid).child('active').val() == true",
+        ".write": "auth != null && root.child('wadi_bina_system/users').child(auth.uid).child('active').val() == true"
+      },
+      "transitVisas": {
+        ".read": "auth != null && root.child('wadi_bina_system/users').child(auth.uid).child('active').val() == true",
+        ".write": "auth != null && root.child('wadi_bina_system/users').child(auth.uid).child('active').val() == true"
+      },
+      "drivers": {
+        ".read": "auth != null && root.child('wadi_bina_system/users').child(auth.uid).child('active').val() == true && (root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مالك' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مدير عام' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'محاسب' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'محاسب رئيسي' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'محاسب فرع' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مدير فرع ومحاسب')",
+        ".write": "auth != null && root.child('wadi_bina_system/users').child(auth.uid).child('active').val() == true && (root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مالك' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مدير عام' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'محاسب' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'محاسب رئيسي' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'محاسب فرع' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مدير فرع ومحاسب')"
+      },
+      "employees": {
+        ".read": "auth != null && root.child('wadi_bina_system/users').child(auth.uid).child('active').val() == true && (root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مالك' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مدير عام' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'محاسب' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'محاسب رئيسي' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'محاسب فرع' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مدير فرع ومحاسب')",
+        ".write": "auth != null && root.child('wadi_bina_system/users').child(auth.uid).child('active').val() == true && (root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مالك' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مدير عام' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'محاسب' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'محاسب رئيسي' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'محاسب فرع' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مدير فرع ومحاسب')"
+      },
+      "vouchers": {
+        ".read": "auth != null && root.child('wadi_bina_system/users').child(auth.uid).child('active').val() == true && (root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مالك' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مدير عام' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'محاسب' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'محاسب رئيسي' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'محاسب فرع' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مدير فرع ومحاسب')",
+        ".write": "auth != null && root.child('wadi_bina_system/users').child(auth.uid).child('active').val() == true && (root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مالك' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مدير عام' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'محاسب' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'محاسب رئيسي' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'محاسب فرع' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مدير فرع ومحاسب')"
+      },
+      "debtInvoices": {
+        ".read": "auth != null && root.child('wadi_bina_system/users').child(auth.uid).child('active').val() == true && (root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مالك' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مدير عام' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'محاسب' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'محاسب رئيسي' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'محاسب فرع' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مدير فرع ومحاسب')",
+        ".write": "auth != null && root.child('wadi_bina_system/users').child(auth.uid).child('active').val() == true && (root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مالك' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مدير عام' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'محاسب' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'محاسب رئيسي' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'محاسب فرع' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مدير فرع ومحاسب')"
+      },
+      "meta": {
+        ".read": "auth != null && root.child('wadi_bina_system/users').child(auth.uid).child('active').val() == true",
+        ".write": "auth != null && root.child('wadi_bina_system/users').child(auth.uid).child('active').val() == true && (root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مالك' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مدير عام')"
+      }
     }
-   }
   }
+}

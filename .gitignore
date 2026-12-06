@@ -8,3 +8,5 @@ pom.xml
 bin/
 secrets/
 node_modules
+service-account*.json
+*-firebase-adminsdk-*.json
