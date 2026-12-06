@@ -28,6 +28,8 @@ const COLLECTIONS = [
   "employees",
   "vouchers",
   "debtInvoices",
+  "paymentReceipts",
+  "driverExpenses",
   "transitVisas",
   "meta"
 ];
@@ -83,6 +85,8 @@ function createEmptyData() {
     employees: {},
     vouchers: {},
     debtInvoices: {},
+    paymentReceipts: {},
+    driverExpenses: {},
     transitVisas: {},
     meta: {
       nextTicketNo: 115,
@@ -289,6 +293,170 @@ function startListeners() {
       refreshUI();
     }, handleRealtimeError);
     state.unsubscribers.push(unsub);
+  }
+  const operationsListener = subscribeDbPath(`${DB_ROOT}/driverOperations`, () => {
+    syncDriverLookups();
+    processDriverOperations();
+  }, handleRealtimeError);
+  state.unsubscribers.push(operationsListener);
+  syncDriverLookups();
+  processDriverOperations();
+}
+
+async function syncDriverLookups() {
+  if (!["مالك", "مدير عام", "owner", "general_manager"].includes(state.currentUser?.role)) return;
+  const users = state.data.users || {};
+  const trips = state.data.trips || {};
+  const passengers = state.data.passengers || {};
+  const cargo = state.data.cargo || {};
+  const debts = state.data.debtInvoices || {};
+  const meta = state.data.meta || {};
+
+  for (const [uid, profile] of Object.entries(users)) {
+    if (!profile || profile.active === false || !["سائق", "driver"].includes(profile.role)) continue;
+    const lookups = {
+      trips: {},
+      passengers: {},
+      cargo: {},
+      debtInvoices: {},
+      meta: {
+        nextTicketNo: meta.nextTicketNo || 115,
+        nextCargoNo: meta.nextCargoNo || 158,
+        nextDebtInvNo: meta.nextDebtInvNo || 1
+      },
+      updatedAt: Date.now()
+    };
+    for (const [id, trip] of Object.entries(trips)) {
+      if (String(trip.status) !== "غادرت الرحلة" || String(trip.status) === "مجدولة") {
+        lookups.trips[id] = {
+          id,
+          date: trip.date || "",
+          route: trip.route || "",
+          busInfo: trip.busInfo || "",
+          status: trip.status || "مجدولة"
+        };
+      }
+    }
+    for (const [id, record] of Object.entries(passengers)) {
+      const balance = record.payMethod === "مدفوع" ? 0 : Number(record.fare) || 0;
+      lookups.passengers[id] = {
+        id,
+        type: "ticket",
+        name: record.name || "",
+        fare: Number(record.fare) || 0,
+        balance,
+        status: record.payMethod || "غير مدفوع",
+        tripId: record.tripId || "",
+        branch: record.branch || profile.branch || ""
+      };
+    }
+    for (const [id, record] of Object.entries(cargo)) {
+      const paid = record.paymentStatus === "مدفوع";
+      lookups.cargo[id] = {
+        id,
+        type: "cargo",
+        name: record.receiver || record.sender || "",
+        fare: Number(record.grandTotal) || 0,
+        balance: paid ? 0 : Number(record.grandTotal) || 0,
+        status: paid ? "مدفوع" : "غير مدفوع",
+        tripId: record.tripId || "",
+        branch: record.branch || profile.branch || ""
+      };
+    }
+    for (const [id, record] of Object.entries(debtInvoices)) {
+      const balance = Number(record.remaining) || 0;
+      lookups.debtInvoices[id] = {
+        id,
+        type: "debt",
+        name: record.customerName || "",
+        fare: Number(record.subTotal) || 0,
+        balance,
+        status: balance <= 0 ? "مدفوع" : "غير مدفوع",
+        tripId: record.tripId || "",
+        branch: record.branch || profile.branch || ""
+      };
+    }
+    try {
+      await writeDbPath(`${DB_ROOT}/driverOperations/${uid}/lookups`, lookups, "set");
+    } catch (err) {
+      handleRealtimeError(err);
+    }
+  }
+}
+
+async function processDriverOperations() {
+  if (!["مالك", "مدير عام", "owner", "general_manager"].includes(state.currentUser?.role)) return;
+  const operations = await fetchOnceDbPath(`${DB_ROOT}/driverOperations`);
+  if (!operations || typeof operations !== "object") return;
+
+  for (const [uid, userOps] of Object.entries(operations)) {
+    if (!userOps || typeof userOps !== "object") continue;
+    const profile = state.data.users?.[uid] || {};
+    const kinds = [
+      ["tickets", "passengers"],
+      ["cargoInvoices", "cargo"],
+      ["debtInvoices", "debtInvoices"]
+    ];
+    for (const [operationKind, collectionName] of kinds) {
+      for (const [operationId, operation] of Object.entries(userOps[operationKind] || {})) {
+        if (!operation || operation.status !== "pending" || operation.uid !== uid) continue;
+        const record = {
+          ...operation.record,
+          branch: operation.record?.branch || profile.branch || "فرع عجمان",
+          originUid: uid,
+          originOperationId: operationId
+        };
+        try {
+          await saveItem(collectionName, String(record.id), record);
+          await writeDbPath(`${DB_ROOT}/driverOperations/${uid}/${operationKind}/${operationId}/status`, "processed", "set");
+        } catch (err) {
+          handleRealtimeError(err);
+        }
+      }
+    }
+    for (const [operationId, expense] of Object.entries(userOps.expenses || {})) {
+      if (!expense || expense.status === "processed" || expense.uid !== uid) continue;
+      try {
+        await writeDbPath(`${DB_ROOT}/current/driverExpenses/${operationId}`, {
+          ...expense,
+          id: operationId,
+          branch: expense.branch || profile.branch || "فرع عجمان",
+          driverName: profile.username || "سائق"
+        }, "set");
+        await writeDbPath(`${DB_ROOT}/driverOperations/${uid}/expenses/${operationId}/status`, "processed", "set");
+      } catch (err) {
+        handleRealtimeError(err);
+      }
+    }
+    for (const [operationId, collection] of Object.entries(userOps.collections || {})) {
+      if (!collection || collection.status !== "confirmed" || collection.uid !== uid) continue;
+      const sourceType = collection.sourceType;
+      const sourceId = String(collection.sourceId);
+      const collectionName =
+        sourceType === "ticket" ? "passengers" :
+        sourceType === "cargo" ? "cargo" :
+        sourceType === "debt" ? "debtInvoices" : null;
+      try {
+        if (collectionName === "passengers") await saveItem("passengers", sourceId, { payMethod: "مدفوع", paidAmount: Number(collection.amount) || 0 });
+        if (collectionName === "cargo") await saveItem("cargo", sourceId, { paymentStatus: "مدفوع", paidAmount: Number(collection.amount) || 0 });
+        if (collectionName === "debtInvoices") {
+          const debt = state.data.debtInvoices?.[sourceId] || {};
+          await saveItem("debtInvoices", sourceId, { paid: Number(debt.paid || 0) + Number(collection.amount || 0), remaining: 0 });
+        }
+        await writeDbPath(`${DB_ROOT}/current/paymentReceipts/${operationId}`, {
+          id: operationId,
+          uid,
+          sourceType,
+          sourceId,
+          amount: Number(collection.amount) || 0,
+          timestamp: Number(collection.createdAt) || Date.now(),
+          branch: profile.branch || "فرع عجمان"
+        }, "set");
+        await writeDbPath(`${DB_ROOT}/driverOperations/${uid}/collections/${operationId}/status`, "processed", "set");
+      } catch (err) {
+        handleRealtimeError(err);
+      }
+    }
   }
 }
 

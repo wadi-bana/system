@@ -20,6 +20,8 @@
     "bootstrap:admin": "node scripts/bootstrap-admin.cjs",
     "import:users": "node scripts/import-internal-users.js",
     "reset:user-password": "node scripts/reset-user-password.cjs",
+    "build:admin-apk": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-admin-apk.ps1",
+    "build:driver-apk": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-driver-apk.ps1",
     "start": "node scripts/serve.cjs",
     "test": "echo \"Error: no test specified\" && exit 1"
   },

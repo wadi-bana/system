@@ -120,3 +120,30 @@ try {
 - تسجيل الدخول يعتمد Firebase Authentication؛ لا توجد خدمة `systemApi` أو Cloud Function للمصادقة.
 - بيانات العمل في `/wadi_bina_system/current`، وملفات المستخدمين في `/wadi_bina_system/users`.
 - إذا لم يظهر المشروع `system-1-3c69a` في `firebase projects:list` أو تعذر الوصول إلى Realtime Database، اطلب من مالك المشروع منح الحساب صلاحية مناسبة قبل الاستيراد أو النشر.
+
+## تطبيق السائق وتطبيق الإدارة Native
+
+أُضيف مشروع Android منفصل لتطبيق السائق في `driver_app/` ومشروع منفصل لتطبيق الإدارة في `admin_android/`. كلا المشروعين يستخدم Android SDK 36، ولا يحتويان مفاتيح خدمة أو كلمات مرور.
+
+- بناء تطبيق السائق: `npm run build:driver-apk`
+- بناء تطبيق الإدارة: `npm run build:admin-apk`
+- اسم ملف إدارة APK الناتج: `apk/wadi-bina-admin.apk`
+- اسم ملف السائق الناتج: `driver_app/driver_app.apk`
+
+يستخدم السكربت المحلي JDK الموجود في `C:\Users\user\.jdks\jbr-21.0.11` ويعرف SDK في `C:\Users\user\AppData\Local\Android\Sdk`؛ لا يحتاج السكربت إلى تعديل مسار JAVA_HOME عالمياً.
+
+تغلف مشروع الإدارة عنوان موقع الإدارة الموجود حالياً عبر WebView. يمكن تغيير `buildConfigField("String", "ADMIN_URL", ...)` في `admin_android/app/build.gradle.kts` عند استخدام نطاق آخر. يفتح مشروع السائق واجهته المحلية ويستخدم Firebase Auth وRealtime Database الموجودين في المشروع.
+
+### Firebase للسائقين
+
+لا يمنح ملف القواعد السائقين قراءة أو كتابة عقدة `/wadi_bina_system/current` ولا أياً من مجموعات المحاسبة العامة. السائقون يملكون فقط مسارهم:
+
+`/wadi_bina_system/driverOperations/{uid}`
+
+يكتب السائق تذاكر وشحن وفواتير آجلة ومصروفات الرحلة الحالية وتأكيدات التحصيل وإيصالاتها في مساره. المصروفات القديمة تبقى للقراءة فقط، ويمنع الحساب كتابة مصروف لرحلة غادرت في القواعد قدر الإمكان.
+
+يقرأ مالك التطبيق/مدير عام العمليات ويطويها داخل بيانات `/current` والجداول المطابقة ويكتب إيصالات الدفع والإسقاطات في سجلات المزامنة. لا تنشر القواعد بدون موافقة مالك Firebase:
+
+```powershell
+firebase deploy --only database --project system-1-3c69a
+```

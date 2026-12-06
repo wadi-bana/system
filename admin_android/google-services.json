@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "152300173375",
+    "firebase_url": "https://system-1-3c69a-default-rtdb.firebaseio.com",
+    "project_id": "system-1-3c69a",
+    "storage_bucket": "system-1-3c69a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:152300173375:android:c28c297171b0b89f02608a",
+        "android_client_info": {
+          "package_name": "com.wadibana.system"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCuHxtQkMga7X4zLAjwt6FCzI3eDONzWbA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
