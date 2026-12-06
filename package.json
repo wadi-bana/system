@@ -1,6 +1,5 @@
 {
   "dependencies": {
-    "firebase": "^13.4.0",
     "firebase-admin": "^14.5.1"
   },
   "allowScripts": {
@@ -10,7 +9,7 @@
   },
   "name": "system",
   "version": "1.0.0",
-  "description": "استخدم `wadi-bina-system.html` كنقطة الدخول المتكاملة. وهي تربط واجهة النظام بملفات `assets/css/app.css` و`assets/js/app.js` وتشمل لوحة التحكم، الرحلات والتذاكر، الشحن، إدارة الفواتير، تأشيرات العبور، الإدارة المالية، المستخدمين، وإنشاء/قراءة QR للتذاكر.",
+  "description": "استخدم index.html كنقطة الدخول المتكاملة، إذ تضمّن الواجهة وأنماط CSS وشفرة JavaScript وإعداد Firebase.",
   "main": "app.js",
   "devDependencies": {
     "firebase-tools": "^15.37.0",

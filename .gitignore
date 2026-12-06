@@ -7,6 +7,39 @@ src/
 pom.xml
 bin/
 secrets/
+<<<<<<< HEAD
 node_modules
 service-account*.json
 *-firebase-adminsdk-*.json
+=======
+/temp/
+node_modules/
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+*.local
+serviceAccountKey*.json
+*service-account*.json
+/wadi-bina-f9a77-default-rtdb-export*.json
+
+# Firebase CLI state and logs
+.firebase/
+firebase-debug.log
+firebase-debug.*.log
+database-debug.log
+firestore-debug.log
+ui-debug.log
+.runtimeconfig.json
+
+# Package manager logs
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+>>>>>>> a51efc87ae4b031aba2662833a73f8080e1069d7

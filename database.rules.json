@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 {
   "rules": {
     ".read": false,
@@ -54,3 +55,11 @@
     }
   }
 }
+=======
+{
+  "rules": {
+    ".read": false,
+    ".write": false
+  }
+}
+>>>>>>> a51efc87ae4b031aba2662833a73f8080e1069d7
