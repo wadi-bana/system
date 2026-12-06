@@ -10,6 +10,10 @@ import {
   signOutCurrentUser,
   watchAuthState
 } from "./firebase-config.js";
+import {
+  createDatabaseBackup,
+  validateDatabaseBackup
+} from "./database-backup.mjs";
 
 const DB_ROOT = "wadi_bina_system";
 const LOCAL_DB_KEY = "WADI_BINA_RTDB_CACHE_V2";
@@ -224,7 +228,7 @@ function filterByScope(list) {
   return list.filter(item => (item.branch || "فرع عجمان") === selBranch);
 }
 
-// ================= المزامنة اللحظية مع Firebase Realtime Database =================
+// ================= المزامنة الفورية المباشرة مع Firebase Realtime Database =================
 function stopListeners() {
   while (state.unsubscribers.length) {
     const fn = state.unsubscribers.pop();
@@ -309,6 +313,7 @@ async function saveItem(col, id, payload, type = "set") {
       delete state.data[col][safeId];
     }
     saveCache();
+    refreshUI();
     try {
       return await writeDbPath(`${DB_ROOT}/${col}/${safeId}`, null, "remove");
     } catch (err) {
@@ -346,6 +351,7 @@ async function saveItem(col, id, payload, type = "set") {
   if (!state.data[col]) state.data[col] = {};
   state.data[col][safeId] = record;
   saveCache();
+  refreshUI();
   try {
     return await writeDbPath(`${DB_ROOT}/${col}/${safeId}`, record, type);
   } catch (err) {
@@ -1906,9 +1912,25 @@ function refreshUI() {
   }
 }
 
+function buildBackupSnapshotPayload() {
+  const meta = { ...createEmptyData().meta, ...(state.data.meta || {}) };
+  return {
+    ...meta,
+    buses: listFromCol("buses"),
+    trips: listFromCol("trips"),
+    drivers: listFromCol("drivers"),
+    employees: listFromCol("employees"),
+    passengers: listFromCol("passengers"),
+    cargo: listFromCol("cargo"),
+    vouchers: listFromCol("vouchers"),
+    debtInvoices: listFromCol("debtInvoices"),
+    transitVisas: listFromCol("transitVisas")
+  };
+}
+
 function exportBackupJSON() {
-  const backup = { ...state.data, users: {} };
-  const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+  const payload = createDatabaseBackup(buildBackupSnapshotPayload());
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = `WadiBina_RTDB_Backup_${Date.now()}.json`;
@@ -1924,21 +1946,43 @@ async function importBackupJSON(e) {
   const file = e.target.files?.[0];
   if (!file) return;
 
-  let parsed;
+  let restored;
   try {
-    parsed = JSON.parse(await file.text());
-  } catch {
-    alert("ملف النسخة الاحتياطية غير صالح.");
+    restored = validateDatabaseBackup(JSON.parse(await file.text()));
+  } catch (err) {
+    alert(err?.message || "ملف النسخة الاحتياطية غير صالح.");
     e.target.value = "";
     return;
   }
 
   try {
-    for (const col of COLLECTIONS) {
-      if (col !== "users" && parsed[col] && typeof parsed[col] === "object") {
-        await writeDbPath(`${DB_ROOT}/${col}`, parsed[col], "set");
-      }
+    const collectionsToRestore = [
+      "buses",
+      "trips",
+      "drivers",
+      "employees",
+      "passengers",
+      "cargo",
+      "vouchers",
+      "debtInvoices",
+      "transitVisas"
+    ];
+    for (const col of collectionsToRestore) {
+      const recordsObj = {};
+      (restored[col] || []).forEach((rec, idx) => {
+        const recId = String(rec.id ?? rec.key ?? `${col}_${idx + 1}`);
+        recordsObj[recId] = { ...rec, id: recId };
+      });
+      await writeDbPath(`${DB_ROOT}/${col}`, recordsObj, "set");
     }
+
+    const nextMeta = {
+      nextTicketNo: restored.nextTicketNo,
+      nextCargoNo: restored.nextCargoNo,
+      nextDebtInvNo: restored.nextDebtInvNo,
+      nextTransitNo: restored.nextTransitNo
+    };
+    await writeDbPath(`${DB_ROOT}/meta`, nextMeta, "set");
     alert("تم استرجاع بيانات النظام ومزامنتها. تُدار حسابات الدخول بشكل منفصل.");
   } catch (err) {
     console.error("تعذر استرجاع النسخة الاحتياطية:", err);
