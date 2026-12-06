@@ -1,6 +1,29 @@
 {
   "rules": {
     ".read": false,
-    ".write": false
+    ".write": false,
+    "wadi_bina_system": {
+      "users": {
+        ".read": "auth != null && root.child('wadi_bina_system/users').child(auth.uid).child('active').val() == true && root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مالك'",
+        ".write": "auth != null && root.child('wadi_bina_system/users').child(auth.uid).child('active').val() == true && root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مالك'",
+        "$uid": {
+          ".read": "auth != null && ((auth.uid == $uid && data.child('active').val() == true) || (root.child('wadi_bina_system/users').child(auth.uid).child('active').val() == true && root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مالك'))",
+          ".write": "auth != null && ((auth.uid == $uid && data.child('active').val() == true && newData.child('active').val() == data.child('active').val() && newData.child('role').val() == data.child('role').val() && newData.child('username').val() == data.child('username').val() && newData.child('branch').val() == data.child('branch').val() && newData.child('branchId').val() == data.child('branchId').val()) || (root.child('wadi_bina_system/users').child(auth.uid).child('active').val() == true && root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مالك'))",
+          ".validate": "newData.hasChildren(['uid', 'username', 'role', 'branch', 'active']) && newData.child('uid').val() == $uid && !newData.child('password').exists() && !newData.child('passwordHash').exists()"
+        }
+      },
+      "current": {
+        "$key": {
+          ".read": "auth != null && root.child('wadi_bina_system/users').child(auth.uid).child('active').val() == true && (($key != 'drivers' && $key != 'employees' && $key != 'vouchers' && $key != 'debtInvoices') || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مالك' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مدير عام' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'محاسب' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'محاسب رئيسي' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'محاسب فرع' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مدير فرع ومحاسب' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'owner' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'general_manager' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'accountant' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'chief_accountant' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'branch_accountant' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'branch_manager_accountant')",
+          ".write": "auth != null && root.child('wadi_bina_system/users').child(auth.uid).child('active').val() == true && (($key != 'drivers' && $key != 'employees' && $key != 'vouchers' && $key != 'debtInvoices') || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مالك' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مدير عام' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'محاسب' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'محاسب رئيسي' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'محاسب فرع' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مدير فرع ومحاسب' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'owner' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'general_manager' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'accountant' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'chief_accountant' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'branch_accountant' || root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'branch_manager_accountant')"
+        }
+      },
+      "audit": {
+        ".read": "auth != null && root.child('wadi_bina_system/users').child(auth.uid).child('active').val() == true && root.child('wadi_bina_system/users').child(auth.uid).child('role').val() == 'مالك'",
+        "$entry": {
+          ".write": "auth != null && root.child('wadi_bina_system/users').child(auth.uid).child('active').val() == true && newData.child('uid').val() == auth.uid"
+        }
+      }
+    }
   }
 }

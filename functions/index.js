@@ -11,17 +11,24 @@ const {
 } = require('./auth-utils');
 
 const databaseURL = process.env.FIREBASE_DATABASE_URL;
-if (!databaseURL) {
-    throw new Error('FIREBASE_DATABASE_URL must be configured for the system API.');
-}
 const sessionSecret = defineSecret('SYSTEM_SESSION_SECRET');
 const appOrigins = (process.env.SYSTEM_ALLOWED_ORIGINS || 'https://wadi-bana.github.io')
     .split(',')
     .map(origin => origin.trim())
     .filter(Boolean);
 
-initializeApp({ databaseURL });
-const database = getDatabase();
+let databaseInstance;
+const database = {
+    ref(...args) {
+        if (!databaseURL) {
+            throw new Error('FIREBASE_DATABASE_URL must be configured for the system API.');
+        }
+        if (!databaseInstance) {
+            databaseInstance = getDatabase(initializeApp({ databaseURL }));
+        }
+        return databaseInstance.ref(...args);
+    }
+};
 
 class ApiError extends Error {
     constructor(status, code, message) {
