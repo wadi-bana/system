@@ -7,7 +7,10 @@ const {
     mapLegacyRole
 } = require('./migrate-database-export');
 const { verifyPassword } = require('./auth-utils');
-const { buildUserImportPlan } = require('../scripts/import-internal-users');
+const {
+    buildUserImportPlan,
+    isImportConfirmed
+} = require('../scripts/import-internal-users');
 
 function sampleExport() {
     return {
@@ -134,6 +137,13 @@ test('Firebase Auth import requires exactly the requested accounts', () => {
         ]
     };
     assert.throws(() => buildUserImportPlan(source), /exactly the six requested user accounts/);
+});
+
+test('Firebase Auth import confirmation accepts the exact token and copied prompt phrase', () => {
+    assert.equal(isImportConfirmed('IMPORT-SIX-USERS'), true);
+    assert.equal(isImportConfirmed('Type IMPORT-SIX-USERS'), true);
+    assert.equal(isImportConfirmed('Type IMPORT-SIX-USERS please'), false);
+    assert.equal(isImportConfirmed(''), false);
 });
 
 test('migration rejects ambiguous owner accounts and duplicate usernames', () => {

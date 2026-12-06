@@ -123,14 +123,20 @@ function parseArguments(args) {
     return { inputPath, apply };
 }
 
+function isImportConfirmed(answer) {
+    const confirmation = String(answer || '').trim();
+    return confirmation === 'IMPORT-SIX-USERS'
+        || confirmation === 'Type IMPORT-SIX-USERS';
+}
+
 async function confirmImport() {
     const { createInterface } = require('node:readline/promises');
     const readline = createInterface({ input: process.stdin, output: process.stdout });
     try {
         const answer = await readline.question(
-            'This will create six Firebase Authentication accounts and user profiles. Type IMPORT-SIX-USERS to continue: '
+            'This will create six Firebase Authentication accounts and user profiles. Enter IMPORT-SIX-USERS to continue (the full phrase "Type IMPORT-SIX-USERS" is also accepted): '
         );
-        return answer === 'IMPORT-SIX-USERS';
+        return isImportConfirmed(answer);
     } finally {
         readline.close();
     }
@@ -222,4 +228,9 @@ if (require.main === module) {
     });
 }
 
-module.exports = { authEmailForUsername, buildUserImportPlan, parseArguments };
+module.exports = {
+    authEmailForUsername,
+    buildUserImportPlan,
+    isImportConfirmed,
+    parseArguments
+};
