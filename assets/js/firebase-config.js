@@ -167,6 +167,41 @@ async function finishDriverOperationClaim(uid, operationId, claimToken, state, d
   return result.committed;
 }
 
+async function claimDriverCollection(sourceType, sourceId, operationId, now = Date.now()) {
+  const markerRef = ref(db, `wadi_bina_system/driverOperationClaims/${sourceType}/${sourceId}`);
+  const claimToken = crypto.randomUUID();
+  const result = await runTransaction(markerRef, current => {
+    if (["complete", "rejected"].includes(current?.state)) return;
+    if (current?.state === "processing" && now - Number(current.claimedAt || 0) < 120000) return;
+    return {
+      state: "processing",
+      operationId,
+      uid: auth.currentUser?.uid || "",
+      claimToken,
+      claimedAt: now
+    };
+  }, { applyLocally: false });
+  return {
+    claim: result.committed ? { token: claimToken, marker: result.snapshot.val() } : null,
+    current: result.snapshot.exists() ? result.snapshot.val() : null
+  };
+}
+
+async function finishDriverCollectionClaim(sourceType, sourceId, claimToken, state, details = {}) {
+  const markerRef = ref(db, `wadi_bina_system/driverOperationClaims/${sourceType}/${sourceId}`);
+  const result = await runTransaction(markerRef, current => {
+    if (!current || current.claimToken !== claimToken) return;
+    return {
+      ...current,
+      ...details,
+      state,
+      completedAt: Date.now(),
+      claimToken: null
+    };
+  }, { applyLocally: false });
+  return result.committed;
+}
+
 function waitForDatabaseConnection(timeoutMs = 10000) {
   return new Promise((resolve, reject) => {
     let unsubscribe = () => {};
@@ -207,10 +242,12 @@ export {
   cleanupProvisionedAuthAccount,
   createAuthAccount,
   claimDriverOperation,
+  claimDriverCollection,
   db,
   fetchOnceDbPath,
   finishProvisioning,
   finishDriverOperationClaim,
+  finishDriverCollectionClaim,
   signInWithUsername,
   signOutCurrentUser,
   subscribeDbPath,

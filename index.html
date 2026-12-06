@@ -3951,7 +3951,9 @@ import {
     watchAuthState,
     writeDbPath,
     claimDriverOperation,
-    finishDriverOperationClaim
+    finishDriverOperationClaim,
+    claimDriverCollection,
+    finishDriverCollectionClaim
 } from './assets/js/firebase-config.js';
 import {
     BACKUP_COLLECTION_KEYS,
@@ -5351,6 +5353,7 @@ async function processDriverRecord(uid, profile, kind, operationId, operation) {
     const version = driverOperationVersion(operation, kind);
     const claim = await claimDriverOperation(uid, operationId, version);
     if (!claim) return;
+    let collectionClaim = null;
     try {
         if (kind === 'tickets' || kind === 'cargoInvoices' || kind === 'debtInvoices') {
             const record = operation.record;
@@ -5412,9 +5415,38 @@ async function processDriverRecord(uid, profile, kind, operationId, operation) {
         }
 
         if (kind === 'collections') {
+            const collectionResult = await claimDriverCollection(operation.sourceType, String(operation.sourceId), operationId);
+            collectionClaim = collectionResult.claim;
+            if (!collectionClaim) {
+                if (collectionResult.current?.state === 'complete') {
+                    const existingReceipt = (db.paymentReceipts || []).find(receipt =>
+                        receipt.sourceType === operation.sourceType && String(receipt.sourceId) === String(operation.sourceId));
+                    const sameOperation = existingReceipt && String(existingReceipt.id) === operationId;
+                    await markDriverOperation(uid, operationId, claim.token, sameOperation ? 'complete' : 'rejected', {
+                        kind,
+                        sourceId: String(operation.sourceId),
+                        ...(sameOperation ? {} : { reason: 'already-collected' })
+                    });
+                } else {
+                    await markDriverOperation(uid, operationId, claim.token, 'retry', { kind, reason: 'collection-in-progress' });
+                }
+                return;
+            }
             const receipts = db.paymentReceipts || [];
-            if (receipts.some(receipt => String(receipt.id) === operationId)) {
-                await markDriverOperation(uid, operationId, claim.token, 'complete', { kind, sourceId: operation.sourceId });
+            const existingReceipt = receipts.find(receipt =>
+                receipt.sourceType === operation.sourceType && String(receipt.sourceId) === String(operation.sourceId));
+            if (existingReceipt) {
+                await finishDriverCollectionClaim(operation.sourceType, String(operation.sourceId), collectionClaim.token, 'complete', {
+                    receiptId: String(existingReceipt.id),
+                    sourceId: String(operation.sourceId)
+                });
+                collectionClaim = null;
+                const sameOperation = String(existingReceipt.id) === operationId;
+                await markDriverOperation(uid, operationId, claim.token, sameOperation ? 'complete' : 'rejected', {
+                    kind,
+                    sourceId: String(operation.sourceId),
+                    ...(sameOperation ? {} : { reason: 'already-collected' })
+                });
                 return;
             }
             const source = getCanonicalCollection(operation.sourceType);
@@ -5422,6 +5454,11 @@ async function processDriverRecord(uid, profile, kind, operationId, operation) {
             const amount = Number(operation.amount) || 0;
             const currentBalance = getCanonicalBalance(operation.sourceType, record);
             if (!record || amount <= 0 || currentBalance === null || Math.abs(currentBalance - amount) > 0.001) {
+                await finishDriverCollectionClaim(operation.sourceType, String(operation.sourceId), collectionClaim.token, 'rejected', {
+                    reason: 'balance-changed',
+                    sourceId: String(operation.sourceId)
+                });
+                collectionClaim = null;
                 await markDriverOperation(uid, operationId, claim.token, 'rejected', { kind, reason: 'balance-changed' });
                 return;
             }
@@ -5437,6 +5474,12 @@ async function processDriverRecord(uid, profile, kind, operationId, operation) {
             }
             appendCanonicalReceipt(uid, operationId, operation);
             await saveDB();
+            await finishDriverCollectionClaim(operation.sourceType, String(operation.sourceId), collectionClaim.token, 'complete', {
+                receiptId: operationId,
+                sourceId: String(operation.sourceId),
+                amount
+            });
+            collectionClaim = null;
             await markDriverOperation(uid, operationId, claim.token, 'complete', {
                 kind,
                 sourceId: String(operation.sourceId),
@@ -5445,6 +5488,11 @@ async function processDriverRecord(uid, profile, kind, operationId, operation) {
             refreshUI();
         }
     } catch (error) {
+        if (collectionClaim) {
+            await finishDriverCollectionClaim(operation.sourceType, String(operation.sourceId), collectionClaim.token, 'retry', {
+                reason: String(error.message || error).slice(0, 180)
+            }).catch(() => {});
+        }
         await markDriverOperation(uid, operationId, claim.token, 'retry', { kind, lastError: String(error.message || error).slice(0, 180) }).catch(() => {});
         throw error;
     }
