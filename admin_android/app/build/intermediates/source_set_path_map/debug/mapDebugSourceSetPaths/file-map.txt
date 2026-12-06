@@ -1,8 +1,8 @@
-com.wadibina.admin.app-pngs-0 C:\Users\user\Pictures\المسح الضوئي\system\admin_android\app\build\generated\res\pngs\debug
-com.wadibina.admin.app-resValues-1 C:\Users\user\Pictures\المسح الضوئي\system\admin_android\app\build\generated\res\resValues\debug
-com.wadibina.admin.app-updated_navigation_xml-2 C:\Users\user\Pictures\المسح الضوئي\system\admin_android\app\build\generated\updated_navigation_xml\debug
-com.wadibina.admin.app-packageDebugResources-3 C:\Users\user\Pictures\المسح الضوئي\system\admin_android\app\build\intermediates\incremental\debug\packageDebugResources\merged.dir
-com.wadibina.admin.app-packageDebugResources-4 C:\Users\user\Pictures\المسح الضوئي\system\admin_android\app\build\intermediates\incremental\debug\packageDebugResources\stripped.dir
-com.wadibina.admin.app-debug-5 C:\Users\user\Pictures\المسح الضوئي\system\admin_android\app\build\intermediates\merged_res\debug\mergeDebugResources
-com.wadibina.admin.app-debug-6 C:\Users\user\Pictures\المسح الضوئي\system\admin_android\app\src\debug\res
-com.wadibina.admin.app-main-7 C:\Users\user\Pictures\المسح الضوئي\system\admin_android\app\src\main\res
+com.wadibina.admin.app-pngs-0 X:\app\build\generated\res\pngs\debug
+com.wadibina.admin.app-resValues-1 X:\app\build\generated\res\resValues\debug
+com.wadibina.admin.app-updated_navigation_xml-2 X:\app\build\generated\updated_navigation_xml\debug
+com.wadibina.admin.app-packageDebugResources-3 X:\app\build\intermediates\incremental\debug\packageDebugResources\merged.dir
+com.wadibina.admin.app-packageDebugResources-4 X:\app\build\intermediates\incremental\debug\packageDebugResources\stripped.dir
+com.wadibina.admin.app-debug-5 X:\app\build\intermediates\merged_res\debug\mergeDebugResources
+com.wadibina.admin.app-debug-6 X:\app\src\debug\res
+com.wadibina.admin.app-main-7 X:\app\src\main\res
