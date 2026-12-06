@@ -7,6 +7,7 @@ const {
     mapLegacyRole
 } = require('./migrate-database-export');
 const { verifyPassword } = require('./auth-utils');
+const { buildUserImportPlan } = require('../scripts/import-internal-users');
 
 function sampleExport() {
     return {
@@ -97,6 +98,42 @@ test('credential import rejects users without passwords', async () => {
     const source = sampleExport();
     delete source.systemusers[1].password;
     await assert.rejects(buildCredentialImportPlan(source), /without a supported password/);
+});
+
+test('Firebase Auth import maps the six requested roles and branches', () => {
+    const source = {
+        systemusers: [
+            { username: 'محمود', password: 'test-001', role: 'محاسب - محاسب الفرع الرئيسي', branch: 'كل الافرع - الفرع الرئيسي' },
+            { username: 'محمد', password: 'test-002', role: 'مدير فرع - موظف الفرع الرئيسي', branch: 'فرع ابوظبي - الفرع الرئيسي' },
+            { username: 'يوسف', password: 'test-003', role: 'مدير فرع - موظف الفرع الرئيسي', branch: 'فرع اليمن - الفرع الرئيسي' },
+            { username: 'خالد', password: 'test-004', role: 'مدير عام - مدير الفرع الرئيسي', branch: 'كل الافرع - الفرع الرئيسي' },
+            { username: 'وليد السيد', password: 'test-005', role: 'مالك للنظام - مدير الفرع الرئيسي', branch: 'كل الافرع - الفرع الرئيسي' },
+            { username: 'عبدالله', password: 'test-006', role: 'موظف - موظف الفرع الرئيسي', branch: 'فرع اليمن - الفرع الرئيسي' }
+        ]
+    };
+    const plan = buildUserImportPlan(source);
+
+    assert.equal(plan.accounts.length, 6);
+    assert.deepEqual(plan.roleCounts, {
+        'محاسب فرع': 1,
+        'مدير فرع': 2,
+        'مدير عام': 1,
+        'مالك': 1,
+        'موظف': 1
+    });
+    assert.equal(plan.accounts[0].profile.branch, 'جميع الفروع');
+    assert.equal(plan.accounts[1].profile.branch, 'فرع ابوظبي');
+    assert.equal(plan.accounts[4].profile.role, 'مالك');
+    assert.equal(plan.accounts[4].profile.active, true);
+});
+
+test('Firebase Auth import requires exactly the requested accounts', () => {
+    const source = {
+        systemusers: [
+            { username: 'محمود', password: 'test-001', role: 'employee', branch: 'all' }
+        ]
+    };
+    assert.throws(() => buildUserImportPlan(source), /exactly the six requested user accounts/);
 });
 
 test('migration rejects ambiguous owner accounts and duplicate usernames', () => {
