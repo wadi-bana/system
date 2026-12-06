@@ -23,25 +23,33 @@ const COUNTER_KEYS = Object.keys(COUNTER_DEFAULTS);
 const METADATA_KEYS = ['_lastUpdated', '_lastOwnerOverride'];
 
 export function validateDatabaseBackup(input) {
-    if (!input || typeof input !== 'object' || Array.isArray(input)) {
+    if (!input || typeof input !== 'object') {
         throw new Error('يجب أن يحتوي ملف JSON على كائن بيانات صالح.');
     }
 
     let source = input;
     let allowMissingCollections = false;
-    if (input.format !== undefined) {
-        if (input.format !== DATABASE_BACKUP_FORMAT || input.version !== 1) {
+    if (Array.isArray(source)) {
+        source = source[0];
+    }
+
+    if (!source || typeof source !== 'object' || Array.isArray(source)) {
+        throw new Error('لا تحتوي النسخة الاحتياطية على بيانات النظام.');
+    }
+
+    if (source.format !== undefined) {
+        if (source.format !== DATABASE_BACKUP_FORMAT || source.version !== 1) {
             throw new Error('صيغة أو إصدار النسخة الاحتياطية غير مدعوم.');
         }
-        source = input.data;
-    } else if (input.wadi_bina_system?.current !== undefined) {
-        source = input.wadi_bina_system.current;
+        source = source.data;
+    } else if (source.wadi_bina_system?.current !== undefined) {
+        source = source.wadi_bina_system.current;
         allowMissingCollections = true;
-    } else if (input.system?.current !== undefined) {
-        source = input.system.current;
+    } else if (source.system?.current !== undefined) {
+        source = source.system.current;
         allowMissingCollections = true;
-    } else if (input.current !== undefined) {
-        source = input.current;
+    } else if (source.current !== undefined) {
+        source = source.current;
         allowMissingCollections = true;
     }
 
@@ -98,11 +106,6 @@ export function validateDatabaseBackup(input) {
     return restored;
 }
 
-export function createDatabaseBackup(data, exportedAt = new Date().toISOString()) {
-    return {
-        format: DATABASE_BACKUP_FORMAT,
-        version: 1,
-        exportedAt,
-        data: validateDatabaseBackup(data)
-    };
+export function createDatabaseBackup(data) {
+    return [validateDatabaseBackup(data)];
 }

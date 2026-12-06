@@ -166,11 +166,33 @@ test('database backups validate every collection and exclude user profiles', asy
         users: { unexpected: { password: 'not-restored' } }
     };
 
-    const backup = createDatabaseBackup(data, '2026-12-06T00:00:00.000Z');
+    const backup = createDatabaseBackup(data);
     const restored = validateDatabaseBackup(backup);
     assert.deepEqual(restored.buses, data.buses);
     assert.equal(Object.hasOwn(restored, 'users'), false);
-    assert.equal(backup.version, 1);
+    assert.equal(Array.isArray(backup), true);
+    assert.equal(backup.length, 1);
+});
+
+test('database backups accept the legacy array format without restoring user passwords', async () => {
+    const { validateDatabaseBackup } = await import('../assets/js/database-backup.mjs');
+    const collections = Object.fromEntries([
+        'buses', 'trips', 'drivers', 'employees', 'passengers',
+        'cargo', 'vouchers', 'debtInvoices', 'transitVisas'
+    ].map(key => [key, []]));
+    collections.buses = [{ id: 'bus-1' }];
+
+    const restored = validateDatabaseBackup([
+        collections,
+        {
+            branches: {},
+            systemUnifiedData: collections,
+            users: [{ username: 'owner', password: 'must-not-be-restored' }]
+        }
+    ]);
+
+    assert.deepEqual(restored.buses, collections.buses);
+    assert.equal(Object.hasOwn(restored, 'users'), false);
 });
 
 test('database backups accept Firebase RTDB export wrappers and indexed collections', async () => {
