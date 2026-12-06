@@ -2,7 +2,7 @@ import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/13.4.
 import {
   EmailAuthProvider,
   createUserWithEmailAndPassword,
-  deleteUser,
+  deleteUser as deleteFirebaseAuthUser,
   getAuth,
   onAuthStateChanged,
   reauthenticateWithCredential,
@@ -72,7 +72,7 @@ async function cleanupProvisionedAuthAccount(user) {
   const secondaryAuth = getProvisioningAuth();
   try {
     if (secondaryAuth.currentUser?.uid === user.uid) {
-      await deleteUser(secondaryAuth.currentUser);
+      await deleteFirebaseAuthUser(secondaryAuth.currentUser);
     }
   } finally {
     if (secondaryAuth.currentUser) await signOut(secondaryAuth);

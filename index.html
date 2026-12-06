@@ -4818,6 +4818,9 @@ function showFirebaseSyncStatus(message, type = 'info') {
 
 function getLoginErrorMessage(error) {
     switch (error?.code) {
+        case 'auth/unauthorized-domain':
+        case 'auth/operation-not-allowed':
+            return 'النطاق الحالي غير مُصرح به في إعدادات Firebase Authentication. أضف هذا النطاق إلى النطاقات المسموح بها.';
         case 'auth/invalid-credential':
         case 'auth/wrong-password':
         case 'auth/user-not-found':
