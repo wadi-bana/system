@@ -326,14 +326,23 @@ async function syncDriverLookups() {
       },
       updatedAt: Date.now()
     };
+    const branchTrips = Object.entries(trips)
+      .filter(([, trip]) => !profile.branch || profile.branch === "جميع الفروع" ||
+        String(trip?.branch || profile.branch) === String(profile.branch))
+      .map(([id, trip]) => ({ id, ...trip }))
+      .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+    const currentTrip = branchTrips.find(trip => trip.status !== "غادرت الرحلة") || null;
     for (const [id, trip] of Object.entries(trips)) {
-      if (String(trip.status) !== "غادرت الرحلة" || String(trip.status) === "مجدولة") {
+      if ((!profile.branch || profile.branch === "جميع الفروع" ||
+        String(trip?.branch || profile.branch) === String(profile.branch))) {
         lookups.trips[id] = {
           id,
           date: trip.date || "",
           route: trip.route || "",
           busInfo: trip.busInfo || "",
-          status: trip.status || "مجدولة"
+          status: trip.status || "مجدولة",
+          editable: Boolean(currentTrip && String(currentTrip.id) === String(id) &&
+            String(trip.status) !== "غادرت الرحلة")
         };
       }
     }
