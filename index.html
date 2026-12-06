@@ -1803,6 +1803,22 @@
                     <i class="fa-solid fa-key"></i> تغيير كلمة المرور
                 </button>
 
+                <div id="backupControls" class="hidden space-y-1.5">
+                    <button onclick="exportDatabaseBackup()"
+                        class="w-full bg-zinc-800 text-zinc-200 border border-zinc-700 px-3 py-2 rounded-xl text-xs font-bold hover:border-gold transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-download"></i> تنزيل نسخة JSON
+                    </button>
+                    <button onclick="document.getElementById('restoreDatabaseBackupFile').click()"
+                        class="w-full bg-amber-900/40 text-amber-200 border border-amber-700/50 px-3 py-2 rounded-xl text-xs font-bold hover:bg-amber-900/70 transition flex items-center justify-center gap-1.5">
+                        <i class="fa-solid fa-rotate-left"></i> استعادة نسخة JSON
+                    </button>
+                    <input id="restoreDatabaseBackupFile" type="file" accept=".json,application/json"
+                        class="hidden" onchange="restoreDatabaseBackup(event)">
+                    <p class="px-1 text-[10px] leading-relaxed text-zinc-500">
+                        للمالك فقط. الاستعادة تستبدل بيانات العمل ولا تغيّر حسابات الدخول.
+                    </p>
+                </div>
+
                 <button onclick="handleLogout()" id="btnLogout"
                     class="w-full bg-red-600/20 text-red-400 border border-red-600/30 px-3 py-2 rounded-xl text-xs font-extrabold hover:bg-red-600 hover:text-white transition flex items-center justify-center gap-1.5">
                     <i class="fa-solid fa-right-from-bracket"></i> تسجيل الخروج
@@ -3821,12 +3837,18 @@ import {
     fetchOnceDbPath,
     finishProvisioning,
     flushOfflineQueue,
+    getPendingWriteCount,
     signInWithUsername,
     signOutCurrentUser,
     subscribeDbPath,
     watchAuthState,
     writeDbPath
 } from './assets/js/firebase-config.js';
+import {
+    BACKUP_COLLECTION_KEYS,
+    createDatabaseBackup,
+    validateDatabaseBackup
+} from './assets/js/database-backup.mjs';
 import { db as internalDatabase } from './assets/js/firebase-config.js';
 
 let internalSessionToken = null;
@@ -3987,6 +4009,7 @@ let isApplyingRemoteSystemData = false;
 let unsubscribeSystemData = null;
 let syncStatusTimeout = null;
 let lastRemoteSystemData = null;
+let remoteSystemDataReady = false;
 
 function persistSystemDBToFirebase() {
     saveSystemData(db).then(result => {
@@ -4547,6 +4570,7 @@ function clearAuthenticatedUser() {
     activeAuthUid = null;
     currentFirebaseAccess = null;
     lastRemoteSystemData = null;
+    remoteSystemDataReady = false;
     systemUsers = [];
     systemUsersLoaded = false;
     db = createEmptySystemData();
@@ -4803,6 +4827,7 @@ function updateUserBadge() {
 
         const usersTab = document.getElementById('tab-users');
         if (usersTab) usersTab.classList.toggle('hidden', !canManageSystemUsers());
+        document.getElementById('backupControls')?.classList.toggle('hidden', !isOwner());
 
         if (canSelectManagerBranch()) {
             document.getElementById('managerBranchFilterContainer').classList.remove('hidden');
@@ -4830,6 +4855,7 @@ function updateUserBadge() {
         if (managerIdentity) managerIdentity.textContent = '';
         const usersTab = document.getElementById('tab-users');
         if (usersTab) usersTab.classList.add('hidden');
+        document.getElementById('backupControls')?.classList.add('hidden');
         document.getElementById('loginOverlay')?.classList.remove('hidden');
     }
 }
@@ -5035,7 +5061,11 @@ function loadLocalDB() {
     checkAutoDownloadFromUrl();
     if (!internalSessionToken || currentFirebaseAccess?.enabled !== true) return;
     unsubscribeSystemData?.();
-    unsubscribeSystemData = listenSystemData(applyRemoteSystemData, error => {
+    remoteSystemDataReady = false;
+    unsubscribeSystemData = listenSystemData(records => {
+        remoteSystemDataReady = true;
+        applyRemoteSystemData(records);
+    }, error => {
         console.error('تعذر قراءة بيانات النظام من Firebase:', error);
         showFirebaseSyncStatus('تعذر الاتصال ببيانات Firebase.', 'error');
     });
@@ -5047,6 +5077,101 @@ function saveDB(forceImmediate = false) {
     if (isOwner()) db._lastOwnerOverride = Date.now();
     saveLocalSystemCache();
     if (!isApplyingRemoteSystemData && internalSessionToken) persistSystemDBToFirebase();
+}
+
+function downloadDatabaseBackup(data, purpose = 'backup') {
+    const backup = createDatabaseBackup(data);
+    const blob = new Blob([JSON.stringify(backup, null, 2)], {
+        type: 'application/json'
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+    link.href = url;
+    link.download = `WadiBina_${purpose}_${timestamp}.json`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function exportDatabaseBackup() {
+    if (!isOwner()) {
+        alert('تنزيل النسخ الاحتياطية متاح للمالك فقط.');
+        return;
+    }
+    if (!remoteSystemDataReady) {
+        showFirebaseSyncStatus('انتظر حتى تكتمل مزامنة قاعدة البيانات قبل التنزيل.', 'error');
+        return;
+    }
+
+    try {
+        downloadDatabaseBackup(lastRemoteSystemData || db);
+        showFirebaseSyncStatus('تم تنزيل نسخة JSON من بيانات النظام.', 'success');
+    } catch (error) {
+        console.error('تعذر إنشاء النسخة الاحتياطية:', error);
+        showFirebaseSyncStatus(error.message || 'تعذر إنشاء النسخة الاحتياطية.', 'error');
+    }
+}
+
+async function restoreDatabaseBackup(event) {
+    const input = event?.target;
+    const file = input?.files?.[0];
+    if (!file) return;
+
+    try {
+        if (!isOwner()) throw new Error('استعادة النسخ الاحتياطية متاحة للمالك فقط.');
+        if (!navigator.onLine || !remoteSystemDataReady) {
+            throw new Error('اتصل بالإنترنت وانتظر اكتمال تحميل قاعدة البيانات قبل الاستعادة.');
+        }
+
+        await flushOfflineQueue();
+        if (getPendingWriteCount() > 0) {
+            throw new Error('توجد تغييرات محلية لم تتم مزامنتها. انتظر مزامنتها ثم أعد المحاولة.');
+        }
+
+        let parsed;
+        try {
+            parsed = JSON.parse(await file.text());
+        } catch (error) {
+            throw new Error(`ملف JSON غير صالح: ${error.message}`);
+        }
+        const restoredData = validateDatabaseBackup(parsed);
+        const recordCounts = BACKUP_COLLECTION_KEYS
+            .map(key => `${key}: ${restoredData[key].length}`)
+            .join('، ');
+
+        if (!window.confirm(
+            `سيتم استبدال بيانات العمل الحالية بالنسخة المختارة. ` +
+            `سيتم تنزيل نسخة أمان من البيانات الحالية أولاً. ` +
+            `لن تتغير حسابات الدخول.\n\n${recordCounts}\n\nهل تريد المتابعة؟`
+        )) return;
+
+        downloadDatabaseBackup(lastRemoteSystemData || db, 'before-restore');
+        restoredData._lastUpdated = Date.now();
+        restoredData._lastOwnerOverride = Date.now();
+        const updates = Object.fromEntries(
+            SYSTEM_DATA_KEYS.map(key => [
+                key,
+                Object.prototype.hasOwnProperty.call(restoredData, key)
+                    ? restoredData[key]
+                    : null
+            ])
+        );
+        const result = await update(currentSystemRef, updates);
+        applyRemoteSystemData(restoredData);
+
+        showFirebaseSyncStatus(
+            result?.queued
+                ? 'تم وضع الاستعادة في طابور المزامنة؛ ستُرسل عند عودة الاتصال.'
+                : 'تمت استعادة قاعدة البيانات. حُفظت نسخة أمان قبل الاستبدال.',
+            result?.queued ? 'info' : 'success'
+        );
+    } catch (error) {
+        console.error('تعذرت استعادة النسخة الاحتياطية:', error);
+        showFirebaseSyncStatus(error.message || 'تعذرت استعادة النسخة الاحتياطية.', 'error');
+        alert(error.message || 'تعذرت استعادة النسخة الاحتياطية.');
+    } finally {
+        if (input) input.value = '';
+    }
 }
 
 function normalizeDuplicateValue(value) {
@@ -9986,6 +10111,7 @@ Object.assign(window, {
     printDocumentA5, printDocumentLandscape,
     downloadCapturedImage, exportToPDF, exportMultiPagePDF, closeModal, handleGlobalSearch, resetGlobalSearch,
     deleteRecord, exportExcel,
+    exportDatabaseBackup, restoreDatabaseBackup,
     sendTicketViaWhatsApp, sendCargoViaWhatsApp, downloadTicketImageWithWhatsAppPrompt, downloadCargoImageWithWhatsAppPrompt,
     toggleSidebar, refreshUI, renderDailyCashClosingReport, exportDailyClosingPDF,
     printThermalReceipt, sendTripReminderWhatsApp, sendCargoReceiverWhatsApp,

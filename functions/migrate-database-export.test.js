@@ -146,6 +146,51 @@ test('Firebase Auth import confirmation accepts the exact token and copied promp
     assert.equal(isImportConfirmed(''), false);
 });
 
+test('database backups validate every collection and exclude user profiles', async () => {
+    const { createDatabaseBackup, validateDatabaseBackup } =
+        await import('../assets/js/database-backup.mjs');
+    const data = {
+        buses: [{ id: 'bus-1' }],
+        trips: [],
+        drivers: [],
+        employees: [],
+        passengers: [],
+        cargo: [],
+        vouchers: [],
+        debtInvoices: [],
+        transitVisas: [],
+        nextTicketNo: 115,
+        nextCargoNo: 158,
+        nextDebtInvNo: 1,
+        nextTransitNo: 1,
+        users: { unexpected: { password: 'not-restored' } }
+    };
+
+    const backup = createDatabaseBackup(data, '2026-12-06T00:00:00.000Z');
+    const restored = validateDatabaseBackup(backup);
+    assert.deepEqual(restored.buses, data.buses);
+    assert.equal(Object.hasOwn(restored, 'users'), false);
+    assert.equal(backup.version, 1);
+});
+
+test('database backup validation rejects malformed JSON data shapes', async () => {
+    const { validateDatabaseBackup } = await import('../assets/js/database-backup.mjs');
+    assert.throws(() => validateDatabaseBackup(null), /صالح/);
+    assert.throws(() => validateDatabaseBackup({ format: 'unknown', version: 1 }), /غير مدعوم/);
+    assert.throws(() => validateDatabaseBackup({ buses: {} }), /buses/);
+    assert.throws(() => validateDatabaseBackup({
+        buses: [null],
+        trips: [],
+        drivers: [],
+        employees: [],
+        passengers: [],
+        cargo: [],
+        vouchers: [],
+        debtInvoices: [],
+        transitVisas: []
+    }), /غير صالح/);
+});
+
 test('migration rejects ambiguous owner accounts and duplicate usernames', () => {
     const duplicateOwner = sampleExport();
     duplicateOwner.systemusers.push({

@@ -185,6 +185,10 @@ async function flushOfflineQueue() {
   writeQueue(remaining);
 }
 
+function getPendingWriteCount() {
+  return readQueue().length;
+}
+
 function subscribeDbPath(path, callback, onError = console.error) {
   const cleanPath = String(path || "").replace(/^\/+|\/+$/g, "");
   return onValue(
@@ -224,6 +228,7 @@ export {
   fetchOnceDbPath,
   finishProvisioning,
   flushOfflineQueue,
+  getPendingWriteCount,
   signInWithUsername,
   signOutCurrentUser,
   subscribeDbPath,

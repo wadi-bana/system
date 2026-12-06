@@ -1,0 +1,99 @@
+export const DATABASE_BACKUP_FORMAT = 'wadi-bina-system-backup';
+
+export const BACKUP_COLLECTION_KEYS = [
+    'buses',
+    'trips',
+    'drivers',
+    'employees',
+    'passengers',
+    'cargo',
+    'vouchers',
+    'debtInvoices',
+    'transitVisas'
+];
+
+const COUNTER_DEFAULTS = {
+    nextTicketNo: 115,
+    nextCargoNo: 158,
+    nextDebtInvNo: 1,
+    nextTransitNo: 1
+};
+
+const COUNTER_KEYS = Object.keys(COUNTER_DEFAULTS);
+const METADATA_KEYS = ['_lastUpdated', '_lastOwnerOverride'];
+
+export function validateDatabaseBackup(input) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) {
+        throw new Error('يجب أن يحتوي ملف JSON على كائن بيانات صالح.');
+    }
+
+    let source = input;
+    if (input.format !== undefined) {
+        if (input.format !== DATABASE_BACKUP_FORMAT || input.version !== 1) {
+            throw new Error('صيغة أو إصدار النسخة الاحتياطية غير مدعوم.');
+        }
+        source = input.data;
+    } else if (input.wadi_bina_system?.current !== undefined) {
+        source = input.wadi_bina_system.current;
+    } else if (input.system?.current !== undefined) {
+        source = input.system.current;
+    } else if (input.current !== undefined) {
+        source = input.current;
+    }
+
+    if (!source || typeof source !== 'object' || Array.isArray(source)) {
+        throw new Error('لا تحتوي النسخة الاحتياطية على بيانات النظام.');
+    }
+
+    const restored = {};
+    for (const key of BACKUP_COLLECTION_KEYS) {
+        const collection = source[key];
+        let records;
+        if (Array.isArray(collection)) {
+            records = collection;
+        } else if (collection && typeof collection === 'object') {
+            const entries = Object.entries(collection);
+            if (entries.some(([recordKey]) => !/^\d+$/.test(recordKey))) {
+                throw new Error(`بيانات المجموعة "${key}" مفقودة أو غير صالحة.`);
+            }
+            records = entries
+                .sort(([left], [right]) => Number(left) - Number(right))
+                .map(([, record]) => record);
+        } else {
+            throw new Error(`بيانات المجموعة "${key}" مفقودة أو غير صالحة.`);
+        }
+        if (records.some(record =>
+            !record || typeof record !== 'object' || Array.isArray(record)
+        )) {
+            throw new Error(`تحتوي المجموعة "${key}" على سجل غير صالح.`);
+        }
+        restored[key] = records;
+    }
+
+    for (const key of COUNTER_KEYS) {
+        const value = source[key];
+        if (value !== undefined && (!Number.isSafeInteger(value) || value < 1)) {
+            throw new Error(`قيمة التسلسل "${key}" غير صالحة.`);
+        }
+        restored[key] = value === undefined ? COUNTER_DEFAULTS[key] : value;
+    }
+
+    for (const key of METADATA_KEYS) {
+        const value = source[key];
+        if (value !== undefined && (!Number.isFinite(value) || value < 0)) {
+            throw new Error(`بيانات النسخة "${key}" غير صالحة.`);
+        }
+        if (value !== undefined) restored[key] = value;
+    }
+
+    return restored;
+}
+
+export function createDatabaseBackup(data, exportedAt = new Date().toISOString()) {
+    return {
+        format: DATABASE_BACKUP_FORMAT,
+        version: 1,
+        exportedAt,
+        data: validateDatabaseBackup(data)
+    };
+}

@@ -39,6 +39,7 @@ jobs:
           cp index.html _site/index.html
           cp assets/images/wadi-bina-logo.jpeg _site/assets/images/wadi-bina-logo.jpeg
           cp assets/js/firebase-config.js _site/assets/js/firebase-config.js
+          cp assets/js/database-backup.mjs _site/assets/js/database-backup.mjs
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
