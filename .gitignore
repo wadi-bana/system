@@ -4,6 +4,8 @@ target/
 .vscode/
 .project
 src/
+!admin_android/app/src/
+!admin_android/app/src/**
 pom.xml
 bin/
 secrets/

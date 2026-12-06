@@ -132,7 +132,7 @@ try {
 
 يستخدم السكربت المحلي JDK الموجود في `C:\Users\user\.jdks\jbr-21.0.11` ويعرف SDK في `C:\Users\user\AppData\Local\Android\Sdk`؛ لا يحتاج السكربت إلى تعديل مسار JAVA_HOME عالمياً.
 
-تغلف مشروع الإدارة عنوان موقع الإدارة الموجود حالياً عبر WebView. يمكن تغيير `buildConfigField("String", "ADMIN_URL", ...)` في `admin_android/app/build.gradle.kts` عند استخدام نطاق آخر. يفتح مشروع السائق واجهته المحلية ويستخدم Firebase Auth وRealtime Database الموجودين في المشروع.
+تغلف مشروع الإدارة عنوان موقع الإدارة الموجود حالياً عبر WebView. يدعم اختيار ملفات الصور وPDF والنسخ الاحتياطية، ويطلب إذن الكاميرا عند تشغيل قارئ الباركود؛ ويقتصر منح إذن الكاميرا على نطاق الموقع المحدد في `ADMIN_URL`. يمكن تغيير `buildConfigField("String", "ADMIN_URL", ...)` في `admin_android/app/build.gradle.kts` عند استخدام نطاق آخر. يفتح مشروع السائق واجهته المحلية ويستخدم Firebase Auth وRealtime Database الموجودين في المشروع.
 
 ### Firebase للسائقين
 
