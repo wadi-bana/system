@@ -104,6 +104,7 @@ async function writeDbPath(path, payload, type = "set") {
   }
 
   try {
+    await waitForDatabaseConnection();
     const targetRef = ref(db, cleanPath);
     if (type === "remove") {
       await remove(targetRef);
@@ -133,6 +134,31 @@ async function fetchOnceDbPath(path) {
   return snap.exists() ? snap.val() : null;
 }
 
+function waitForDatabaseConnection(timeoutMs = 10000) {
+  return new Promise((resolve, reject) => {
+    let unsubscribe = () => {};
+    const timeoutId = window.setTimeout(() => {
+      unsubscribe();
+      reject(new Error("تعذر الاتصال المباشر بقاعدة البيانات."));
+    }, timeoutMs);
+
+    unsubscribe = onValue(
+      ref(db, ".info/connected"),
+      snapshot => {
+        if (snapshot.val() !== true) return;
+        window.clearTimeout(timeoutId);
+        unsubscribe();
+        resolve();
+      },
+      error => {
+        window.clearTimeout(timeoutId);
+        unsubscribe();
+        reject(error);
+      }
+    );
+  });
+}
+
 function watchAuthState(callback, onError) {
   return onAuthStateChanged(auth, callback, onError);
 }
@@ -153,6 +179,7 @@ export {
   signInWithUsername,
   signOutCurrentUser,
   subscribeDbPath,
+  waitForDatabaseConnection,
   watchAuthState,
   writeDbPath
 };

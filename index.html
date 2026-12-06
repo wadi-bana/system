@@ -3870,6 +3870,7 @@ import {
     signInWithUsername,
     signOutCurrentUser,
     subscribeDbPath,
+    waitForDatabaseConnection,
     watchAuthState,
     writeDbPath
 } from './assets/js/firebase-config.js';
@@ -5124,10 +5125,15 @@ async function fetchSynchronizedSystemData() {
         throw new Error('اتصل بالإنترنت وانتظر اكتمال تحميل قاعدة البيانات قبل النسخ الاحتياطي.');
     }
 
-    await pendingSystemWrite;
-
-    const remoteData = await fetchOnceDbPath(CURRENT_DATA_PATH);
-    return validateDatabaseBackup({ current: remoteData });
+    await waitForDatabaseConnection();
+    while (true) {
+        const currentWrite = pendingSystemWrite;
+        await currentWrite;
+        const remoteData = await fetchOnceDbPath(CURRENT_DATA_PATH);
+        await waitForDatabaseConnection();
+        if (currentWrite !== pendingSystemWrite) continue;
+        return validateDatabaseBackup({ current: remoteData });
+    }
 }
 
 async function exportDatabaseBackup() {
