@@ -4150,7 +4150,16 @@ async function loadSystemUsers() {
         return;
     }
 
-    const snapshot = await get(systemUsersRef);
+    let snapshot;
+    try {
+        snapshot = await get(systemUsersRef);
+    } catch (error) {
+        if (navigator.onLine) throw error;
+        systemUsers = currentUser ? [currentUser] : [];
+        systemUsersLoaded = true;
+        showFirebaseSyncStatus('إدارة المستخدمين غير متاحة دون اتصال.', 'info');
+        return;
+    }
     const remoteUsers = snapshot.exists() ? snapshot.val() : {};
     systemUsers = Object.entries(remoteUsers || {})
         .filter(([uid, profile]) => profile && !/^\d+$/.test(uid))
@@ -4562,7 +4571,7 @@ async function handleLogin(event) {
 }
 
 function handlePasswordReset() {
-    showAppMessage('لا تتوفر إعادة تعيين كلمة المرور من شاشة الدخول. بعد تسجيل الدخول استخدم «تغيير كلمة المرور».');
+    showAppMessage('إذا نسيت كلمة المرور، تواصل مع مالك النظام ليعيد تعيينها. لا تُرسل كلمة المرور عبر المحادثات العامة.');
 }
 
 async function handleLogout() {
@@ -5008,6 +5017,14 @@ function writeUserAuditLog(action, targetUsername, details = {}) {
 function loadLocalDB() {
     const cachedData = getLocalSystemCache();
     if (cachedData) applyRemoteSystemData(cachedData);
+    if (!navigator.onLine) {
+        showFirebaseSyncStatus(
+            cachedData
+                ? 'أنت غير متصل. تُعرض آخر نسخة محلية وستتم المزامنة عند عودة الاتصال.'
+                : 'أنت غير متصل ولا توجد نسخة محلية من بيانات النظام.',
+            'info'
+        );
+    }
     refreshUI();
     checkAutoDownloadFromUrl();
     if (!internalSessionToken || currentFirebaseAccess?.enabled !== true) return;

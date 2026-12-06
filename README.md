@@ -2,65 +2,88 @@
 
 ## تشغيل النظام
 
-`index.html` هي واجهة التطبيق المنشورة على GitHub Pages. يسجل المستخدم الدخول باسم المستخدم وكلمة المرور عبر Cloud Function باسم `systemApi`، من دون Firebase Authentication. تُخزّن كلمات المرور في Realtime Database كـ hashes باستخدام scrypt. تُقرأ بيانات `/system/current` وتُكتب وتُزامن لحظياً عبر بث من الخدمة الخلفية.
+`index.html` هي واجهة التطبيق المنشورة على GitHub Pages. يسجل المستخدم الدخول باسم المستخدم وكلمة المرور؛ وتستخدم الواجهة Firebase Authentication داخلياً عبر بريد اصطناعي مشتق من اسم المستخدم، لذلك لا يحتاج المستخدم إلى إدخال بريد إلكتروني. تُحفظ بيانات العمل في Realtime Database وتُزامن فورياً عند الاتصال.
 
-لا يحفظ التطبيق الجلسة أو بيانات العمل في تخزين المتصفح. تنتهي الجلسة بعد 12 ساعة، ويلزم تسجيل الدخول مجدداً بعد إعادة تحميل الصفحة. لا تُحفظ التعديلات عند انقطاع الإنترنت.
+تُخزّن نسخة محلية من بيانات المستخدم وطابور الكتابات غير المتصلة في المتصفح. تُرسل الكتابات المؤجلة تلقائياً بعد عودة الاتصال. استخدم جهازاً موثوقاً، وسجّل الخروج بعد الانتهاء، ولا تستخدم أجهزة عامة أو مشتركة.
 
-## إعداد الخدمة والنشر
+## إعداد Firebase
 
-يتطلب backend Node.js 22 أو أحدث، وFirebase CLI، وصلاحية الوصول إلى مشروع Firebase الهدف، وتفعيل الفوترة لـ Cloud Functions وSecret Manager.
-
-1. سجّل الدخول إلى Firebase CLI وتأكد أن المشروع `system-1-3c69a` متاح:
+1. استخدم مشروع Firebase `system-1-3c69a`، وفعّل موفّر **Email/Password** في Firebase Authentication، وأنشئ Realtime Database.
+2. أضف نطاق GitHub Pages إلى نطاقات Firebase Authentication المسموح بها، ثم تحقق أن `assets/js/firebase-config.js` يشير إلى إعدادات المشروع وقاعدة البيانات الصحيحة.
+3. تأكد أن لديك صلاحية على المشروع قبل أي استيراد أو نشر:
 
    ```powershell
    firebase login
    firebase projects:list
    ```
 
-2. انسخ **رابط Realtime Database الفعلي** من Firebase Console، ثم عيّنه في `functions/.env.system-1-3c69a`:
-
-   ```text
-   FIREBASE_DATABASE_URL=<Realtime Database URL from Firebase Console>
-   ```
-
-   هذا الملف محلي ومستثنى من Git. لا تخمّن الرابط من معرّف المشروع.
-
-3. أضف سراً قوياً للجلسات (32 بايت على الأقل) وانشر الخدمة:
-
-   ```powershell
-   firebase functions:secrets:set SYSTEM_SESSION_SECRET --project system-1-3c69a
-   firebase deploy --only functions:systemApi --project system-1-3c69a
-   ```
-
-   يسمح API افتراضياً بواجهة `https://wadi-bana.github.io`. أضف أي نطاقات أخرى إلى `SYSTEM_ALLOWED_ORIGINS` في ملف إعداد Functions قبل النشر.
-
-4. لاستيراد الحسابات من ملف التصدير، جهّز Application Default Credentials لمشروع الهدف، واضبط `FIREBASE_DATABASE_URL` في PowerShell على الرابط نفسه:
-
-   ```powershell
-   gcloud auth application-default login
-   $env:FIREBASE_DATABASE_URL = "<Realtime Database URL from Firebase Console>"
-   node scripts/import-internal-users.js "$HOME\Downloads\wadi-bina-f9a77-default-rtdb-export.json"
-   ```
-
-   ينفّذ الأمر معاينة فقط. بعد مراجعة عدد المستخدمين وأدوارهم، أعد تشغيله مع `--apply` وأدخل عبارة التأكيد المطلوبة. يستورد الملفات الشخصية والصلاحيات وكلمات المرور كـ hashes فقط، ويرفض الكتابة فوق حسابات موجودة. لا يطبع كلمات المرور.
-
-   كلمات المرور الحالية قصيرة ومعروفة؛ أبقيناها كما طُلب، لكن ينبغي تغييرها فوراً من الملف الشخصي إلى كلمات مرور قوية (12 حرفاً أو أكثر). لا تحفظ ملف التصدير أو كلمات المرور في Git.
-
-5. انشر قواعد Realtime Database التي تمنع اتصال المتصفح المباشر، ثم انشر صفحة GitHub Pages:
+4. ثبّت قواعد Realtime Database:
 
    ```powershell
    firebase deploy --only database --project system-1-3c69a
    ```
 
-   ينشر سير العمل `.github/workflows/static.yml` ملف `index.html` والشعار إلى GitHub Pages عند الدفع إلى فرع `main`.
+   القواعد تمنع الوصول غير المصرح به، وتطبّق الصلاحيات بحسب ملف المستخدم النشط ودوره. لا تفتح القراءة أو الكتابة العامة.
 
-## إدارة الحسابات
+## استيراد الحسابات الستة
 
-يستطيع المالك إدارة الحسابات وتعيين كلمات مرور جديدة من لوحة المستخدمين. الحد الأدنى لكلمات المرور الجديدة 12 حرفاً. عند نسيان كلمة المرور، يتواصل المستخدم مع المالك. إذا تعذّر على المالك تسجيل الدخول، يستطيع مسؤول موثوق إعادة تعيينها باستخدام `scripts/bootstrap-internal-owner.js` بعد تعيين `FIREBASE_DATABASE_URL` و`SYSTEM_OWNER_USERNAME` و`SYSTEM_OWNER_PASSWORD` كمتغيرات بيئة محلية.
+يتطلب الاستيراد Node.js و`npm` وFirebase Admin SDK المثبتة من ملفات الحزم. جهّز اعتماداً إدارياً للمشروع المستهدف عبر Application Default Credentials، مثلاً `gcloud auth application-default login`، وتأكد من اختيار المشروع الصحيح.
 
-## الأمان
+شغّل المعاينة أولاً بملف التصدير المحلي:
 
-- قواعد RTDB تمنع القراءة والكتابة من جميع عملاء المتصفح؛ يستخدم Cloud Function Admin SDK بعد التحقق من الجلسة والصلاحيات.
-- `/system/credentials` يحتوي hashes فقط، ولا تسمح القواعد للعملاء بقراءته أو كتابته.
-- لا تضع كلمات المرور أو `SYSTEM_SESSION_SECRET` أو مفاتيح حساب خدمة في الواجهة أو Git.
-- تغيير كلمات المرور القديمة إلى كلمات قوية ضروري؛ كلمات المرور القصيرة عرضة للتخمين حتى عند تخزينها كـ hashes.
+```powershell
+npm ci
+npm run import:users -- "$HOME\Downloads\wadi-bina-f9a77-default-rtdb-export.json"
+```
+
+تتحقق المعاينة من الحسابات الستة والأدوار والفروع ولا تكتب إلى Firebase أو تطبع كلمات المرور. بعد مراجعة الملخص، يمكن تنفيذ الاستيراد المقصود فقط:
+
+```powershell
+npm run import:users -- "$HOME\Downloads\wadi-bina-f9a77-default-rtdb-export.json" --apply
+```
+
+سيطلب الأمر كتابة `IMPORT-SIX-USERS` قبل إنشاء الحسابات وملفاتها في `/wadi_bina_system/users`. لا يستبدل حسابات موجودة. لا تنفّذ `--apply` قبل التأكد من المشروع والنسخة الاحتياطية وصلاحيات الحساب الإداري.
+
+تُستورد الأدوار والفروع بهذه المطابقة:
+
+| اسم المستخدم | الدور | الفرع |
+| --- | --- | --- |
+| محمود | محاسب فرع | جميع الفروع |
+| محمد | مدير فرع | فرع ابوظبي |
+| يوسف | مدير فرع | فرع اليمن |
+| خالد | مدير عام | جميع الفروع |
+| وليد السيد | مالك | جميع الفروع |
+| عبدالله | موظف | فرع اليمن |
+
+تظل كلمات المرور الحالية كما هي عند الاستيراد، لكنها قصيرة وضعيفة؛ غيّرها فوراً إلى كلمات مرور فريدة لا تقل عن 12 حرفاً. لا تضع ملف التصدير أو كلمات المرور أو مفاتيح حساب الخدمة في Git.
+
+## تغيير كلمة المرور أو استعادتها
+
+بعد تسجيل الدخول، يستطيع المستخدم تغيير كلمة مروره من ملفه الشخصي باستخدام كلمة المرور الحالية وكلمة مرور جديدة لا تقل عن 12 حرفاً. لا يمكن إرسال رابط استعادة بريد إلكتروني لأن حسابات الدخول لا تستخدم عناوين بريد يملكها المستخدمون؛ عند نسيان كلمة المرور، يتواصل المستخدم مع مالك النظام.
+
+يعيد المسؤول تعيين كلمة مرور الحساب من Firebase Admin بعد تهيئة ADC، باستخدام اسم المستخدم وكلمة مرور مؤقتة جديدة عبر متغيرات البيئة:
+
+```powershell
+$env:RESET_USER_USERNAME = Read-Host "اسم المستخدم"
+$securePassword = Read-Host "كلمة مرور جديدة (12 حرفاً على الأقل)" -AsSecureString
+$passwordPointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($securePassword)
+try {
+    $env:RESET_USER_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($passwordPointer)
+    npm run reset:user-password
+} finally {
+    Remove-Item Env:\RESET_USER_USERNAME, Env:\RESET_USER_PASSWORD -ErrorAction SilentlyContinue
+    [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($passwordPointer)
+}
+```
+
+لا تحفظ كلمة المرور في ملف أو سجل أوامر مشترك. يغيّر المستخدم كلمة المرور المؤقتة بعد تسجيل الدخول.
+
+## GitHub Pages
+
+ينشر `.github/workflows/static.yml` الملفات اللازمة للموقع فقط: `index.html` وملف إعداد Firebase والشعار. لا يرفع ملف التصدير أو بقية ملفات المستودع. ادفع التغيير إلى فرع النشر المعرّف في إعداد Pages لتشغيل سير العمل.
+
+## ملاحظات تشغيلية
+
+- تسجيل الدخول يعتمد Firebase Authentication؛ لا توجد خدمة `systemApi` أو Cloud Function للمصادقة.
+- بيانات العمل في `/wadi_bina_system/current`، وملفات المستخدمين في `/wadi_bina_system/users`.
+- إذا لم يظهر المشروع `system-1-3c69a` في `firebase projects:list` أو تعذر الوصول إلى Realtime Database، اطلب من مالك المشروع منح الحساب صلاحية مناسبة قبل الاستيراد أو النشر.
