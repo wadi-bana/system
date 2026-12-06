@@ -29,6 +29,31 @@
 
 يتطلب الاستيراد Node.js و`npm` وFirebase Admin SDK المثبتة من ملفات الحزم. جهّز اعتماداً إدارياً للمشروع المستهدف عبر Application Default Credentials، مثلاً `gcloud auth application-default login`، وتأكد من اختيار المشروع الصحيح.
 
+## إنشاء حساب المالك الأول
+
+يستخدم الأمر Firebase Admin SDK من جهة Node.js فقط، ولا تُضمّن مفتاح حساب الخدمة في ملفات الواجهة. جهّز Application Default Credentials للحساب الذي يملك صلاحية إدارة Firebase:
+
+```powershell
+gcloud auth application-default login
+```
+
+يمكن بدلاً من ذلك تعيين `GOOGLE_APPLICATION_CREDENTIALS` إلى مسار ملف حساب الخدمة على جهازك؛ لا تضف الملف إلى المستودع. ثم أنشئ الحساب الأول، بشرط ألا يحتوي `/wadi_bina_system/users` على أي ملفات مستخدمين:
+
+```powershell
+$env:BOOTSTRAP_ADMIN_USERNAME = Read-Host "اسم مستخدم المالك"
+$securePassword = Read-Host "كلمة مرور المالك (12 حرفاً على الأقل)" -AsSecureString
+$passwordPointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($securePassword)
+try {
+    $env:BOOTSTRAP_ADMIN_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($passwordPointer)
+    npm run bootstrap:admin
+} finally {
+    Remove-Item Env:\BOOTSTRAP_ADMIN_USERNAME, Env:\BOOTSTRAP_ADMIN_PASSWORD -ErrorAction SilentlyContinue
+    [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($passwordPointer)
+}
+```
+
+يرفض الأمر إنشاء مالك إذا كانت هناك ملفات مستخدمين بالفعل. لا تحفظ كلمة المرور أو ملف حساب الخدمة في Git.
+
 شغّل المعاينة أولاً بملف التصدير المحلي:
 
 ```powershell

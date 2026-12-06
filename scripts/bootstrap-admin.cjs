@@ -22,10 +22,6 @@ async function main() {
       "Set BOOTSTRAP_ADMIN_USERNAME and a BOOTSTRAP_ADMIN_PASSWORD of at least 6 characters."
     );
   }
-  if (!process.env.GOOGLE_APPLICATION_CREDENTIALS) {
-    throw new Error("Set GOOGLE_APPLICATION_CREDENTIALS to a service-account JSON file.");
-  }
-
   const app = initializeApp({
     credential: applicationDefault(),
     projectId: PROJECT_ID,
