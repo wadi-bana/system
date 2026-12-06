@@ -1739,6 +1739,18 @@
                 <p id="headSub" class="text-[11px] text-zinc-400">النظام الموحد الشامل</p>
             </div>
         </div>
+        <div id="databaseBackupActions" class="absolute left-3 top-2.5 flex items-center gap-1.5 no-print">
+            <button type="button" onclick="exportDatabaseBackup()" title="نسخ احتياطي للبيانات"
+                class="h-8 rounded-lg border border-gold/40 bg-zinc-900/95 px-2.5 text-[10px] font-bold text-gold shadow hover:bg-gold/15">
+                <i class="fa-solid fa-download ml-1"></i><span>نسخ احتياطي</span>
+            </button>
+            <button type="button" onclick="document.getElementById('databaseRestoreInput').click()" title="استعادة بيانات النسخة الاحتياطية"
+                class="h-8 rounded-lg border border-zinc-700 bg-zinc-900/95 px-2.5 text-[10px] font-bold text-zinc-200 shadow hover:border-gold/60 hover:text-gold">
+                <i class="fa-solid fa-upload ml-1"></i><span>استعادة</span>
+            </button>
+            <input id="databaseRestoreInput" type="file" accept=".json,application/json"
+                onchange="restoreDatabaseBackup(event)" class="hidden">
+        </div>
     </header>
 
     <!-- SIDEBAR NAVIGATION & MAIN WRAPPER -->
@@ -5559,7 +5571,7 @@ function refreshUI() {
     if (currentTab === 'profile') loadPersonalProfile();
 }
 
-const CARGO_DELIVERY_STATUSES = ['جديد', 'تم الشحن', 'في مكتب عدن', 'في مكتب عجمان', 'في مكتب بني ياس'];
+const CARGO_DELIVERY_STATUSES = ['جديد', 'تم الشحن', 'في مكتب عدن', 'في مكتب عجمان', 'في مكتب بني ياس', 'تم التسليم'];
 
 function invoiceManagementText(key) {
     return translations[currentLang]?.[key] || translations.ar[key] || key;
@@ -10099,10 +10111,44 @@ function showQrActions(type, record) {
     if (!container || !details || !buttons) return;
 
     container.classList.remove('hidden');
-    details.textContent =
-        type === 'ticket' ? `تذكرة #${record.id} — ${record.name || 'راكب'}` :
-        type === 'cargo' ? `فاتورة شحن #${record.id} — ${record.sender || 'مرسل'} ➔ ${record.receiver || 'مستلم'}` :
-        `فاتورة حساب آجل #${record.id} — ${record.customerName || 'عميل'}`;
+    if (type === 'ticket') {
+        const paid = String(record.payMethod || '').trim() === 'مدفوع';
+        details.innerHTML =
+            `<div class="rounded-lg border border-zinc-700 bg-zinc-950 p-3 text-right">` +
+            `<div class="mb-2 flex items-center justify-between gap-2"><strong class="text-gold">تذكرة سفر #${escapeUserTableValue(record.id)}</strong>` +
+            `<span class="${paid ? 'text-emerald-300' : 'text-amber-300'}">${paid ? 'مدفوع' : 'غير مدفوع'}</span></div>` +
+            `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-xs text-zinc-300">` +
+            `<span>الراكب: <strong>${escapeUserTableValue(record.name || '-')}</strong></span>` +
+            `<span>الهاتف: <strong>${escapeUserTableValue(record.phone || '-')}</strong></span>` +
+            `<span>المسار: <strong>${escapeUserTableValue(record.origin || '-')} ← ${escapeUserTableValue(record.destination || '-')}</strong></span>` +
+            `<span>التاريخ: <strong>${escapeUserTableValue(record.date || '-')}</strong></span>` +
+            `</div></div>`;
+    } else if (type === 'cargo') {
+        const paid = String(record.paymentStatus || '').trim() === 'مدفوع';
+        details.innerHTML =
+            `<div class="rounded-lg border border-zinc-700 bg-zinc-950 p-3 text-right">` +
+            `<div class="mb-2 flex items-center justify-between gap-2"><strong class="text-gold">فاتورة شحن #${escapeUserTableValue(record.id)}</strong>` +
+            `<span class="${paid ? 'text-emerald-300' : 'text-amber-300'}">${escapeUserTableValue(record.paymentStatus || 'غير مدفوع')}</span></div>` +
+            `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-xs text-zinc-300">` +
+            `<span>المرسل: <strong>${escapeUserTableValue(record.sender || '-')}</strong></span>` +
+            `<span>المستلم: <strong>${escapeUserTableValue(record.receiver || '-')}</strong></span>` +
+            `<span>الهاتف: <strong>${escapeUserTableValue(record.receiverPhone || record.senderPhone || '-')}</strong></span>` +
+            `<span>الإجمالي: <strong>${escapeUserTableValue(record.grandTotal ?? '-')} AED</strong></span>` +
+            `<span class="sm:col-span-2">العنوان: <strong>${escapeUserTableValue(record.receiverAddress || record.senderAddress || '-')}</strong></span>` +
+            `</div></div>`;
+    } else {
+        const remaining = Number(record.remaining) || 0;
+        details.innerHTML =
+            `<div class="rounded-lg border border-zinc-700 bg-zinc-950 p-3 text-right">` +
+            `<div class="mb-2 flex items-center justify-between gap-2"><strong class="text-gold">فاتورة حساب آجل #${escapeUserTableValue(record.id)}</strong>` +
+            `<span class="${remaining <= 0 ? 'text-emerald-300' : 'text-amber-300'}">${remaining <= 0 ? 'مدفوع بالكامل' : 'غير مدفوع'}</span></div>` +
+            `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-xs text-zinc-300">` +
+            `<span>العميل: <strong>${escapeUserTableValue(record.customerName || '-')}</strong></span>` +
+            `<span>الهاتف: <strong>${escapeUserTableValue(record.phone || '-')}</strong></span>` +
+            `<span>الإجمالي: <strong>${escapeUserTableValue(record.subTotal ?? '-')} AED</strong></span>` +
+            `<span>المتبقي: <strong>${escapeUserTableValue(remaining)} AED</strong></span>` +
+            `</div></div>`;
+    }
     buttons.replaceChildren();
 
     if (type === 'ticket') {
@@ -10119,6 +10165,32 @@ function showQrActions(type, record) {
         checkButton.onclick = () => confirmTicketCheckIn(record.id);
         buttons.appendChild(checkButton);
     }
+
+    if (type === 'cargo') {
+        const received = record.deliveryStatus === 'تم التسليم';
+        const receiveButton = document.createElement('button');
+        receiveButton.type = 'button';
+        receiveButton.className = received
+            ? 'rounded-lg bg-zinc-700 px-4 py-2 text-xs font-bold text-zinc-300'
+            : 'rounded-lg bg-sky-600 px-4 py-2 text-xs font-black text-white';
+        receiveButton.disabled = received;
+        receiveButton.innerHTML = received
+            ? '<i class="fa-solid fa-box-open ml-1"></i> تم تأكيد الاستلام'
+            : '<i class="fa-solid fa-box-open ml-1"></i> تأكيد الاستلام';
+        receiveButton.onclick = () => confirmCargoQrReceipt(record.id);
+        buttons.appendChild(receiveButton);
+    }
+
+    const previewButton = document.createElement('button');
+    previewButton.type = 'button';
+    previewButton.className = 'rounded-lg border border-zinc-600 bg-zinc-800 px-4 py-2 text-xs font-bold text-zinc-200';
+    previewButton.innerHTML = '<i class="fa-solid fa-eye ml-1"></i> عرض الفاتورة كاملة';
+    previewButton.onclick = () => {
+        if (type === 'ticket') previewTicketImage(record.id);
+        if (type === 'cargo') previewCargoImage(record.id);
+        if (type === 'debt') previewDebtInvoice(record.id);
+    };
+    buttons.appendChild(previewButton);
 
     if (canModifyFinancialsOrAccounts()) {
         let isPaid = false;
@@ -10296,6 +10368,26 @@ function confirmTicketCheckIn(ticketId) {
     setTicketCheckInMessage(`تم تأكيد صعود التذكرة ${ticket.id} — حالة السداد: ${paymentText}.`, 'success');
     showQrActions('ticket', ticket);
     renderTicketCheckIns();
+}
+
+function confirmCargoQrReceipt(cargoId) {
+    if (!activeQrRecord || activeQrRecord.type !== 'cargo' || String(activeQrRecord.id) !== String(cargoId)) return;
+    const cargo = (db.cargo || []).find(item => String(item.id) === String(cargoId));
+    if (!cargo) return;
+    if (cargo.deliveryStatus === 'تم التسليم') {
+        setTicketCheckInMessage(`سبق تأكيد استلام فاتورة الشحن رقم ${cargo.id}.`, 'error');
+        showQrActions('cargo', cargo);
+        return;
+    }
+    cargo.deliveryStatus = 'تم التسليم';
+    const now = getFormattedDateTime();
+    const user = getCurrentUserName();
+    if (!Array.isArray(cargo.auditLog)) cargo.auditLog = [];
+    cargo.auditLog.push({ action: 'تأكيد استلام الشحنة من QR', user, time: now });
+    saveDB();
+    if (typeof renderInvoiceManagement === 'function') renderInvoiceManagement();
+    setTicketCheckInMessage(`تم تأكيد استلام فاتورة الشحن #${cargo.id}.`, 'success');
+    showQrActions('cargo', cargo);
 }
 
 function updateQrPaymentStatus(type, recordId, shouldBePaid) {
@@ -10511,7 +10603,7 @@ Object.assign(window, {
     handleSaveVoucher, handleSaveDebtInvoice,
     handleSaveUser, editUser, deleteUser, toggleUserActive, resetUserForm, changeCurrentPassword,
     previewTicketImage, previewCargoImage, previewDebtInvoice, openManifestModal, openCargoManifestModal,
-    generateTicketQr, startTicketScanner, stopTicketScanner, handleTicketCheckIn, confirmTicketCheckIn,
+    generateTicketQr, startTicketScanner, stopTicketScanner, handleTicketCheckIn, confirmTicketCheckIn, confirmCargoQrReceipt,
     updateQrPaymentStatus, renderTicketCheckIns, printTicketQr,
     renderPassengerManifestTable, renderCargoManifestTable, printManifestPassenger, printManifestCargo,
     printDocumentA5, printDocumentLandscape,
