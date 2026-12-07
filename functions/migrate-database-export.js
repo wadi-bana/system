@@ -38,20 +38,25 @@ function mapLegacyRole(value) {
     const knownRoles = {
         owner: 'owner',
         gm: 'gm',
+        general_manager: 'general_manager',
         chief_accountant: 'chief_accountant',
         branch_manager_accountant: 'branch_manager_accountant',
         branch_manager: 'branch_manager',
         branch_accountant: 'branch_accountant',
-        employee: 'employee'
+        accountant: 'accountant',
+        employee: 'employee',
+        driver: 'driver'
     };
     if (knownRoles[role]) return knownRoles[role];
     if (role.includes('مالك')) return 'owner';
     if (role.includes('مدير عام')) return 'gm';
     if (role.includes('مدير فرع') && role.includes('محاسب')) return 'branch_manager_accountant';
     if (role.includes('مدير فرع')) return 'branch_manager';
-    if (role.includes('محاسب الفرع')) return 'branch_accountant';
-    if (role.includes('محاسب')) return 'chief_accountant';
+    if (role.includes('محاسب الفرع') || role.includes('محاسب فرع')) return 'branch_accountant';
+    if (role.includes('محاسب رئيسي')) return 'chief_accountant';
+    if (role.includes('محاسب')) return 'accountant';
     if (role.includes('موظف')) return 'employee';
+    if (role.includes('سائق')) return 'driver';
     throw new Error('Legacy user has an unsupported role; no migration was applied.');
 }
 
