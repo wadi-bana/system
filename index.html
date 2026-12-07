@@ -1149,6 +1149,17 @@
             </div>
             <form onsubmit="handleLogin(event)" class="space-y-3">
                 <div>
+                    <label id="loginBranchLbl" for="loginBranch" class="mb-1 block text-xs font-bold text-zinc-300">الفرع</label>
+                    <select id="loginBranch" required
+                        class="w-full rounded-xl border border-zinc-700 bg-zinc-900 p-3 text-sm text-zinc-100">
+                        <option id="loginBranchPlaceholder" value="" selected disabled>اختر الفرع</option>
+                        <option id="loginBranchYemen" value="yemen">فرع اليمن</option>
+                        <option id="loginBranchAjman" value="ajman">فرع عجمان</option>
+                        <option id="loginBranchBaniyas" value="abudhabi">فرع بني ياس</option>
+                        <option id="loginBranchOman" value="muscat">فرع عمان</option>
+                    </select>
+                </div>
+                <div>
                     <label id="lgUserLbl" for="loginUser" class="mb-1 block text-xs font-bold text-zinc-300">اسم المستخدم</label>
                     <input id="loginUser" type="text" autocomplete="username" required
                         class="w-full rounded-xl border border-zinc-700 bg-zinc-900 p-3 text-sm text-zinc-100">
@@ -4526,9 +4537,45 @@ const BRANCH_CODES = {
     'جميع الفروع': 'all',
     'فرع عجمان': 'ajman',
     'فرع ابوظبي': 'abudhabi',
+    'فرع بني ياس': 'abudhabi',
     'فرع اليمن': 'yemen',
     'فرع عمان': 'muscat'
 };
+const LOGIN_BRANCH_STORAGE_KEY = 'wadi_bina_login_branch';
+
+function applyLoginBranch(profile, selectedBranchCode) {
+    const assignedBranchCode = getAssignedBranchCode(profile);
+    const canChooseAnyBranch = assignedBranchCode === 'all'
+        || userHasAnyRole(profile, ['مالك', 'مدير عام']);
+
+    if (!['yemen', 'ajman', 'abudhabi', 'muscat'].includes(selectedBranchCode)) {
+        throw new Error('يرجى اختيار فرع صالح قبل تسجيل الدخول.');
+    }
+    if (!canChooseAnyBranch && assignedBranchCode !== selectedBranchCode) {
+        throw new Error('الفرع المختار لا يطابق الفرع المعيّن لحسابك.');
+    }
+
+    return {
+        ...profile,
+        branch: BRANCH_LABELS[selectedBranchCode],
+        branchId: assignedBranchCode === 'all'
+            ? 'all'
+            : (profile.branchId || selectedBranchCode)
+    };
+}
+
+function getAssignedBranchCode(profile) {
+    return BRANCH_LABELS[profile.branchId]
+        ? profile.branchId
+        : BRANCH_CODES[profile.branch];
+}
+
+function getDefaultLoginBranchCode(profile) {
+    const assignedBranchCode = getAssignedBranchCode(profile);
+    return ['yemen', 'ajman', 'abudhabi', 'muscat'].includes(assignedBranchCode)
+        ? assignedBranchCode
+        : 'ajman';
+}
 
 function getUserRoles(profile) {
     if (!profile) return [];
@@ -4657,6 +4704,12 @@ const translations = {
         dashboardUserContext: 'تظهر هنا مؤشرات العمل المناسبة لحسابك.',
         lgTitle: 'تسجيل الدخول للنظام الموحد',
         lgSub: 'أدخل بيانات الحساب المعتمدة للوصول للوحة التحكم',
+        loginBranchLbl: 'الفرع',
+        loginBranchPlaceholder: 'اختر الفرع',
+        loginBranchYemen: 'فرع اليمن',
+        loginBranchAjman: 'فرع عجمان',
+        loginBranchBaniyas: 'فرع بني ياس',
+        loginBranchOman: 'فرع عمان',
         lgUserLbl: 'اسم المستخدم', loginUser: 'اسم المستخدم', lgPassLbl: 'كلمة المرور', lgBtn: 'دخول النظام',
         forgotPasswordBtn: 'نسيت كلمة المرور؟',
         headTitle: 'شركة وادي بناء للنقل الدولي', headSub: 'النظام الموحد الشامل',
@@ -4719,6 +4772,12 @@ const translations = {
         dashboardUserContext: 'Your dashboard shows metrics relevant to your account.',
         lgTitle: 'Unified System Login',
         lgSub: 'Enter approved credentials to access the control panel',
+        loginBranchLbl: 'Branch',
+        loginBranchPlaceholder: 'Select a branch',
+        loginBranchYemen: 'Yemen Branch',
+        loginBranchAjman: 'Ajman Branch',
+        loginBranchBaniyas: 'Bani Yas Branch',
+        loginBranchOman: 'Oman Branch',
         lgUserLbl: 'Username', loginUser: 'Username', lgPassLbl: 'Password', lgBtn: 'Login',
         forgotPasswordBtn: 'Forgot password?',
         headTitle: 'Wadi Bina Overland Transport', headSub: 'Comprehensive Unified System',
@@ -4964,7 +5023,11 @@ async function activateAuthenticatedUser(profile, access) {
         throw new Error('الحساب غير مفعّل. تواصل مع مسؤول النظام.');
     }
 
-    currentUser = { ...profile };
+    const savedBranch = sessionStorage.getItem(LOGIN_BRANCH_STORAGE_KEY);
+    currentUser = applyLoginBranch(
+        profile,
+        savedBranch || getDefaultLoginBranchCode(profile)
+    );
     activeAuthUid = profile.uid;
     internalSessionToken = profile.uid;
     currentFirebaseAccess = access;
@@ -4988,6 +5051,7 @@ function clearAuthenticatedUser() {
     unsubscribeSystemData?.();
     unsubscribeSystemData = null;
     currentUser = null;
+    sessionStorage.removeItem(LOGIN_BRANCH_STORAGE_KEY);
     activeAuthUid = null;
     currentFirebaseAccess = null;
     lastRemoteSystemData = null;
@@ -5004,6 +5068,7 @@ function clearAuthenticatedUser() {
 
 async function handleLogin(event) {
     event?.preventDefault();
+    const selectedBranchCode = document.getElementById('loginBranch').value;
     const username = document.getElementById('loginUser').value.trim();
     const passwordInput = document.getElementById('loginPass');
     const password = passwordInput.value;
@@ -5011,6 +5076,10 @@ async function handleLogin(event) {
     submitButton.disabled = true;
     document.getElementById('appMessage')?.classList.add('hidden');
     try {
+        if (!selectedBranchCode) {
+            throw new Error('يرجى اختيار الفرع قبل تسجيل الدخول.');
+        }
+        sessionStorage.setItem(LOGIN_BRANCH_STORAGE_KEY, selectedBranchCode);
         await signInWithUsername(username, password);
         passwordInput.value = '';
     } catch (error) {
@@ -11800,7 +11869,18 @@ function initializeFirebaseAuthentication() {
                         });
                         return;
                     }
-                    currentUser = normalizeUserProfile(profileSnapshot.val(), user.uid);
+                    try {
+                        const profile = normalizeUserProfile(profileSnapshot.val(), user.uid);
+                        const selectedBranch = sessionStorage.getItem(LOGIN_BRANCH_STORAGE_KEY)
+                            || getDefaultLoginBranchCode(profile);
+                        currentUser = applyLoginBranch(profile, selectedBranch);
+                    } catch (error) {
+                        showAppMessage(error.message || 'تعذر التحقق من فرع الحساب.');
+                        signOutCurrentUser().catch(signOutError => {
+                            console.error('Failed to sign out after a branch authorization error:', signOutError);
+                        });
+                        return;
+                    }
                     saveLocalProfileCache(currentUser);
                     currentFirebaseAccess = getAccessForProfile(currentUser);
                     const index = systemUsers.findIndex(item => item.uid === user.uid);
