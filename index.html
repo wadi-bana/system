@@ -1135,15 +1135,23 @@
                 </div>
 
                 <div
-                    class="flex justify-between items-center bg-slate-50 p-2.5 rounded-lg border border-slate-200 text-xs font-black mb-4">
-                    <div class="flex items-center gap-2">
-                        <span id="lblPrTotal" class="text-indigo-900">إجمالي المبلغ:</span>
-                        <span id="imgTktFare" class="text-amber-600 text-sm">0 AED</span>
+                    class="bg-slate-50 p-2.5 rounded-lg border border-slate-200 text-xs font-black mb-4">
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center gap-2">
+                            <span id="lblPrTotal" class="text-indigo-900">إجمالي المبلغ:</span>
+                            <span id="imgTktFare" class="text-amber-600 text-sm">0 AED</span>
+                        </div>
+                        <div class="text-[11px]">
+                            <span id="lblPrPayStatus" class="text-slate-500 font-normal ml-1">حالة السداد:</span>
+                            <span id="imgTktPayStatus"
+                                class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold">مدفوع</span>
+                        </div>
                     </div>
-                    <div class="text-[11px]">
-                        <span id="lblPrPayStatus" class="text-slate-500 font-normal ml-1">حالة السداد:</span>
-                        <span id="imgTktPayStatus"
-                            class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold">مدفوع</span>
+                    <div class="mt-2 border-t border-slate-200 pt-2 text-[10px] font-normal text-slate-600">
+                        وسيلة الدفع: <span id="imgTktPaymentMethod" class="font-bold"></span>
+                        <span class="mx-1">|</span> تاريخ الدفع: <span id="imgTktPaymentDate" class="font-bold"></span>
+                        <span class="mx-1">|</span> مرجع الدفع: <span id="imgTktPaymentReference" class="font-bold"></span>
+                        <span class="mx-1">|</span> رقم العملية: <span id="imgTktCardWithdrawalNo" class="font-bold"></span>
                     </div>
                 </div>
 
@@ -1263,15 +1271,23 @@
                 </table>
 
                 <div
-                    class="flex justify-between items-center bg-slate-50 p-2.5 rounded-lg border border-slate-200 text-xs font-black mb-4">
-                    <div class="flex items-center gap-2">
-                        <span id="lblGrandTotal" class="text-indigo-900">الإجمالي النهائي:</span>
-                        <span id="imgCargoGrandTotal" class="text-amber-600 text-sm">0 AED</span>
+                    class="bg-slate-50 p-2.5 rounded-lg border border-slate-200 text-xs font-black mb-4">
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center gap-2">
+                            <span id="lblGrandTotal" class="text-indigo-900">الإجمالي النهائي:</span>
+                            <span id="imgCargoGrandTotal" class="text-amber-600 text-sm">0 AED</span>
+                        </div>
+                        <div class="text-[11px]">
+                            <span id="lblPayStatusInv" class="text-slate-500 font-normal ml-1">حالة السداد:</span>
+                            <span id="imgCargoPayStatus"
+                                class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 font-bold">مدفوع</span>
+                        </div>
                     </div>
-                    <div class="text-[11px]">
-                        <span id="lblPayStatusInv" class="text-slate-500 font-normal ml-1">حالة السداد:</span>
-                        <span id="imgCargoPayStatus"
-                            class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 font-bold">مدفوع</span>
+                    <div class="mt-2 border-t border-slate-200 pt-2 text-[10px] font-normal text-slate-600">
+                        وسيلة الدفع: <span id="imgCargoPaymentMethod" class="font-bold"></span>
+                        <span class="mx-1">|</span> تاريخ الدفع: <span id="imgCargoPaymentDate" class="font-bold"></span>
+                        <span class="mx-1">|</span> مرجع الدفع: <span id="imgCargoPaymentReference" class="font-bold"></span>
+                        <span class="mx-1">|</span> رقم العملية: <span id="imgCargoCardWithdrawalNo" class="font-bold"></span>
                     </div>
                 </div>
 
@@ -1848,10 +1864,10 @@
                     class="tab-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-bold transition bg-zinc-800/80 text-zinc-300 hover:text-gold hover:bg-zinc-800 text-right">
                     <i class="fa-solid fa-passport text-base w-5 text-center"></i> <span>تأشيرات العبور</span>
                 </button>
-                <button onclick="switchTab('barcode'); if(typeof renderTicketCheckIns === 'function') renderTicketCheckIns(); if(window.innerWidth < 1024) toggleSidebar();"
+                <button onclick="switchTab('barcode'); if(window.innerWidth < 1024) toggleSidebar();"
                     id="tab-barcode"
                     class="tab-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-bold transition bg-zinc-800/80 text-zinc-300 hover:text-gold hover:bg-zinc-800 text-right">
-                    <i class="fa-solid fa-qrcode text-base w-5 text-center"></i> <span id="lblBarcodeNav">رمز QR والتحقق من الصعود</span>
+                    <i class="fa-solid fa-qrcode text-base w-5 text-center"></i> <span id="lblBarcodeNav">التحقق من رمز QR</span>
                 </button>
                 <button onclick="switchTab('salaries'); if(window.innerWidth < 1024) toggleSidebar();" id="tab-salaries"
                     class="tab-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-bold transition bg-zinc-800/80 text-zinc-300 hover:text-gold hover:bg-zinc-800 text-right">
@@ -2015,6 +2031,7 @@
                                 class="w-full bg-darkbg border border-zinc-700 text-gold rounded-xl px-3 py-2 outline-none font-bold">
                                 <option value="all">كل حالات السداد</option>
                                 <option value="مدفوع">مدفوع بالكامل</option>
+                                <option value="غير مدفوع">غير مدفوع / ذمم الوكيل</option>
                                 <option value="الدفع عند الباص">الدفع عند الباص / آجل</option>
                                 <option value="أجل بالامارات">أجل بالامارات</option>
                                 <option value="الدفع باليمن">الدفع باليمن</option>
@@ -2528,7 +2545,7 @@
                                     </div>
                                 </div>
 
-                                <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                                <div class="grid grid-cols-1 sm:grid-cols-5 gap-4">
                                     <div>
                                         <label class="block text-xs text-gold mb-1 font-bold">تاريخ الرحلة (تقويم
                                             منسدل)</label>
@@ -2559,6 +2576,21 @@
                                             class="w-full bg-darkbg border border-gold font-bold text-gold rounded-xl px-3 py-2 text-xs outline-none"
                                             value="350">
                                     </div>
+                                    <fieldset class="sm:col-span-1">
+                                        <legend class="block text-xs text-gold mb-1 font-bold">طريقة الدفع *</legend>
+                                        <div class="grid grid-cols-2 gap-1 text-[10px] text-zinc-200">
+                                            <label class="flex items-center gap-1"><input type="radio" name="passPaymentMethod" value="cash" checked onchange="togglePaymentDetails('pass')" class="accent-amber-400"> نقدي</label>
+                                            <label class="flex items-center gap-1"><input type="radio" name="passPaymentMethod" value="card" onchange="togglePaymentDetails('pass')" class="accent-amber-400"> بطاقة</label>
+                                            <label class="flex items-center gap-1"><input type="radio" name="passPaymentMethod" value="bank_transfer" onchange="togglePaymentDetails('pass')" class="accent-amber-400"> تحويل بنكي</label>
+                                            <label class="flex items-center gap-1"><input type="radio" name="passPaymentMethod" value="agent" onchange="togglePaymentDetails('pass')" class="accent-amber-400"> دفع عند الوكيل</label>
+                                        </div>
+                                    </fieldset>
+                                </div>
+                                <div id="passPaymentDetails" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <input type="text" id="passPaymentReference" placeholder="الرقم المرجعي"
+                                        class="bg-darkbg border border-zinc-700 rounded-xl px-3 py-2 text-xs text-zinc-200">
+                                    <input type="text" id="passCardWithdrawalNo" placeholder="رقم فاتورة السحب بالبطاقة"
+                                        class="hidden bg-darkbg border border-zinc-700 rounded-xl px-3 py-2 text-xs text-zinc-200">
                                 </div>
 
                                 <div class="bg-darkbg p-3.5 rounded-xl border border-zinc-800 space-y-3">
@@ -2582,7 +2614,7 @@
                                     <div id="extraPassengersRows" class="space-y-2"></div>
                                 </div>
 
-                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div>
                                         <label class="block text-xs text-gold mb-1 font-bold">مكان الانطلاق *</label>
                                         <select id="passOrigin" onchange="updateReportingTimeAutomatically()"
@@ -2611,15 +2643,6 @@
                                             <option value="بني ياس">بني ياس</option>
                                             <option value="عجمان">عجمان</option>
                                             <option value="العين">العين</option>
-                                        </select>
-                                    </div>
-                                    <div>
-                                        <label class="block text-xs text-zinc-400 mb-1">حالة السداد *</label>
-                                        <select id="passPayMethod"
-                                            class="w-full bg-darkbg border border-zinc-800 rounded-xl px-2.5 py-2 text-xs text-zinc-200">
-                                            <option value="مدفوع">مدفوع</option>
-                                            <option value="الدفع عند الباص">الدفع عند الباص</option>
-                                            <option value="مؤجل باليمن">مؤجل باليمن</option>
                                         </select>
                                     </div>
                                 </div>
@@ -2732,7 +2755,7 @@
                         </h2>
                         <form id="cargoForm" onsubmit="handleSaveCargo(event)" class="space-y-4">
                             <input type="hidden" id="cargoEditId" value="">
-                            <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                                 <div>
                                     <label id="lblInvNo" class="block text-xs text-gold mb-1 font-bold">رقم الفاتورة
                                         *</label>
@@ -2752,17 +2775,6 @@
                                         (تقويم منسدل)</label>
                                     <input type="date" id="cargoDate" onchange="onCargoReceiptDateChanged()"
                                         class="w-full bg-darkbg border border-gold rounded-xl px-3 py-2 text-xs text-zinc-100 font-bold">
-                                </div>
-                                <div>
-                                    <label id="lblInvStatus" class="block text-xs text-zinc-400 mb-1">حالة السداد
-                                        *</label>
-                                    <select id="cargoPaymentStatus"
-                                        class="w-full bg-darkbg border border-zinc-800 rounded-xl px-3 py-2 text-xs text-zinc-200">
-                                        <option value="مدفوع">مدفوع</option>
-                                        <option value="أجل بالامارات">أجل بالامارات</option>
-                                        <option value="الدفع باليمن">الدفع باليمن</option>
-                                        <option value="مؤجل باليمن">مؤجل باليمن</option>
-                                    </select>
                                 </div>
                             </div>
 
@@ -2840,15 +2852,30 @@
                                     class="w-full bg-darkbg border border-zinc-700 rounded-xl px-3 py-2 text-xs text-zinc-200 outline-none">
                             </div>
 
-                            <div
-                                class="flex justify-between items-center gap-3 bg-zinc-900 p-4 rounded-xl border border-gold">
-                                <label id="lblTotalCalc" for="cargoManualTotal"
-                                    class="text-xs font-bold text-zinc-300">الإجمالي النهائي المحسوب للأصناف (قابل
-                                    للتعديل):</label>
-                                <div class="flex items-center gap-2">
-                                    <input type="number" id="cargoManualTotal" min="0" step="any" value="0" required
-                                        class="w-32 bg-darkbg border border-gold rounded-lg px-3 py-2 text-lg font-black text-gold text-center outline-none">
-                                    <span class="text-sm font-bold text-gold">AED</span>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-zinc-900 p-4 rounded-xl border border-gold">
+                                <div class="flex items-center justify-between gap-3">
+                                    <label id="lblTotalCalc" for="cargoManualTotal"
+                                        class="text-xs font-bold text-zinc-300">الإجمالي (درهم) *</label>
+                                    <div class="flex items-center gap-2">
+                                        <input type="number" id="cargoManualTotal" min="0" step="any" value="0" required
+                                            class="w-32 bg-darkbg border border-gold rounded-lg px-3 py-2 text-lg font-black text-gold text-center outline-none">
+                                        <span class="text-sm font-bold text-gold">AED</span>
+                                    </div>
+                                </div>
+                                <fieldset>
+                                    <legend class="block text-xs text-gold mb-1 font-bold">طريقة الدفع *</legend>
+                                    <div class="grid grid-cols-2 gap-2 text-xs text-zinc-200">
+                                        <label class="flex items-center gap-1"><input type="radio" name="cargoPaymentMethod" value="cash" checked onchange="togglePaymentDetails('cargo')" class="accent-amber-400"> نقدي</label>
+                                        <label class="flex items-center gap-1"><input type="radio" name="cargoPaymentMethod" value="card" onchange="togglePaymentDetails('cargo')" class="accent-amber-400"> بطاقة</label>
+                                        <label class="flex items-center gap-1"><input type="radio" name="cargoPaymentMethod" value="bank_transfer" onchange="togglePaymentDetails('cargo')" class="accent-amber-400"> تحويل بنكي</label>
+                                        <label class="flex items-center gap-1"><input type="radio" name="cargoPaymentMethod" value="agent" onchange="togglePaymentDetails('cargo')" class="accent-amber-400"> دفع عند الوكيل</label>
+                                    </div>
+                                </fieldset>
+                                <div id="cargoPaymentDetails" class="hidden md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <input type="text" id="cargoPaymentReference" placeholder="الرقم المرجعي"
+                                        class="bg-darkbg border border-zinc-700 rounded-xl px-3 py-2 text-xs text-zinc-200">
+                                    <input type="text" id="cargoCardWithdrawalNo" placeholder="رقم فاتورة السحب بالبطاقة"
+                                        class="hidden bg-darkbg border border-zinc-700 rounded-xl px-3 py-2 text-xs text-zinc-200">
                                 </div>
                             </div>
 
@@ -3031,6 +3058,7 @@
                                     class="w-full rounded-xl border border-zinc-700 bg-darkbg px-3 py-2.5 text-xs text-zinc-100 outline-none focus:border-gold">
                                     <option id="invoiceCargoPayAllOption" value="all">كل طرق الدفع</option>
                                     <option id="invoiceCargoPayPaidOption" value="مدفوع">مدفوع</option>
+                                    <option value="غير مدفوع">غير مدفوع / ذمم الوكيل</option>
                                     <option id="invoiceCargoPayEmiratesOption" value="أجل بالامارات">أجل بالامارات</option>
                                     <option id="invoiceCargoPayYemenOption" value="الدفع باليمن">الدفع باليمن</option>
                                     <option id="invoiceCargoPayDeferredOption" value="مؤجل باليمن">مؤجل باليمن</option>
@@ -3475,42 +3503,95 @@
                         </div>
                     </div>
 
-                    <!-- DAILY CASH REGISTER CLOSING & HANDOVER REPORT -->
+                    <!-- DAILY FINANCIAL REGISTER -->
                     <div class="bg-cardbg border border-bordergold p-5 rounded-2xl shadow-xl space-y-4">
                         <div class="flex justify-between items-center border-b border-zinc-800 pb-3 flex-wrap gap-2">
                             <h3 class="text-gold font-bold text-sm flex items-center gap-2">
                                 <i class="fa-solid fa-cash-register text-emerald-400"></i>
-                                <span>تقرير إغلاق الصندوق اليومي وتصفية الوردية (Daily Cash Handover)</span>
+                                <span>السجلات اليومية</span>
                             </h3>
                             <div class="flex items-center gap-2 flex-wrap">
                                 <input type="date" id="dailyCloseDate" onchange="renderDailyCashClosingReport()"
                                     class="bg-darkbg border border-gold text-gold text-xs px-3 py-1.5 rounded-xl font-bold outline-none">
+                                <button onclick="exportDailyClosingExcel()"
+                                    class="bg-emerald-700 hover:bg-emerald-600 text-white px-3 py-1.5 rounded-xl text-xs font-bold shadow"><i
+                                        class="fa-solid fa-file-excel ml-1"></i> Excel</button>
                                 <button onclick="exportDailyClosingPDF()"
                                     class="bg-red-600 hover:bg-red-500 text-white px-3 py-1.5 rounded-xl text-xs font-bold shadow"><i
-                                        class="fa-solid fa-file-pdf ml-1"></i> تصدير كشف الإغلاق PDF</button>
+                                        class="fa-solid fa-file-pdf ml-1"></i> PDF</button>
                             </div>
                         </div>
-                        <div id="dailyClosingCaptureArea"
-                            class="grid grid-cols-1 sm:grid-cols-5 gap-3 bg-darkbg p-4 rounded-xl border border-zinc-800 text-xs">
+                        <div id="dailyClosingCaptureArea" class="space-y-4 bg-darkbg p-4 rounded-xl border border-zinc-800 text-xs">
+                            <h4 class="text-center font-black text-zinc-100">السجل المالي اليومي — <span id="dcDateLabel"></span></h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                             <div class="bg-zinc-900 p-3 rounded-xl border border-zinc-800">
-                                <span class="text-zinc-400 block mb-1">تذاكر اليوم المدفوعة:</span>
-                                <strong id="dcTicketsPaid" class="text-emerald-400 text-base font-black">0 AED</strong>
+                                <span class="text-zinc-400 block mb-1">رصيد بداية اليوم — كاش:</span>
+                                <strong id="dcOpeningCash" class="text-zinc-200 text-base font-black">0 AED</strong>
                             </div>
                             <div class="bg-zinc-900 p-3 rounded-xl border border-zinc-800">
-                                <span class="text-zinc-400 block mb-1">شحن اليوم المدفوع:</span>
-                                <strong id="dcCargoPaid" class="text-indigo-400 text-base font-black">0 AED</strong>
+                                <span class="text-zinc-400 block mb-1">رصيد بداية اليوم — البنك:</span>
+                                <strong id="dcOpeningBank" class="text-zinc-200 text-base font-black">0 AED</strong>
                             </div>
                             <div class="bg-zinc-900 p-3 rounded-xl border border-zinc-800">
-                                <span class="text-zinc-400 block mb-1">تأشيرات وسندات قبض:</span>
-                                <strong id="dcOtherIn" class="text-amber-300 text-base font-black">0 AED</strong>
+                                <span class="text-zinc-400 block mb-1">الدخل اليومي:</span>
+                                <strong id="dcTotalIn" class="text-emerald-400 text-base font-black">0 AED</strong>
                             </div>
                             <div class="bg-zinc-900 p-3 rounded-xl border border-zinc-800">
-                                <span class="text-zinc-400 block mb-1">مصروفات وسندات صرف اليوم:</span>
+                                <span class="text-zinc-400 block mb-1">المنصرف اليومي:</span>
                                 <strong id="dcTotalOut" class="text-red-400 text-base font-black">0 AED</strong>
                             </div>
+                            <div class="bg-zinc-900 p-3 rounded-xl border border-zinc-800">
+                                <span class="text-zinc-400 block mb-1">الرصيد النهائي — كاش:</span>
+                                <strong id="dcCashBalance" class="text-gold text-base font-black">0 AED</strong>
+                            </div>
                             <div class="bg-zinc-900 p-3 rounded-xl border border-gold">
-                                <span class="text-gold font-bold block mb-1">صافي النقدية للتسليم اليوم:</span>
-                                <strong id="dcNetCash" class="text-gold text-base font-black">0 AED</strong>
+                                <span class="text-gold font-bold block mb-1">الرصيد النهائي — البنك:</span>
+                                <strong id="dcBankBalance" class="text-amber-300 text-base font-black">0 AED</strong>
+                            </div>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="custom-table min-w-[560px]">
+                                    <thead><tr><th>الحركة</th><th>رقم / بيان السجل</th><th>الحساب</th><th>المبلغ</th></tr></thead>
+                                    <tbody id="dailyCashLedger"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="space-y-4 no-print">
+                            <div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                                <form id="dailyDepositForm" onsubmit="recordDailyDeposit(event)" class="rounded-xl border border-zinc-700 bg-zinc-900 p-3 space-y-2">
+                                    <h5 class="font-bold text-emerald-300">تم الإيداع — تحويل من الكاش إلى البنك</h5>
+                                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                        <input id="dailyDepositReference" required placeholder="الرقم المرجعي" class="bg-darkbg border border-zinc-700 rounded p-2 text-xs">
+                                        <input id="dailyDepositBy" required placeholder="اسم من قام بالإيداع" class="bg-darkbg border border-zinc-700 rounded p-2 text-xs">
+                                        <input id="dailyDepositAmount" type="number" min="0.01" step="0.01" required placeholder="المبلغ" class="bg-darkbg border border-zinc-700 rounded p-2 text-xs">
+                                    </div>
+                                    <button type="submit" class="rounded-lg bg-emerald-700 px-3 py-2 font-bold text-white">تم الإيداع</button>
+                                </form>
+                                <form id="dailyReceivedForm" onsubmit="recordDailyReceived(event)" class="rounded-xl border border-zinc-700 bg-zinc-900 p-3 space-y-2">
+                                    <h5 class="font-bold text-amber-300">استلم — تسجيل مبلغ سُلّم للمستلم كمنصرف نقدي</h5>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                                        <input id="dailyReceivedBy" required placeholder="اسم المستلم" class="bg-darkbg border border-zinc-700 rounded p-2 text-xs">
+                                        <input id="dailyReceivedAmount" type="number" min="0.01" step="0.01" required placeholder="المبلغ" class="bg-darkbg border border-zinc-700 rounded p-2 text-xs">
+                                    </div>
+                                    <button type="submit" class="rounded-lg bg-amber-700 px-3 py-2 font-bold text-white">استلم</button>
+                                </form>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <label class="text-zinc-300">رصيد بداية اليوم — كاش
+                                    <input id="dailyOpeningCash" type="number" step="0.01" onchange="updateDailyOpeningBalance('cash', this.value)" class="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-900 p-2 text-gold">
+                                </label>
+                                <label class="text-zinc-300">رصيد بداية اليوم — البنك
+                                    <input id="dailyOpeningBank" type="number" step="0.01" onchange="updateDailyOpeningBalance('bank', this.value)" class="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-900 p-2 text-gold">
+                                </label>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="custom-table min-w-[600px]">
+                                    <thead><tr><th>الحركة</th><th>الاسم / المرجع</th><th>المبلغ</th><th>إجراءات</th></tr></thead>
+                                    <tbody id="dailyCashMovements"></tbody>
+                                </table>
+                            </div>
+                            <div class="flex justify-end no-print">
+                                <button id="dailyRolloverButton" type="button" onclick="rolloverDailyCashToNextDay()" class="rounded-lg bg-indigo-700 px-4 py-2 font-bold text-white">ترحيل لليوم التالي</button>
                             </div>
                         </div>
                     </div>
@@ -3852,84 +3933,38 @@
                     </div>
                 </section>
 
-                <!-- TAB 5: QR & BARCODE CHECK-IN -->
+                <!-- TAB 5: QR VERIFICATION -->
                 <section id="module-barcode" class="tab-content hidden space-y-6">
                     <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
                         <div>
-                            <h2 id="lblBarcodeHeader" class="text-xl font-black text-zinc-100">رمز QR والتحقق من الصعود</h2>
-                            <p id="lblBarcodeDescription" class="text-xs text-zinc-400 mt-1">أنشئ رمز التذكرة أو امسحه لتسجيل صعود الراكب ضمن سجل التذكرة.</p>
-                        </div>
-                        <span id="lblBarcodeConnection" class="rounded-full border border-emerald-500/30 bg-emerald-950/30 px-3 py-1.5 text-xs text-emerald-300">مرتبط بسجل التذاكر المباشر</span>
-                    </div>
-                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
-                        <div id="ticketQrCard" class="rounded-2xl border border-bordergold bg-cardbg p-5">
-                            <h3 class="text-sm font-black text-gold mb-4"><i class="fa-solid fa-qrcode ml-2"></i><span id="lblQrGenerateTitle">إصدار رمز QR للتذكرة</span></h3>
-                            <div class="flex flex-col sm:flex-row gap-3 no-print">
-                                <input id="ticketQrNumber" type="text" inputmode="text" placeholder="أدخل رقم التذكرة"
-                                    class="w-full rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-3 text-sm text-zinc-100 outline-none focus:border-gold">
-                                <button type="button" onclick="generateTicketQr()"
-                                    class="shrink-0 rounded-xl bg-gold px-5 py-3 text-sm font-black text-black"><span id="lblQrGenerateButton">إنشاء QR</span></button>
-                            </div>
-                            <p id="ticketQrMessage" class="mt-3 min-h-5 text-xs text-zinc-400 no-print" role="status"></p>
-                            <div class="mt-4 flex flex-col items-center rounded-xl bg-white p-5 text-slate-900 min-h-64">
-                                <h4 class="text-lg font-black">شركة وادي بناء للنقل البري</h4>
-                                <p id="lblQrPrintSubtitle" class="mb-3 text-xs text-slate-500">بوليصة تذكرة سفر — امسح الرمز للتحقق عند الباص</p>
-                                <div id="ticketQrOutput" class="min-h-48 min-w-48 flex items-center justify-center"></div>
-                                <strong id="ticketQrCaption" class="mt-3 text-sm font-bold"></strong>
-                                <div id="ticketQrDetails" class="hidden mt-4 w-full space-y-1 border-t border-slate-200 pt-3 text-right text-sm">
-                                    <div><span id="lblQrPrintId">رقم التذكرة:</span> <strong id="ticketQrPrintId"></strong></div>
-                                    <div><span id="lblQrPrintName">اسم المسافر:</span> <strong id="ticketQrPrintName"></strong></div>
-                                    <div><span id="lblQrPrintRoute">المسار:</span> <span id="ticketQrPrintRoute"></span></div>
-                                    <div><span id="lblQrPrintDate">تاريخ الرحلة:</span> <span id="ticketQrPrintDate"></span></div>
-                                    <div><span id="lblQrPrintPayment">حالة السداد:</span> <span id="ticketQrPrintPayment" class="font-black"></span></div>
-                                    <div class="pt-2 text-center text-xs text-slate-500">WADI-TICKET:<span id="ticketQrPrintCode"></span></div>
-                                </div>
-                            </div>
-                            <button type="button" onclick="printTicketQr()"
-                                class="no-print mt-4 w-full rounded-xl border border-zinc-700 bg-zinc-800 px-4 py-2.5 text-xs font-bold text-zinc-200 hover:border-gold">
-                                <i class="fa-solid fa-print ml-1"></i><span id="lblQrPrintButton">طباعة التذكرة</span>
-                            </button>
-                        </div>
-                        <div class="rounded-2xl border border-bordergold bg-cardbg p-5">
-                            <h3 class="text-sm font-black text-gold mb-4"><i class="fa-solid fa-camera ml-2"></i><span id="lblBarcodeCheckInTitle">التحقق من التذكرة عند الباص</span></h3>
-                            <div id="ticketScannerViewport" class="overflow-hidden rounded-xl bg-black min-h-56"></div>
-                            <div class="mt-3 flex flex-wrap gap-2">
-                                <button type="button" onclick="startTicketScanner()" id="ticketScannerStart"
-                                    class="rounded-xl bg-emerald-700 px-4 py-2.5 text-xs font-bold text-white"><i class="fa-solid fa-camera ml-1"></i><span id="lblBarcodeStartCamera">تشغيل الكاميرا</span></button>
-                                <button type="button" onclick="stopTicketScanner()" id="ticketScannerStop" disabled
-                                    class="rounded-xl bg-zinc-700 px-4 py-2.5 text-xs font-bold text-zinc-200 disabled:opacity-50"><span id="lblBarcodeStopCamera">إيقاف الكاميرا</span></button>
-                            </div>
-                            <div class="mt-4 rounded-xl border border-zinc-800 bg-zinc-950/50 p-4">
-                                <label id="lblBarcodeManualLabel" for="ticketCheckInCode" class="mb-2 block text-xs font-bold text-zinc-300">أو أدخل رقم التذكرةاو الفاتورة يدويا يدويًا</label>
-                                <div class="flex gap-2">
-                                    <input id="ticketCheckInCode" type="text" placeholder="رقم التذكرة/رقم الفاتورة"
-                                        class="min-w-0 flex-1 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-100">
-                                    <button type="button" onclick="handleTicketCheckIn()"
-                                        class="rounded-lg bg-gold px-4 py-2 text-xs font-black text-black"><span id="lblBarcodeCheckInButton">قراءة وعرض الإجراءات</span></button>
-                                </div>
-                            </div>
-                            <p id="ticketCheckInMessage" class="mt-3 min-h-6 text-center text-sm font-bold text-zinc-300" role="status" aria-live="polite"></p>
-                            <div id="ticketQrActions" class="mt-3 hidden rounded-xl border border-zinc-700 bg-zinc-900 p-3">
-                                <div id="ticketQrActionDetails" class="mb-3 text-center text-xs font-bold text-zinc-200"></div>
-                                <div id="ticketQrActionButtons" class="flex flex-wrap justify-center gap-2"></div>
-                            </div>
-                            <p id="lblBarcodeCameraHint" class="mt-2 text-[11px] leading-5 text-zinc-500">
-                                يدعم QR وAztec وData Matrix وPDF417 ورموز Code 128 وCode 39 وEAN وUPC وITF وCodabar.
-                                يحتاج تشغيل الكاميرا إلى HTTPS ويحفظ الصعود مباشرة في Firebase.
-                            </p>
+                            <h2 id="lblBarcodeHeader" class="text-xl font-black text-zinc-100">التحقق من رمز QR</h2>
                         </div>
                     </div>
                     <div class="rounded-2xl border border-bordergold bg-cardbg p-5">
-                        <div class="mb-4 flex items-center justify-between gap-3">
-                            <h3 class="text-sm font-black text-zinc-100">سجل الصعود</h3>
-                            <span id="ticketCheckInCount" class="rounded-full bg-zinc-800 px-3 py-1 text-xs text-zinc-300">0</span>
+                        <div id="ticketScannerViewport" class="overflow-hidden rounded-xl bg-black min-h-64"></div>
+                        <div class="mt-3 flex flex-wrap gap-2">
+                            <button type="button" onclick="startTicketScanner()" id="ticketScannerStart"
+                                class="rounded-xl bg-emerald-700 px-4 py-2.5 text-xs font-bold text-white"><i class="fa-solid fa-camera ml-1"></i><span id="lblBarcodeStartCamera">فتح الكاميرا</span></button>
+                            <button type="button" onclick="stopTicketScanner()" id="ticketScannerStop" disabled
+                                class="rounded-xl bg-zinc-700 px-4 py-2.5 text-xs font-bold text-zinc-200 disabled:opacity-50"><span id="lblBarcodeStopCamera">إيقاف الكاميرا</span></button>
                         </div>
-                        <div class="overflow-x-auto">
-                            <table class="custom-table">
-                                <thead><tr><th id="lblCheckInTicket">رقم التذكرة</th><th id="lblCheckInPassenger">اسم الراكب</th><th id="lblCheckInTrip">الرحلة</th><th id="lblCheckInTime">وقت الصعود</th><th id="lblCheckInEmployee">الموظف</th></tr></thead>
-                                <tbody id="ticketCheckInRows"></tbody>
-                            </table>
+                        <div class="mt-4 rounded-xl border border-zinc-800 bg-zinc-950/50 p-4">
+                            <label id="lblBarcodeManualLabel" for="ticketCheckInCode" class="mb-2 block text-xs font-bold text-zinc-300">أو أدخل رقم التذكرة أو فاتورة الشحن</label>
+                            <div class="flex gap-2">
+                                <input id="ticketCheckInCode" type="text" placeholder="رقم التذكرة/رقم الفاتورة"
+                                    class="min-w-0 flex-1 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-100">
+                                <button type="button" onclick="handleTicketCheckIn()"
+                                    class="rounded-lg bg-gold px-4 py-2 text-xs font-black text-black"><span id="lblBarcodeCheckInButton">عرض البيانات</span></button>
+                            </div>
                         </div>
+                        <p id="ticketCheckInMessage" class="mt-3 min-h-6 text-center text-sm font-bold text-zinc-300" role="status" aria-live="polite"></p>
+                        <div id="ticketQrActions" class="mt-3 hidden rounded-xl border border-zinc-700 bg-zinc-900 p-3">
+                            <div id="ticketQrActionDetails" class="mb-3 text-xs text-zinc-200"></div>
+                            <div id="ticketQrActionButtons" class="flex flex-wrap justify-center gap-2"></div>
+                        </div>
+                        <p id="lblBarcodeCameraHint" class="mt-2 text-[11px] leading-5 text-zinc-500">
+                            وجّه الكاميرا إلى رمز QR لعرض بيانات التذكرة أو فاتورة الشحن. يحتاج تشغيل الكاميرا إلى HTTPS أو localhost.
+                        </p>
                     </div>
                 </section>
             </main>
@@ -4061,11 +4096,14 @@ const systemUsersRef = ref(internalDatabase, `${DATABASE_ROOT}/users`);
 const SYSTEM_DATA_KEYS = [
     'buses', 'trips', 'drivers', 'employees', 'passengers', 'cargo',
     'vouchers', 'debtInvoices', 'transitVisas',
+    'agentDebtInvoices', 'dailyCashRegisters',
     'paymentReceipts', 'driverExpenses',
     'nextTicketNo', 'nextCargoNo', 'nextDebtInvNo', 'nextTransitNo',
     '_lastUpdated', '_lastOwnerOverride'
 ];
-const FINANCE_ONLY_DATA_KEYS = new Set(['drivers', 'employees', 'vouchers', 'debtInvoices', 'paymentReceipts', 'driverExpenses']);
+const FINANCE_ONLY_DATA_KEYS = new Set([
+    'drivers', 'employees', 'vouchers', 'debtInvoices', 'paymentReceipts', 'driverExpenses', 'dailyCashRegisters'
+]);
 let unsubscribeOwnProfile = null;
 
 async function saveSystemData(data) {
@@ -4176,6 +4214,8 @@ function applyRemoteSystemData(records) {
             cargo: normalizeArray(latestRecord.cargo),
             vouchers: normalizeArray(latestRecord.vouchers),
             debtInvoices: normalizeArray(latestRecord.debtInvoices),
+            agentDebtInvoices: normalizeArray(latestRecord.agentDebtInvoices),
+            dailyCashRegisters: normalizeArray(latestRecord.dailyCashRegisters),
             transitVisas: normalizeArray(latestRecord.transitVisas),
             paymentReceipts: normalizeArray(latestRecord.paymentReceipts),
             driverExpenses: normalizeArray(latestRecord.driverExpenses)
@@ -4332,6 +4372,8 @@ function createEmptySystemData() {
         cargo: [],
         vouchers: [],
         debtInvoices: [],
+        agentDebtInvoices: [],
+        dailyCashRegisters: [],
         paymentReceipts: [],
         driverExpenses: [],
         transitVisas: [],
@@ -4396,21 +4438,12 @@ const translations = {
         invoiceCargoPayAllOption: 'كل طرق الدفع', invoiceCargoPayPaidOption: 'مدفوع',
         invoiceCargoPayEmiratesOption: 'أجل بالامارات', invoiceCargoPayYemenOption: 'الدفع باليمن',
         invoiceCargoPayDeferredOption: 'مؤجل باليمن',
-        lblBarcodeNav: 'رمز QR والتحقق من الصعود',
-        lblBarcodeHeader: 'رمز QR والتحقق من الصعود',
-        lblBarcodeDescription: 'أنشئ رمز التذكرة أو امسحه لتسجيل صعود الراكب ضمن سجل التذكرة.',
-        lblBarcodeConnection: 'مرتبط بسجل التذاكر المباشر',
-        lblQrGenerateTitle: 'إصدار رمز QR للتذكرة', ticketQrNumber: 'أدخل رقم التذكرة',
-        lblQrGenerateButton: 'إنشاء QR', lblQrPrintSubtitle: 'بوليصة تذكرة سفر — امسح الرمز للتحقق عند الباص',
-        lblQrPrintId: 'رقم التذكرة:', lblQrPrintName: 'اسم المسافر:', lblQrPrintRoute: 'المسار:',
-        lblQrPrintDate: 'تاريخ الرحلة:', lblQrPrintPayment: 'حالة السداد:',
-        lblQrPrintButton: 'طباعة التذكرة', lblBarcodeCheckInTitle: 'التحقق من التذكرة عند الباص',
-        lblBarcodeStartCamera: 'تشغيل الكاميرا', lblBarcodeStopCamera: 'إيقاف الكاميرا',
-        lblBarcodeManualLabel: 'أو أدخل رقم التذكرة يدويًا', ticketCheckInCode: 'رقم التذكرة',
-        lblBarcodeCheckInButton: 'قراءة وعرض الإجراءات',
-        lblBarcodeCameraHint: 'يحتاج تشغيل الكاميرا إلى HTTPS أو localhost. تحفظ حالة الصعود مباشرة في Firebase.',
-        lblCheckInTicket: 'رقم التذكرة', lblCheckInPassenger: 'اسم الراكب', lblCheckInTrip: 'الرحلة',
-        lblCheckInTime: 'وقت الصعود', lblCheckInEmployee: 'الموظف',
+        lblBarcodeNav: 'التحقق من رمز QR',
+        lblBarcodeHeader: 'التحقق من رمز QR',
+        lblBarcodeStartCamera: 'فتح الكاميرا', lblBarcodeStopCamera: 'إيقاف الكاميرا',
+        lblBarcodeManualLabel: 'أو أدخل رقم التذكرة أو فاتورة الشحن', ticketCheckInCode: 'رقم التذكرة أو الفاتورة',
+        lblBarcodeCheckInButton: 'عرض البيانات',
+        lblBarcodeCameraHint: 'وجّه الكاميرا إلى رمز QR لعرض بيانات التذكرة أو فاتورة الشحن. يحتاج تشغيل الكاميرا إلى HTTPS أو localhost.',
         searchPh: 'بحث ذكي: رقم البوليصة، اسم العميل، أو الصنف...', btnResetSearch: 'إلغاء',
         lblStat1: 'إجمالي حجوزات الركاب', lblStat2: 'إجمالي مصروفات السائقين',
         lblStat3: 'إجمالي المصروفات العامة', lblStat4: 'صافي رصيد الصندوق العام',
@@ -4467,21 +4500,12 @@ const translations = {
         invoiceCargoPayAllOption: 'All payment methods', invoiceCargoPayPaidOption: 'Paid',
         invoiceCargoPayEmiratesOption: 'Due in the UAE', invoiceCargoPayYemenOption: 'Pay in Yemen',
         invoiceCargoPayDeferredOption: 'Deferred in Yemen',
-        lblBarcodeNav: 'Ticket QR & Check-in',
-        lblBarcodeHeader: 'Ticket QR & Check-in',
-        lblBarcodeDescription: 'Create a ticket QR code or scan it to record passenger boarding.',
-        lblBarcodeConnection: 'Connected to local ticket records',
-        lblQrGenerateTitle: 'Create ticket QR code', ticketQrNumber: 'Enter ticket number',
-        lblQrGenerateButton: 'Create QR', lblQrPrintSubtitle: 'Travel ticket — scan this code to verify boarding',
-        lblQrPrintId: 'Ticket number:', lblQrPrintName: 'Passenger name:', lblQrPrintRoute: 'Route:',
-        lblQrPrintDate: 'Trip date:', lblQrPrintPayment: 'Payment status:',
-        lblQrPrintButton: 'Print ticket', lblBarcodeCheckInTitle: 'Verify ticket at boarding',
-        lblBarcodeStartCamera: 'Start camera', lblBarcodeStopCamera: 'Stop camera',
-        lblBarcodeManualLabel: 'Or enter the ticket number manually', ticketCheckInCode: 'Ticket number',
-        lblBarcodeCheckInButton: 'Scan and show actions',
-        lblBarcodeCameraHint: 'Camera access requires HTTPS or localhost. Check-ins are saved to Firebase and sync across devices.',
-        lblCheckInTicket: 'Ticket number', lblCheckInPassenger: 'Passenger', lblCheckInTrip: 'Trip',
-        lblCheckInTime: 'Boarding time', lblCheckInEmployee: 'Employee',
+        lblBarcodeNav: 'Verify QR code',
+        lblBarcodeHeader: 'Verify QR code',
+        lblBarcodeStartCamera: 'Open camera', lblBarcodeStopCamera: 'Stop camera',
+        lblBarcodeManualLabel: 'Or enter a ticket or cargo invoice number', ticketCheckInCode: 'Ticket or invoice number',
+        lblBarcodeCheckInButton: 'Show details',
+        lblBarcodeCameraHint: 'Point the camera at a QR code to view ticket or cargo invoice details. Camera access requires HTTPS or localhost.',
         searchPh: 'Smart search: Policy No, Client name, Item...', btnResetSearch: 'Reset',
         lblStat1: 'Total Passenger Bookings', lblStat2: 'Total Driver Expenses',
         lblStat3: 'Total General Expenses', lblStat4: 'Net Cash Box Balance',
@@ -5064,6 +5088,8 @@ function validateAndRepairDB() {
     if (!db.cargo || !Array.isArray(db.cargo)) { db.cargo = []; fixed = true; }
     if (!db.vouchers || !Array.isArray(db.vouchers)) { db.vouchers = []; fixed = true; }
     if (!db.debtInvoices || !Array.isArray(db.debtInvoices)) { db.debtInvoices = []; fixed = true; }
+    if (!db.agentDebtInvoices || !Array.isArray(db.agentDebtInvoices)) { db.agentDebtInvoices = []; fixed = true; }
+    if (!db.dailyCashRegisters || !Array.isArray(db.dailyCashRegisters)) { db.dailyCashRegisters = []; fixed = true; }
     if (!db.transitVisas || !Array.isArray(db.transitVisas)) { db.transitVisas = []; fixed = true; }
 
     const collectionsBefore = {
@@ -5075,6 +5101,8 @@ function validateAndRepairDB() {
         cargo: db.cargo.length,
         vouchers: db.vouchers.length,
         debtInvoices: db.debtInvoices.length,
+        agentDebtInvoices: db.agentDebtInvoices.length,
+        dailyCashRegisters: db.dailyCashRegisters.length,
         transitVisas: db.transitVisas.length
     };
     db.buses = deduplicateCollection(db.buses, ['id', 'plateNo']);
@@ -5085,6 +5113,8 @@ function validateAndRepairDB() {
     db.cargo = deduplicateCollection(db.cargo, ['id'], [['date', 'sender', 'receiver', 'tripId']]);
     db.vouchers = deduplicateCollection(db.vouchers, ['id'], [['date', 'type', 'amount', 'receiver', 'desc']]);
     db.debtInvoices = deduplicateCollection(db.debtInvoices, ['id'], [['date', 'customerName', 'customerPhone']]);
+    db.agentDebtInvoices = deduplicateCollection(db.agentDebtInvoices, ['id'], [['sourceType', 'sourceId']]);
+    db.dailyCashRegisters = deduplicateCollection(db.dailyCashRegisters, ['id']);
     db.transitVisas = deduplicateCollection(db.transitVisas, ['id'], [['passport', 'requestNo'], ['passport', 'name']]);
     if (Object.keys(collectionsBefore).some(key => collectionsBefore[key] !== db[key].length)) fixed = true;
 
@@ -5465,11 +5495,21 @@ async function processDriverRecord(uid, profile, kind, operationId, operation) {
                 return;
             }
             if (operation.sourceType === 'ticket') {
+                if (record.payMethod !== 'مدفوع') {
+                    record.paymentMethod = 'cash';
+                    record.paymentDate = new Date(Number(operation.createdAt) || Date.now()).toISOString().slice(0, 10);
+                }
                 record.payMethod = 'مدفوع';
                 record.paidAmount = amount;
+                syncAgentDebtInvoice('ticket', record);
             } else if (operation.sourceType === 'cargo') {
+                if (record.paymentStatus !== 'مدفوع') {
+                    record.paymentMethod = 'cash';
+                    record.paymentDate = new Date(Number(operation.createdAt) || Date.now()).toISOString().slice(0, 10);
+                }
                 record.paymentStatus = 'مدفوع';
                 record.paidAmount = amount;
+                syncAgentDebtInvoice('cargo', record);
             } else {
                 record.paid = (Number(record.paid) || 0) + amount;
                 record.remaining = Math.max(0, currentBalance - amount);
@@ -5902,7 +5942,7 @@ const inlineHandlerNames = [
     'add', 'addCargoItemRow', 'calculateDriverNet', 'calculatePassengerTotal', 'clearAllTransitRecords',
     'closeModal', 'copyTransitTableToClipboard', 'downloadCapturedImage',
     'downloadCargoImageWithWhatsAppPrompt', 'downloadTicketImageWithWhatsAppPrompt',
-    'exportDailyClosingPDF', 'exportExcel', 'exportMultiPagePDF',
+    'exportDailyClosingExcel', 'exportDailyClosingPDF', 'exportExcel', 'exportMultiPagePDF',
     'exportToPDF', 'exportTransitCSV', 'exportTransitExcel',
     'getCargoFileName', 'getDebtFileName', 'getTicketFileName',
     'handleCargoImagesSelect', 'handleGlobalSearch', 'handleLogin', 'handleLogout', 'handlePasswordReset',
@@ -5922,10 +5962,12 @@ const inlineHandlerNames = [
     'renderPassengerManifestTable', 'renderTransitTable', 'resetBusForm',
     'resetCargoForm', 'resetDriverForm', 'resetEmployeeForm', 'resetGlobalSearch',
     'resetPassengerForm', 'resetTransitForm', 'resetTripForm', 'resetUserForm',
+    'recordDailyDeposit', 'recordDailyReceived', 'rolloverDailyCashToNextDay',
+    'updateDailyCashEntryFromInput', 'deleteDailyCashEntryFromButton', 'updateDailyOpeningBalance',
     'sendCargoReceiverWhatsApp', 'sendTripReminderWhatsApp',
     'switchFinancialSubTab', 'switchTab', 'switchTripDetailsBranch',
     'toggleLanguage', 'toggleManualTransitForm',
-    'toggleSidebar', 'updateReportingTimeAutomatically'
+    'togglePaymentDetails', 'toggleSidebar', 'updateReportingTimeAutomatically'
 ];
 
 inlineHandlerNames.forEach(name => {
@@ -5957,7 +5999,7 @@ window.onload = async function () {
     checkAutoDownloadFromUrl();
     refreshUI();
     updateUserBadge();
-    switchTab('dashboard', false);
+    switchTab(getSpaTabFromLocation(), false);
 };
 
 let autoDownloadHandled = false;
@@ -5996,6 +6038,7 @@ function switchTab(tabId, updateHistory = true) {
     }
     document.title = `${document.querySelector(`#tab-${tabId} span`)?.textContent?.trim() || 'النظام الموحد'} | شركة وادي بناء للنقل الدولي`;
     refreshUI();
+    if (tabId === 'barcode') startTicketScanner();
 }
 
 function getSpaTabFromLocation() {
@@ -6121,6 +6164,13 @@ function invoicePaymentLabel(value) {
         'أجل بالامارات': 'Due in the UAE',
         'الدفع باليمن': 'Pay in Yemen'
     };
+    return labels[value] || value || '—';
+}
+
+function paymentMethodLabel(value) {
+    const labels = currentLang === 'en'
+        ? { cash: 'Cash', card: 'Card', bank_transfer: 'Bank transfer', agent: 'Agent credit' }
+        : { cash: 'نقدًا', card: 'بطاقة', bank_transfer: 'تحويل بنكي', agent: 'ذمم الوكيل' };
     return labels[value] || value || '—';
 }
 
@@ -7837,6 +7887,70 @@ function calculatePassengerTotal() {
     document.getElementById('passManualTotal').value = String(total);
 }
 
+function getSelectedPaymentMethod(scope) {
+    return document.querySelector(`input[name="${scope}PaymentMethod"]:checked`)?.value || 'cash';
+}
+
+function setSelectedPaymentMethod(scope, method) {
+    const supportedMethods = ['cash', 'card', 'bank_transfer', 'agent'];
+    const selected = supportedMethods.includes(method) ? method : 'cash';
+    const radio = document.querySelector(`input[name="${scope}PaymentMethod"][value="${selected}"]`);
+    if (radio) radio.checked = true;
+    togglePaymentDetails(scope);
+}
+
+function togglePaymentDetails(scope) {
+    const method = getSelectedPaymentMethod(scope);
+    const details = document.getElementById(`${scope}PaymentDetails`);
+    const reference = document.getElementById(`${scope}PaymentReference`);
+    const cardNumber = document.getElementById(`${scope}CardWithdrawalNo`);
+    if (details) details.classList.toggle('hidden', method !== 'card' && method !== 'bank_transfer');
+    if (reference) reference.required = false;
+    if (cardNumber) {
+        cardNumber.classList.toggle('hidden', method !== 'card');
+        cardNumber.required = false;
+    }
+}
+
+function syncAgentDebtInvoice(sourceType, record) {
+    if (!Array.isArray(db.agentDebtInvoices)) db.agentDebtInvoices = [];
+    const id = `agent-${sourceType}-${record.id}`;
+    const recordAmount = sourceType === 'ticket' ? Number(record.fare) || 0 : Number(record.grandTotal) || 0;
+    const shouldCreate = record.paymentMethod === 'agent' && recordAmount > 0 &&
+        (sourceType === 'ticket' ? record.payMethod !== 'مدفوع' : record.paymentStatus !== 'مدفوع');
+    const index = db.agentDebtInvoices.findIndex(invoice => invoice.id === id);
+    if (!shouldCreate) {
+        if (index !== -1) db.agentDebtInvoices.splice(index, 1);
+        return;
+    }
+
+    const amount = recordAmount;
+    const invoice = {
+        ...(index === -1 ? {} : db.agentDebtInvoices[index]),
+        id,
+        sourceType,
+        sourceId: String(record.id),
+        date: record.paymentDate || record.date || new Date().toISOString().slice(0, 10),
+        customerName: sourceType === 'ticket' ? record.agent || 'الوكيل' : record.sender || 'الوكيل',
+        customerPhone: String(record.id),
+        customerAddress: '',
+        subTotal: amount,
+        paid: 0,
+        remaining: amount,
+        branch: record.branch || currentUser?.branch || 'فرع عجمان',
+        createdBy: record.createdBy || getCurrentUserName(),
+        createdAt: record.createdAt || getFormattedDateTime()
+    };
+    if (index === -1) {
+        invoice.auditLog = [{ action: 'إنشاء فاتورة مديونية عند الوكيل', user: invoice.createdBy, time: invoice.createdAt }];
+        db.agentDebtInvoices.unshift(invoice);
+    } else {
+        invoice.auditLog = db.agentDebtInvoices[index].auditLog || [];
+        invoice.auditLog.push({ action: 'تحديث فاتورة مديونية مرتبطة', user: getCurrentUserName(), time: getFormattedDateTime() });
+        db.agentDebtInvoices[index] = invoice;
+    }
+}
+
 async function handleSavePassenger(e) {
     e.preventDefault();
     const editId = document.getElementById('passEditId').value;
@@ -7896,7 +8010,13 @@ async function handleSavePassenger(e) {
     const name = document.getElementById('passName').value.trim();
     const phone = document.getElementById('passPhone').value.trim();
     const passport = document.getElementById('passPassport').value.trim();
-    const payMethod = document.getElementById('passPayMethod').value;
+    const paymentMethod = getSelectedPaymentMethod('pass');
+    const paymentReference = paymentMethod === 'card' || paymentMethod === 'bank_transfer'
+        ? document.getElementById('passPaymentReference').value.trim()
+        : '';
+    const cardWithdrawalNo = paymentMethod === 'card'
+        ? document.getElementById('passCardWithdrawalNo').value.trim()
+        : '';
     const notes = document.getElementById('passNotes').value.trim();
 
     const normalizedPhone = normalizePassengerPhone(phone);
@@ -7970,13 +8090,22 @@ async function handleSavePassenger(e) {
     })) return;
 
     const previousPassengers = JSON.parse(JSON.stringify(db.passengers || []));
+    const previousAgentDebts = JSON.parse(JSON.stringify(db.agentDebtInvoices || []));
     if (editId) {
         const idx = db.passengers.findIndex(p => String(p.id) === String(editId));
         if (idx !== -1) {
             let oldObj = db.passengers[idx];
-            if (payMethod !== oldObj.payMethod && !canModifyFinancialsOrAccounts()) {
-                alert('عذراً، تغيير حالة السداد مسموح فقط للحسابات المالية المعتمدة!');
+            const oldPaymentMethod = oldObj.paymentMethod || (oldObj.payMethod === 'مدفوع' ? 'cash' : 'agent');
+            if ((paymentMethod !== oldPaymentMethod ||
+                paymentReference !== String(oldObj.paymentReference || '') ||
+                cardWithdrawalNo !== String(oldObj.cardWithdrawalNo || '')) && !canModifyFinancialsOrAccounts()) {
+                alert('عذراً، تعديل طريقة الدفع وبياناتها مسموح فقط للحسابات المالية المعتمدة!');
                 return;
+            }
+            if (String(oldObj.id) !== String(tktId)) {
+                db.agentDebtInvoices = (db.agentDebtInvoices || []).filter(invoice =>
+                    !(invoice.sourceType === 'ticket' && invoice.sourceId === String(oldObj.id))
+                );
             }
             oldObj.id = tktId;
             oldObj.tripId = tripId;
@@ -7993,7 +8122,13 @@ async function handleSavePassenger(e) {
             oldObj.reportingTime = repTime;
             oldObj.unitPrice = unitPrice;
             oldObj.fare = fare;
-            oldObj.payMethod = payMethod;
+            oldObj.payMethod = paymentMethod === 'agent' ? 'غير مدفوع' : 'مدفوع';
+            oldObj.paymentMethod = paymentMethod;
+            oldObj.paymentReference = paymentReference;
+            oldObj.cardWithdrawalNo = cardWithdrawalNo;
+            oldObj.paymentDate = paymentMethod !== oldPaymentMethod
+                ? new Date().toISOString().slice(0, 10)
+                : oldObj.paymentDate || (oldObj.createdAt ? String(oldObj.createdAt).slice(0, 10) : new Date().toISOString().slice(0, 10));
             oldObj.notes = notes;
             if (!oldObj.auditLog) oldObj.auditLog = [{ action: 'إنشاء التذكرة', user: oldObj.createdBy || author, time: oldObj.createdAt || nowStr }];
             oldObj.auditLog.push({ action: 'تعديل التذكرة', user: author, time: nowStr });
@@ -8016,7 +8151,11 @@ async function handleSavePassenger(e) {
             reportingTime: repTime,
             unitPrice,
             fare: fare,
-            payMethod: payMethod,
+            payMethod: paymentMethod === 'agent' ? 'غير مدفوع' : 'مدفوع',
+            paymentMethod,
+            paymentReference,
+            cardWithdrawalNo,
+            paymentDate: new Date().toISOString().slice(0, 10),
             notes: notes,
             branch: currentUser.branch || 'فرع عجمان',
             createdBy: author,
@@ -8026,11 +8165,14 @@ async function handleSavePassenger(e) {
         db.passengers.unshift(newPassenger);
         financeOverrideDepartedTripId = null;
     }
+    const savedPassenger = db.passengers.find(passenger => String(passenger.id) === String(tktId));
+    if (savedPassenger) syncAgentDebtInvoice('ticket', savedPassenger);
 
     try {
         await saveDB();
     } catch (error) {
         db.passengers = previousPassengers;
+        db.agentDebtInvoices = previousAgentDebts;
         saveLocalSystemCache();
         refreshUI();
         showFirebaseSyncStatus(error.message || 'تعذر حفظ التذكرة في قاعدة البيانات.', 'error');
@@ -8090,7 +8232,9 @@ function editPassenger(id) {
     document.getElementById('passPassport').value = p.passport;
     document.getElementById('passOrigin').value = p.origin;
     document.getElementById('passDestination').value = p.destination;
-    document.getElementById('passPayMethod').value = p.payMethod;
+    setSelectedPaymentMethod('pass', p.paymentMethod || (p.payMethod === 'مدفوع' ? 'cash' : 'agent'));
+    document.getElementById('passPaymentReference').value = p.paymentReference || '';
+    document.getElementById('passCardWithdrawalNo').value = p.cardWithdrawalNo || '';
     document.getElementById('passReportingTime').value = p.reportingTime;
     document.getElementById('passNotes').value = p.notes || '';
 
@@ -8107,6 +8251,9 @@ function editPassenger(id) {
 function resetPassengerForm() {
     document.getElementById('passengerForm').reset();
     document.getElementById('passEditId').value = '';
+    setSelectedPaymentMethod('pass', 'cash');
+    document.getElementById('passPaymentReference').value = '';
+    document.getElementById('passCardWithdrawalNo').value = '';
     document.getElementById('passDate').value = new Date().toISOString().split('T')[0];
     document.getElementById('passUnitPrice').value = 350;
     calculatePassengerTotal();
@@ -8134,6 +8281,10 @@ function previewTicketImage(id) {
     document.getElementById('imgTktTime').innerText = tkt.reportingTime || '4:00 عصراً';
     document.getElementById('imgTktFare').innerText = `${tkt.fare} AED`;
     setPaymentBadge('imgTktPayStatus', String(tkt.payMethod || '').trim() === 'مدفوع');
+    document.getElementById('imgTktPaymentMethod').innerText = paymentMethodLabel(tkt.paymentMethod);
+    document.getElementById('imgTktPaymentDate').innerText = tkt.paymentDate || '—';
+    document.getElementById('imgTktPaymentReference').innerText = tkt.paymentReference || '—';
+    document.getElementById('imgTktCardWithdrawalNo').innerText = tkt.cardWithdrawalNo || '—';
     generatePreviewQr('ticketPreviewQr', `WADI-TICKET:${tkt.id}`);
 
     try {
@@ -8417,7 +8568,13 @@ function handleSaveCargo(e) {
     const receiver = document.getElementById('cargoReceiverName').value;
     const rPhone = document.getElementById('cargoReceiverPhone').value;
     const rAddr = document.getElementById('cargoReceiverAddress').value;
-    const payStatus = document.getElementById('cargoPaymentStatus').value;
+    const paymentMethod = getSelectedPaymentMethod('cargo');
+    const paymentReference = paymentMethod === 'card' || paymentMethod === 'bank_transfer'
+        ? document.getElementById('cargoPaymentReference').value.trim()
+        : '';
+    const cardWithdrawalNo = paymentMethod === 'card'
+        ? document.getElementById('cargoCardWithdrawalNo').value.trim()
+        : '';
     const notes = document.getElementById('cargoNotes').value.trim();
     if (!ensureUniqueRecord(db.cargo, {
         id: cId,
@@ -8451,9 +8608,17 @@ function handleSaveCargo(e) {
         const idx = db.cargo.findIndex(c => String(c.id) === String(editId));
         if (idx !== -1) {
             let oldObj = db.cargo[idx];
-            if (payStatus !== oldObj.paymentStatus && !canModifyFinancialsOrAccounts()) {
-                alert('عذراً، تغيير حالة السداد مسموح فقط للحسابات المالية المعتمدة!');
+            const oldPaymentMethod = oldObj.paymentMethod || (oldObj.paymentStatus === 'مدفوع' ? 'cash' : 'agent');
+            if ((paymentMethod !== oldPaymentMethod ||
+                paymentReference !== String(oldObj.paymentReference || '') ||
+                cardWithdrawalNo !== String(oldObj.cardWithdrawalNo || '')) && !canModifyFinancialsOrAccounts()) {
+                alert('عذراً، تعديل طريقة الدفع وبياناتها مسموح فقط للحسابات المالية المعتمدة!');
                 return;
+            }
+            if (String(oldObj.id) !== String(cId)) {
+                db.agentDebtInvoices = (db.agentDebtInvoices || []).filter(invoice =>
+                    !(invoice.sourceType === 'cargo' && invoice.sourceId === String(oldObj.id))
+                );
             }
             oldObj.id = cId;
             oldObj.tripId = tripId;
@@ -8466,12 +8631,20 @@ function handleSaveCargo(e) {
             oldObj.receiverAddress = rAddr;
             oldObj.items = items;
             oldObj.grandTotal = grandTotal;
-            oldObj.paymentStatus = payStatus;
+            oldObj.paymentStatus = paymentMethod === 'agent' ? 'غير مدفوع' : 'مدفوع';
+            oldObj.paymentMethod = paymentMethod;
+            oldObj.paymentReference = paymentReference;
+            oldObj.cardWithdrawalNo = cardWithdrawalNo;
+            oldObj.paymentDate = paymentMethod !== oldPaymentMethod
+                ? new Date().toISOString().slice(0, 10)
+                : oldObj.paymentDate || (oldObj.createdAt ? String(oldObj.createdAt).slice(0, 10) : new Date().toISOString().slice(0, 10));
             oldObj.notes = notes;
             oldObj.photos = [...currentCargoAttachments];
             if (!oldObj.auditLog) oldObj.auditLog = [{ action: 'إنشاء الفاتورة', user: oldObj.createdBy || author, time: oldObj.createdAt || nowStr }];
             oldObj.auditLog.push({ action: 'تعديل الفاتورة', user: author, time: nowStr });
         }
+        const savedCargo = db.cargo.find(cargo => String(cargo.id) === String(cId));
+        if (savedCargo) syncAgentDebtInvoice('cargo', savedCargo);
         financeOverrideDepartedTripId = null;
         saveDB();
         resetCargoForm();
@@ -8490,7 +8663,11 @@ function handleSaveCargo(e) {
             receiverAddress: rAddr,
             items: items,
             grandTotal: grandTotal,
-            paymentStatus: payStatus,
+            paymentStatus: paymentMethod === 'agent' ? 'غير مدفوع' : 'مدفوع',
+            paymentMethod,
+            paymentReference,
+            cardWithdrawalNo,
+            paymentDate: new Date().toISOString().slice(0, 10),
             notes: notes,
             photos: [...currentCargoAttachments],
             branch: currentUser.branch || 'فرع عجمان',
@@ -8499,6 +8676,7 @@ function handleSaveCargo(e) {
             auditLog: [{ action: 'إنشاء الفاتورة', user: author, time: nowStr }]
         };
         db.cargo.unshift(newCargo);
+        syncAgentDebtInvoice('cargo', newCargo);
         financeOverrideDepartedTripId = null;
         saveDB();
         resetCargoForm();
@@ -8530,7 +8708,9 @@ function editCargo(id) {
     document.getElementById('cargoReceiverName').value = c.receiver;
     document.getElementById('cargoReceiverPhone').value = c.receiverPhone;
     document.getElementById('cargoReceiverAddress').value = c.receiverAddress;
-    document.getElementById('cargoPaymentStatus').value = c.paymentStatus;
+    setSelectedPaymentMethod('cargo', c.paymentMethod || (c.paymentStatus === 'مدفوع' ? 'cash' : 'agent'));
+    document.getElementById('cargoPaymentReference').value = c.paymentReference || '';
+    document.getElementById('cargoCardWithdrawalNo').value = c.cardWithdrawalNo || '';
     document.getElementById('cargoNotes').value = c.notes || '';
     currentCargoAttachments = Array.isArray(c.photos) ? [...c.photos] : [];
     renderCargoFormImagesPreview();
@@ -8555,6 +8735,9 @@ function editCargo(id) {
 function resetCargoForm() {
     document.getElementById('cargoForm').reset();
     document.getElementById('cargoEditId').value = '';
+    setSelectedPaymentMethod('cargo', 'cash');
+    document.getElementById('cargoPaymentReference').value = '';
+    document.getElementById('cargoCardWithdrawalNo').value = '';
     document.getElementById('cargoNotes').value = '';
     document.getElementById('cargoItemsRowsContainer').innerHTML = '';
     addCargoItemRow();
@@ -8605,6 +8788,10 @@ function previewCargoImage(id) {
     });
     document.getElementById('imgCargoGrandTotal').innerText = `${cargo.grandTotal} AED`;
     setPaymentBadge('imgCargoPayStatus', String(cargo.paymentStatus || '').trim() === 'مدفوع');
+    document.getElementById('imgCargoPaymentMethod').innerText = paymentMethodLabel(cargo.paymentMethod);
+    document.getElementById('imgCargoPaymentDate').innerText = cargo.paymentDate || '—';
+    document.getElementById('imgCargoPaymentReference').innerText = cargo.paymentReference || '—';
+    document.getElementById('imgCargoCardWithdrawalNo').innerText = cargo.cardWithdrawalNo || '—';
     generatePreviewQr('cargoPreviewQr', `WADI-CARGO:${cargo.id}`);
     document.getElementById('cargoPreviewModal').classList.remove('hidden');
 }
@@ -9640,8 +9827,15 @@ function handleSaveDebtInvoice(e) {
     previewDebtInvoice(dId);
 }
 
+function getAllDebtInvoices() {
+    return [...(db.debtInvoices || []), ...(db.agentDebtInvoices || []).map(invoice => ({
+        ...invoice,
+        isAgentGenerated: true
+    }))];
+}
+
 function previewDebtInvoice(id) {
-    const d = db.debtInvoices.find(x => String(x.id) === String(id));
+    const d = getAllDebtInvoices().find(x => String(x.id) === String(id));
     if (!d) return;
     currentPreviewDebt = d;
     document.getElementById('imgDebtInvCode').innerText = `#${d.id}`;
@@ -9661,7 +9855,7 @@ function previewDebtInvoice(id) {
 function renderDebtInvoicesTable() {
     const tbody = document.querySelector('#debtInvoicesTable tbody');
     tbody.innerHTML = '';
-    let filteredDebts = getFilteredData(db.debtInvoices);
+    let filteredDebts = getFilteredData(getAllDebtInvoices());
     filteredDebts.sort(compareInvoiceIdsDesc);
     filteredDebts.forEach((d) => {
         const realIdx = db.debtInvoices.findIndex(x => String(x.id) === String(d.id));
@@ -9676,7 +9870,7 @@ function renderDebtInvoicesTable() {
                     <td><span class="bg-zinc-800 text-zinc-300 px-2 py-0.5 rounded text-xs">${d.branch || 'فرع عجمان'}</span></td>
                     <td class="space-x-1 space-x-reverse">
                         <button onclick="previewDebtInvoice('${d.id}')" class="bg-red-600 text-white px-2 py-1 rounded text-xs font-bold"><i class="fa-solid fa-file-pdf"></i> PDF</button>
-                        <button onclick="deleteRecord('debtInvoices', ${realIdx})" class="bg-red-900 text-white px-2 py-1 rounded text-xs"><i class="fa-solid fa-trash"></i></button>
+                        ${d.isAgentGenerated ? '<span class="text-[10px] text-amber-300">مرتبطة بالتذكرة/الفاتورة</span>' : `<button onclick="deleteRecord('debtInvoices', ${realIdx})" class="bg-red-900 text-white px-2 py-1 rounded text-xs"><i class="fa-solid fa-trash"></i></button>`}
                     </td>
                 `;
     });
@@ -9692,6 +9886,8 @@ function renderFinancials() {
     const cargoPaidRev = filteredCargo.filter(c => c.paymentStatus === 'مدفوع').reduce((s, c) => s + c.grandTotal, 0);
     const transitPaidRev = getFilteredData(db.transitVisas || []).filter(t => t.paymentStatus === 'تم الدفع والاصدار').reduce((s, t) => s + (t.amount || 0), 0);
     const totalRev = ticketPaidRev + cargoPaidRev + transitPaidRev;
+    const cashTicketRev = filteredPass.filter(p => p.payMethod === 'مدفوع' && (!p.paymentMethod || p.paymentMethod === 'cash')).reduce((s, p) => s + (p.fare || 0), 0);
+    const cashCargoRev = filteredCargo.filter(c => c.paymentStatus === 'مدفوع' && (!c.paymentMethod || c.paymentMethod === 'cash')).reduce((s, c) => s + (Number(c.grandTotal) || 0), 0);
 
     const driverExp = filteredDrivers.reduce((s, d) => s + (d.totalExpenses || 0), 0);
     const voucherExp = filteredVouchers.filter(v => v.type === 'صرف').reduce((s, v) => s + v.amount, 0);
@@ -9700,47 +9896,413 @@ function renderFinancials() {
     document.getElementById('finRevSum').innerText = `${totalRev} AED`;
     document.getElementById('finDriverExpSum').innerText = `${driverExp} AED`;
     document.getElementById('finExpensesSum').innerText = `${voucherExp} AED`;
-    document.getElementById('finNetBoxSum').innerText = `${(totalRev + voucherRec) - (driverExp + voucherExp)} AED`;
+    document.getElementById('finNetBoxSum').innerText = `${(cashTicketRev + cashCargoRev + transitPaidRev + voucherRec) - (driverExp + voucherExp)} AED`;
 
     renderDepartedTripsFinanceTable();
     renderDailyCashClosingReport();
 }
 
-// ================= إغلاق الصندوق اليومي وتصفية الوردية =================
+function getDailyCashRegister(date, create = false) {
+    const branch = currentUser?.branch || 'فرع عجمان';
+    let record = (db.dailyCashRegisters || []).find(item => item.date === date && item.branch === branch);
+    if (!record && create) {
+        record = {
+            id: `${branch}-${date}`,
+            date,
+            branch,
+            openingCash: 0,
+            openingBank: 0,
+            deposits: [],
+            received: [],
+            rolledToNextDay: false,
+            rolledFromPrevious: false
+        };
+        db.dailyCashRegisters.unshift(record);
+    }
+    if (record) {
+        if (!Array.isArray(record.deposits)) record.deposits = [];
+        if (!Array.isArray(record.received)) record.received = [];
+        record.rolledToNextDay = Boolean(record.rolledToNextDay);
+        record.rolledFromPrevious = Boolean(record.rolledFromPrevious);
+    }
+    return record || null;
+}
+
+function getPreviousCalendarDate(date) {
+    const previous = new Date(`${date}T12:00:00`);
+    previous.setDate(previous.getDate() - 1);
+    return previous.toISOString().slice(0, 10);
+}
+
+function getNextCalendarDate(date) {
+    const next = new Date(`${date}T12:00:00`);
+    next.setDate(next.getDate() + 1);
+    return next.toISOString().slice(0, 10);
+}
+
+function getDailyTransactionDate(record) {
+    if (record.paymentDate) return String(record.paymentDate).slice(0, 10);
+    if (record.createdAt) return String(record.createdAt).slice(0, 10);
+    return String(record.date || '');
+}
+
+function calculateDailyCashSummary(date) {
+    const register = getDailyCashRegister(date);
+    let openingCash = Number(register?.openingCash) || 0;
+    let openingBank = Number(register?.openingBank) || 0;
+
+    if (register?.rolledFromPrevious) {
+        const previousDate = getPreviousCalendarDate(date);
+        const previousRegister = getDailyCashRegister(previousDate);
+        if (previousRegister?.rolledToNextDay) {
+            const previousSummary = calculateDailyCashSummary(previousDate);
+            openingCash = previousSummary.cashClosing;
+            openingBank = previousSummary.bankClosing;
+        }
+    }
+
+    const tickets = getFilteredData(db.passengers || []).filter(ticket =>
+        getDailyTransactionDate(ticket) === date && ticket.payMethod === 'مدفوع'
+    );
+    const cargoInvoices = getFilteredData(db.cargo || []).filter(invoice =>
+        getDailyTransactionDate(invoice) === date && invoice.paymentStatus === 'مدفوع'
+    );
+    const transit = getFilteredData(db.transitVisas || []).filter(invoice =>
+        invoice.date === date && invoice.paymentStatus === 'تم الدفع والاصدار'
+    );
+    const vouchers = getFilteredData(db.vouchers || []).filter(voucher => voucher.date === date);
+    const drivers = getFilteredData(db.drivers || []).filter(driver => driver.date === date);
+    const debtReceipts = getFilteredData(db.paymentReceipts || []).filter(receipt =>
+        receipt.sourceType === 'debt' &&
+        new Date(Number(receipt.timestamp) || 0).toISOString().slice(0, 10) === date
+    );
+    const cashTickets = tickets.filter(ticket => !ticket.paymentMethod || ticket.paymentMethod === 'cash')
+        .reduce((sum, ticket) => sum + (Number(ticket.fare) || 0), 0);
+    const bankTickets = tickets.filter(ticket => ticket.paymentMethod === 'card' || ticket.paymentMethod === 'bank_transfer')
+        .reduce((sum, ticket) => sum + (Number(ticket.fare) || 0), 0);
+    const cashCargo = cargoInvoices.filter(invoice => !invoice.paymentMethod || invoice.paymentMethod === 'cash')
+        .reduce((sum, invoice) => sum + (Number(invoice.grandTotal) || 0), 0);
+    const bankCargo = cargoInvoices.filter(invoice => invoice.paymentMethod === 'card' || invoice.paymentMethod === 'bank_transfer')
+        .reduce((sum, invoice) => sum + (Number(invoice.grandTotal) || 0), 0);
+    const transitIncome = transit.reduce((sum, invoice) => sum + (Number(invoice.amount) || 0), 0);
+    const voucherIncome = vouchers.filter(voucher => voucher.type === 'قبض')
+        .reduce((sum, voucher) => sum + (Number(voucher.amount) || 0), 0);
+    const debtReceiptIncome = debtReceipts.reduce((sum, receipt) => sum + (Number(receipt.amount) || 0), 0);
+    const voucherExpenses = vouchers.filter(voucher => voucher.type === 'صرف')
+        .reduce((sum, voucher) => sum + (Number(voucher.amount) || 0), 0);
+    const driverExpenses = drivers.reduce((sum, driver) => sum + (Number(driver.totalExpenses) || 0), 0);
+    const deposits = (register?.deposits || []).reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+    const received = (register?.received || []).reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
+    const cashIncome = cashTickets + cashCargo + transitIncome + voucherIncome + debtReceiptIncome;
+    const bankIncome = bankTickets + bankCargo;
+    const totalIncome = cashIncome + bankIncome;
+    const totalExpenses = voucherExpenses + driverExpenses + received;
+    const paymentLabels = { cash: 'كاش', card: 'بطاقة / بنك', bank_transfer: 'تحويل بنكي', agent: 'ذمم الوكيل' };
+    const entries = [
+        ...tickets.map(ticket => ({
+            movement: 'دخل — تذكرة',
+            reference: `#${ticket.id} — ${ticket.name || ''}`,
+            account: paymentLabels[ticket.paymentMethod || 'cash'] || 'كاش',
+            amount: Number(ticket.fare) || 0
+        })),
+        ...cargoInvoices.map(invoice => ({
+            movement: 'دخل — فاتورة شحن',
+            reference: `#${invoice.id} — ${invoice.sender || ''}`,
+            account: paymentLabels[invoice.paymentMethod || 'cash'] || 'كاش',
+            amount: Number(invoice.grandTotal) || 0
+        })),
+        ...transit.map(invoice => ({
+            movement: 'دخل — تأشيرة',
+            reference: `#${invoice.id}`,
+            account: 'كاش',
+            amount: Number(invoice.amount) || 0
+        })),
+        ...vouchers.map(voucher => ({
+            movement: voucher.type === 'قبض' ? 'دخل — سند قبض' : 'منصرف — سند صرف',
+            reference: `${voucher.receiver || ''} — ${voucher.desc || ''}`,
+            account: 'كاش',
+            amount: Number(voucher.amount) || 0
+        })),
+        ...debtReceipts.map(receipt => ({
+            movement: 'دخل — تحصيل فاتورة مديونية',
+            reference: `#${receipt.sourceId || receipt.id}`,
+            account: 'كاش',
+            amount: Number(receipt.amount) || 0
+        })),
+        ...drivers.filter(driver => Number(driver.totalExpenses) > 0).map(driver => ({
+            movement: 'منصرف — مصروف رحلة',
+            reference: `${driver.driverName || ''} — ${driver.busNo || ''}`,
+            account: 'كاش',
+            amount: Number(driver.totalExpenses) || 0
+        })),
+        ...(register?.deposits || []).map(item => ({
+            movement: 'تحويل — إيداع نقدي',
+            reference: `${item.depositedBy || ''} — ${item.reference || ''}`,
+            account: 'كاش إلى بنك',
+            amount: Number(item.amount) || 0
+        })),
+        ...(register?.received || []).map(item => ({
+            movement: 'منصرف — مبلغ مستلم للمستفيد',
+            reference: item.recipient || '',
+            account: 'كاش',
+            amount: Number(item.amount) || 0
+        }))
+    ];
+
+    return {
+        openingCash,
+        openingBank,
+        cashIncome,
+        bankIncome,
+        totalIncome,
+        totalExpenses,
+        deposits,
+        cashClosing: openingCash + cashIncome - totalExpenses - deposits,
+        bankClosing: openingBank + bankIncome + deposits,
+        entries
+    };
+}
+
+function renderDailyCashMovements(date, register) {
+    const tbody = document.getElementById('dailyCashMovements');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+    const locked = Boolean(register?.rolledToNextDay);
+    const movements = [
+        ...(register?.deposits || []).map(item => ({ ...item, type: 'deposit' })),
+        ...(register?.received || []).map(item => ({ ...item, type: 'received' }))
+    ];
+    if (!movements.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="py-4 text-center text-zinc-500">لا توجد حركات يدوية لهذا اليوم.</td></tr>';
+        return;
+    }
+    movements.forEach(item => {
+        const row = tbody.insertRow();
+        const editable = !locked && canModifyFinancialsOrAccounts();
+        const name = item.type === 'deposit'
+            ? `<span class="block">${escapeUserTableValue(item.depositedBy || '')}</span><small class="text-zinc-500">مرجع: ${escapeUserTableValue(item.reference || '')}</small>`
+            : escapeUserTableValue(item.recipient || '');
+        const details = editable && item.type === 'deposit'
+            ? `<input data-date="${date}" data-type="deposit" data-id="${item.id}" data-field="depositedBy" onchange="updateDailyCashEntryFromInput(this)" value="${escapeUserTableValue(item.depositedBy || '')}" class="mb-1 w-32 rounded bg-darkbg p-1 text-xs"><input data-date="${date}" data-type="deposit" data-id="${item.id}" data-field="reference" onchange="updateDailyCashEntryFromInput(this)" value="${escapeUserTableValue(item.reference || '')}" class="w-32 rounded bg-darkbg p-1 text-xs">`
+            : name;
+        const recipient = editable && item.type === 'received'
+            ? `<input data-date="${date}" data-type="received" data-id="${item.id}" data-field="recipient" onchange="updateDailyCashEntryFromInput(this)" value="${escapeUserTableValue(item.recipient || '')}" class="w-32 rounded bg-darkbg p-1 text-xs">`
+            : (item.type === 'received' ? name : details);
+        const amount = editable
+            ? `<input type="number" min="0.01" step="0.01" data-date="${date}" data-type="${item.type}" data-id="${item.id}" data-field="amount" onchange="updateDailyCashEntryFromInput(this)" value="${Number(item.amount) || 0}" class="w-28 rounded bg-darkbg p-1 text-xs">`
+            : `${Number(item.amount) || 0} AED`;
+        row.innerHTML = `
+            <td>${item.type === 'deposit' ? 'إيداع (كاش ← بنك)' : 'مبلغ مستلم للمستفيد (منصرف)'}</td>
+            <td>${recipient}</td>
+            <td>${amount}</td>
+            <td class="no-print">${editable ? `<button type="button" data-date="${date}" data-type="${item.type}" data-id="${item.id}" onclick="deleteDailyCashEntryFromButton(this)" class="rounded bg-red-900 px-2 py-1 text-xs text-white">حذف</button>` : '—'}</td>`;
+    });
+}
+
+function updateDailyOpeningBalance(account, value) {
+    if (!canModifyFinancialsOrAccounts()) {
+        alert('غير مصرح لك بتعديل رصيد بداية اليوم.');
+        renderDailyCashClosingReport();
+        return;
+    }
+    const date = document.getElementById('dailyCloseDate')?.value;
+    if (!date) return;
+    const register = getDailyCashRegister(date, true);
+    if (register.rolledFromPrevious) {
+        alert('رصيد البداية المرحّل من اليوم السابق غير قابل للتعديل.');
+        renderDailyCashClosingReport();
+        return;
+    }
+    const amount = Number(value);
+    if (!Number.isFinite(amount) || amount < 0) {
+        alert('أدخل رصيداً صحيحاً يساوي صفراً أو أكثر.');
+        renderDailyCashClosingReport();
+        return;
+    }
+    if (account === 'cash') register.openingCash = amount;
+    else register.openingBank = amount;
+    saveDB();
+    renderDailyCashClosingReport();
+}
+
+function addDailyCashEntry(kind, fields) {
+    if (!canModifyFinancialsOrAccounts()) {
+        alert('إضافة حركات السجل اليومي متاحة للإدارة المالية فقط.');
+        return false;
+    }
+    const date = document.getElementById('dailyCloseDate')?.value;
+    if (!date) return false;
+    const register = getDailyCashRegister(date, true);
+    if (register.rolledToNextDay) {
+        alert('تم ترحيل هذا اليوم؛ لا يمكن إضافة أو تعديل حركاته.');
+        return false;
+    }
+    const amount = Number(fields.amount);
+    if (!Number.isFinite(amount) || amount <= 0) {
+        alert('أدخل مبلغاً صحيحاً أكبر من صفر.');
+        return false;
+    }
+    if (kind === 'deposits' && amount > calculateDailyCashSummary(date).cashClosing + 0.001) {
+        alert('مبلغ الإيداع أكبر من رصيد الكاش المتاح.');
+        return false;
+    }
+    register[kind].unshift({ id: crypto.randomUUID(), ...fields, amount, createdAt: getFormattedDateTime() });
+    saveDB();
+    renderDailyCashClosingReport();
+    return true;
+}
+
+function recordDailyDeposit(event) {
+    event.preventDefault();
+    const added = addDailyCashEntry('deposits', {
+        reference: document.getElementById('dailyDepositReference').value.trim(),
+        depositedBy: document.getElementById('dailyDepositBy').value.trim(),
+        amount: document.getElementById('dailyDepositAmount').value
+    });
+    if (added) document.getElementById('dailyDepositForm').reset();
+}
+
+function recordDailyReceived(event) {
+    event.preventDefault();
+    const added = addDailyCashEntry('received', {
+        recipient: document.getElementById('dailyReceivedBy').value.trim(),
+        amount: document.getElementById('dailyReceivedAmount').value
+    });
+    if (added) document.getElementById('dailyReceivedForm').reset();
+}
+
+function updateDailyCashEntryFromInput(input) {
+    if (!canModifyFinancialsOrAccounts()) return;
+    const { date, type, id, field } = input.dataset;
+    const register = getDailyCashRegister(date);
+    if (!register || register.rolledToNextDay) {
+        alert('تم ترحيل هذا اليوم؛ لا يمكن تعديل حركاته.');
+        renderDailyCashClosingReport();
+        return;
+    }
+    const collection = type === 'deposit' ? register.deposits : register.received;
+    const item = collection.find(entry => entry.id === id);
+    if (!item) return;
+    if (field === 'amount') {
+        const amount = Number(input.value);
+        if (!Number.isFinite(amount) || amount <= 0) {
+            alert('أدخل مبلغاً صحيحاً أكبر من صفر.');
+            renderDailyCashClosingReport();
+            return;
+        }
+        if (type === 'deposit' && amount > calculateDailyCashSummary(date).cashClosing + Number(item.amount || 0) + 0.001) {
+            alert('مبلغ الإيداع أكبر من رصيد الكاش المتاح.');
+            renderDailyCashClosingReport();
+            return;
+        }
+        item.amount = amount;
+    } else {
+        item[field] = input.value.trim();
+    }
+    saveDB();
+    renderDailyCashClosingReport();
+}
+
+function deleteDailyCashEntryFromButton(button) {
+    if (!canModifyFinancialsOrAccounts()) return;
+    const { date, type, id } = button.dataset;
+    const register = getDailyCashRegister(date);
+    if (!register || register.rolledToNextDay) {
+        alert('تم ترحيل هذا اليوم؛ لا يمكن حذف حركاته.');
+        return;
+    }
+    const collection = type === 'deposit' ? register.deposits : register.received;
+    register[type === 'deposit' ? 'deposits' : 'received'] = collection.filter(entry => entry.id !== id);
+    saveDB();
+    renderDailyCashClosingReport();
+}
+
+function rolloverDailyCashToNextDay() {
+    if (!canModifyFinancialsOrAccounts()) {
+        alert('ترحيل السجل اليومي متاح للإدارة المالية فقط.');
+        return;
+    }
+    const dateInput = document.getElementById('dailyCloseDate');
+    const date = dateInput?.value;
+    if (!date) return;
+    const currentRegister = getDailyCashRegister(date, true);
+    if (currentRegister.rolledToNextDay) {
+        alert('تم ترحيل هذا اليوم مسبقاً.');
+        return;
+    }
+    if (!confirm(`هل تريد ترحيل رصيد نهاية ${date} لليوم التالي؟ بعد الترحيل لن يمكن تعديل الحركات اليدوية لهذا اليوم.`)) return;
+    const summary = calculateDailyCashSummary(date);
+    currentRegister.rolledToNextDay = true;
+    const nextDate = getNextCalendarDate(date);
+    const next = getDailyCashRegister(nextDate, true);
+    next.rolledFromPrevious = true;
+    next.openingCash = summary.cashClosing;
+    next.openingBank = summary.bankClosing;
+    saveDB();
+    dateInput.value = nextDate;
+    renderDailyCashClosingReport();
+}
+
 function renderDailyCashClosingReport() {
-    const dateInp = document.getElementById('dailyCloseDate');
-    if (!dateInp) return;
-    const targetDate = dateInp.value || new Date().toISOString().split('T')[0];
+    const dateInput = document.getElementById('dailyCloseDate');
+    if (!dateInput) return;
+    const targetDate = dateInput.value || new Date().toISOString().slice(0, 10);
+    dateInput.value = targetDate;
+    const register = getDailyCashRegister(targetDate);
+    const summary = calculateDailyCashSummary(targetDate);
+    document.getElementById('dcDateLabel').textContent = targetDate;
+    document.getElementById('dcOpeningCash').textContent = `${summary.openingCash.toFixed(2)} AED`;
+    document.getElementById('dcOpeningBank').textContent = `${summary.openingBank.toFixed(2)} AED`;
+    document.getElementById('dcTotalIn').textContent = `${summary.totalIncome.toFixed(2)} AED`;
+    document.getElementById('dcTotalOut').textContent = `${summary.totalExpenses.toFixed(2)} AED`;
+    document.getElementById('dcCashBalance').textContent = `${summary.cashClosing.toFixed(2)} AED`;
+    document.getElementById('dcBankBalance').textContent = `${summary.bankClosing.toFixed(2)} AED`;
+    const ledger = document.getElementById('dailyCashLedger');
+    ledger.innerHTML = summary.entries.length
+        ? summary.entries.map(entry => `<tr><td>${escapeUserTableValue(entry.movement)}</td><td>${escapeUserTableValue(entry.reference)}</td><td>${escapeUserTableValue(entry.account)}</td><td>${Number(entry.amount).toFixed(2)} AED</td></tr>`).join('')
+        : '<tr><td colspan="4" class="py-4 text-center text-zinc-500">لا توجد حركات مالية مسجلة لهذا اليوم.</td></tr>';
 
-    const filteredPass = getFilteredData(db.passengers).filter(p => p.date === targetDate && p.payMethod === 'مدفوع');
-    const filteredCargo = getFilteredData(db.cargo).filter(c => c.date === targetDate && c.paymentStatus === 'مدفوع');
-    const filteredTransit = getFilteredData(db.transitVisas || []).filter(t => t.date === targetDate && t.paymentStatus === 'تم الدفع والاصدار');
-    const filteredVouchers = getFilteredData(db.vouchers).filter(v => v.date === targetDate);
-    const filteredDrivers = getFilteredData(db.drivers).filter(d => d.date === targetDate);
+    const canEdit = canModifyFinancialsOrAccounts();
+    const openingLocked = Boolean(register?.rolledFromPrevious);
+    const dayLocked = Boolean(register?.rolledToNextDay);
+    const cashInput = document.getElementById('dailyOpeningCash');
+    const bankInput = document.getElementById('dailyOpeningBank');
+    cashInput.value = String(summary.openingCash);
+    bankInput.value = String(summary.openingBank);
+    cashInput.disabled = !canEdit || openingLocked;
+    bankInput.disabled = !canEdit || openingLocked;
+    document.getElementById('dailyDepositForm').querySelectorAll('input, button').forEach(element => { element.disabled = !canEdit || dayLocked; });
+    document.getElementById('dailyReceivedForm').querySelectorAll('input, button').forEach(element => { element.disabled = !canEdit || dayLocked; });
+    const rolloverButton = document.getElementById('dailyRolloverButton');
+    rolloverButton.disabled = !canEdit || dayLocked;
+    rolloverButton.textContent = dayLocked ? 'تم الترحيل لليوم التالي' : 'ترحيل لليوم التالي';
+    renderDailyCashMovements(targetDate, register);
+}
 
-    const tktPaid = filteredPass.reduce((s, p) => s + (p.fare || 0), 0);
-    const crgPaid = filteredCargo.reduce((s, c) => s + (c.grandTotal || 0), 0);
-    const trsPaid = filteredTransit.reduce((s, t) => s + (t.amount || 0), 0);
-    const vRec = filteredVouchers.filter(v => v.type === 'قبض').reduce((s, v) => s + (v.amount || 0), 0);
-    const vExp = filteredVouchers.filter(v => v.type === 'صرف').reduce((s, v) => s + (v.amount || 0), 0);
-    const dExp = filteredDrivers.reduce((s, d) => s + (d.totalExpenses || 0), 0);
-
-    const otherIn = trsPaid + vRec;
-    const totalOut = vExp + dExp;
-    const netCash = (tktPaid + crgPaid + otherIn) - totalOut;
-
-    if (document.getElementById('dcTicketsPaid')) document.getElementById('dcTicketsPaid').innerText = `${tktPaid} AED`;
-    if (document.getElementById('dcCargoPaid')) document.getElementById('dcCargoPaid').innerText = `${crgPaid} AED`;
-    if (document.getElementById('dcOtherIn')) document.getElementById('dcOtherIn').innerText = `${otherIn} AED`;
-    if (document.getElementById('dcTotalOut')) document.getElementById('dcTotalOut').innerText = `${totalOut} AED`;
-    if (document.getElementById('dcNetCash')) document.getElementById('dcNetCash').innerText = `${netCash} AED`;
+function exportDailyClosingExcel() {
+    const date = document.getElementById('dailyCloseDate')?.value || new Date().toISOString().slice(0, 10);
+    const summary = calculateDailyCashSummary(date);
+    const rows = [
+        ['السجل المالي اليومي', date],
+        ['رصيد بداية اليوم - كاش', summary.openingCash],
+        ['رصيد بداية اليوم - البنك', summary.openingBank],
+        ['الدخل اليومي', summary.totalIncome],
+        ['المنصرف اليومي', summary.totalExpenses],
+        ['الرصيد النهائي - كاش', summary.cashClosing],
+        ['الرصيد النهائي - البنك', summary.bankClosing],
+        [],
+        ['الحركة', 'رقم / بيان السجل', 'الحساب', 'المبلغ']
+    ];
+    summary.entries.forEach(entry => rows.push([entry.movement, entry.reference, entry.account, Number(entry.amount) || 0]));
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.aoa_to_sheet(rows), date);
+    XLSX.writeFile(workbook, `WadiBina_DailyRegister_${date}.xlsx`);
 }
 
 function exportDailyClosingPDF() {
-    const targetDate = document.getElementById('dailyCloseDate')?.value || new Date().toISOString().split('T')[0];
-    exportToPDF('dailyClosingCaptureArea', `WadiBina_DailyCashClosing_${targetDate}`);
+    const targetDate = document.getElementById('dailyCloseDate')?.value || new Date().toISOString().slice(0, 10);
+    exportMultiPagePDF('dailyClosingCaptureArea', `WadiBina_DailyRegister_${targetDate}`);
 }
-
 // ================= طباعة حرارية 80mm والباركود وإشعارات الواتساب الذكية =================
 function printThermalReceipt(type) {
     const printWin = window.open('', '_blank', 'width=380,height=650');
@@ -9971,6 +10533,7 @@ function renderTripBranchTables(tripTickets, tripCargo, mode) {
             const payCell = isFin
                 ? `<select onchange="updateTripTicketPaymentFromFinance('${p.id}', this.value)" class="bg-zinc-900 border border-gold text-gold rounded px-2 py-1 text-xs font-bold">
                                 <option value="مدفوع" ${p.payMethod === 'مدفوع' ? 'selected' : ''}>مدفوع</option>
+                                <option value="غير مدفوع" ${p.payMethod === 'غير مدفوع' ? 'selected' : ''}>غير مدفوع / ذمم الوكيل</option>
                                 <option value="الدفع عند الباص" ${p.payMethod === 'الدفع عند الباص' ? 'selected' : ''}>الدفع عند الباص</option>
                                 <option value="مؤجل باليمن" ${p.payMethod === 'مؤجل باليمن' ? 'selected' : ''}>مؤجل باليمن</option>
                            </select>`
@@ -10013,6 +10576,7 @@ function renderTripBranchTables(tripTickets, tripCargo, mode) {
             const payCell = isFin
                 ? `<select onchange="updateTripCargoPaymentFromFinance('${c.id}', this.value)" class="bg-zinc-900 border border-gold text-gold rounded px-2 py-1 text-xs font-bold">
                                 <option value="مدفوع" ${c.paymentStatus === 'مدفوع' ? 'selected' : ''}>مدفوع</option>
+                                <option value="غير مدفوع" ${c.paymentStatus === 'غير مدفوع' ? 'selected' : ''}>غير مدفوع / ذمم الوكيل</option>
                                 <option value="أجل بالامارات" ${c.paymentStatus === 'أجل بالامارات' ? 'selected' : ''}>أجل بالامارات</option>
                                 <option value="الدفع باليمن" ${c.paymentStatus === 'الدفع باليمن' ? 'selected' : ''}>الدفع باليمن</option>
                                 <option value="مؤجل باليمن" ${c.paymentStatus === 'مؤجل باليمن' ? 'selected' : ''}>مؤجل باليمن</option>
@@ -10042,7 +10606,16 @@ function updateTripTicketPaymentFromFinance(ticketId, newPayMethod) {
     }
     const idx = (db.passengers || []).findIndex(p => String(p.id) === String(ticketId));
     if (idx === -1) return;
+    const wasPaid = db.passengers[idx].payMethod === 'مدفوع';
     db.passengers[idx].payMethod = newPayMethod;
+    if (newPayMethod === 'مدفوع' && !wasPaid) {
+        db.passengers[idx].paymentMethod = 'cash';
+        db.passengers[idx].paymentDate = new Date().toISOString().slice(0, 10);
+    }
+    if (newPayMethod === 'مدفوع' && db.passengers[idx].paymentMethod === 'agent') {
+        db.passengers[idx].paymentMethod = 'cash';
+    }
+    syncAgentDebtInvoice('ticket', db.passengers[idx]);
     const nowStr = getFormattedDateTime();
     const author = getCurrentUserName();
     if (!db.passengers[idx].auditLog) db.passengers[idx].auditLog = [];
@@ -10059,7 +10632,16 @@ function updateTripCargoPaymentFromFinance(cargoId, newPayStatus) {
     }
     const idx = (db.cargo || []).findIndex(c => String(c.id) === String(cargoId));
     if (idx === -1) return;
+    const wasPaid = db.cargo[idx].paymentStatus === 'مدفوع';
     db.cargo[idx].paymentStatus = newPayStatus;
+    if (newPayStatus === 'مدفوع' && !wasPaid) {
+        db.cargo[idx].paymentMethod = 'cash';
+        db.cargo[idx].paymentDate = new Date().toISOString().slice(0, 10);
+    }
+    if (newPayStatus === 'مدفوع' && db.cargo[idx].paymentMethod === 'agent') {
+        db.cargo[idx].paymentMethod = 'cash';
+    }
+    syncAgentDebtInvoice('cargo', db.cargo[idx]);
     const nowStr = getFormattedDateTime();
     const author = getCurrentUserName();
     if (!db.cargo[idx].auditLog) db.cargo[idx].auditLog = [];
@@ -10577,6 +11159,12 @@ function deleteRecord(col, idx) {
     }
     const deletedRecord = db[col][idx];
     if (!deletedRecord) return;
+    if (col === 'passengers' || col === 'cargo') {
+        const sourceType = col === 'passengers' ? 'ticket' : 'cargo';
+        db.agentDebtInvoices = (db.agentDebtInvoices || []).filter(invoice =>
+            !(invoice.sourceType === sourceType && invoice.sourceId === String(deletedRecord.id))
+        );
+    }
     if (col === 'transitVisas' && deletedRecord.hasSavedPdf && deletedRecord.id) {
         deleteTransitPdfRecord(deletedRecord.id)
             .then(() => {
@@ -10668,189 +11256,178 @@ function showQrActions(type, record) {
     if (!container || !details || !buttons) return;
 
     container.classList.remove('hidden');
-    if (type === 'ticket') {
-        const paid = String(record.payMethod || '').trim() === 'مدفوع';
-        details.innerHTML =
-            `<div class="rounded-lg border border-zinc-700 bg-zinc-950 p-3 text-right">` +
-            `<div class="mb-2 flex items-center justify-between gap-2"><strong class="text-gold">تذكرة سفر #${escapeUserTableValue(record.id)}</strong>` +
-            `<span class="${paid ? 'text-emerald-300' : 'text-amber-300'}">${paid ? 'مدفوع' : 'غير مدفوع'}</span></div>` +
-            `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-xs text-zinc-300">` +
-            `<span>الراكب: <strong>${escapeUserTableValue(record.name || '-')}</strong></span>` +
-            `<span>الهاتف: <strong>${escapeUserTableValue(record.phone || '-')}</strong></span>` +
-            `<span>المسار: <strong>${escapeUserTableValue(record.origin || '-')} ← ${escapeUserTableValue(record.destination || '-')}</strong></span>` +
-            `<span>التاريخ: <strong>${escapeUserTableValue(record.date || '-')}</strong></span>` +
-            `</div></div>`;
-    } else if (type === 'cargo') {
-        const paid = String(record.paymentStatus || '').trim() === 'مدفوع';
-        details.innerHTML =
-            `<div class="rounded-lg border border-zinc-700 bg-zinc-950 p-3 text-right">` +
-            `<div class="mb-2 flex items-center justify-between gap-2"><strong class="text-gold">فاتورة شحن #${escapeUserTableValue(record.id)}</strong>` +
-            `<span class="${paid ? 'text-emerald-300' : 'text-amber-300'}">${escapeUserTableValue(record.paymentStatus || 'غير مدفوع')}</span></div>` +
-            `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-xs text-zinc-300">` +
-            `<span>المرسل: <strong>${escapeUserTableValue(record.sender || '-')}</strong></span>` +
-            `<span>المستلم: <strong>${escapeUserTableValue(record.receiver || '-')}</strong></span>` +
-            `<span>الهاتف: <strong>${escapeUserTableValue(record.receiverPhone || record.senderPhone || '-')}</strong></span>` +
-            `<span>الإجمالي: <strong>${escapeUserTableValue(record.grandTotal ?? '-')} AED</strong></span>` +
-            `<span class="sm:col-span-2">العنوان: <strong>${escapeUserTableValue(record.receiverAddress || record.senderAddress || '-')}</strong></span>` +
-            `</div></div>`;
-    } else {
-        const remaining = Number(record.remaining) || 0;
-        details.innerHTML =
-            `<div class="rounded-lg border border-zinc-700 bg-zinc-950 p-3 text-right">` +
-            `<div class="mb-2 flex items-center justify-between gap-2"><strong class="text-gold">فاتورة حساب آجل #${escapeUserTableValue(record.id)}</strong>` +
-            `<span class="${remaining <= 0 ? 'text-emerald-300' : 'text-amber-300'}">${remaining <= 0 ? 'مدفوع بالكامل' : 'غير مدفوع'}</span></div>` +
-            `<div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-xs text-zinc-300">` +
-            `<span>العميل: <strong>${escapeUserTableValue(record.customerName || '-')}</strong></span>` +
-            `<span>الهاتف: <strong>${escapeUserTableValue(record.phone || '-')}</strong></span>` +
-            `<span>الإجمالي: <strong>${escapeUserTableValue(record.subTotal ?? '-')} AED</strong></span>` +
-            `<span>المتبقي: <strong>${escapeUserTableValue(remaining)} AED</strong></span>` +
-            `</div></div>`;
+    const title = type === 'ticket' ? 'تذكرة سفر' : type === 'cargo' ? 'فاتورة شحن' : 'فاتورة حساب آجل';
+    const paymentStatus = type === 'ticket' ? record.payMethod : record.paymentStatus;
+    const paid = type === 'debt' ? Number(record.remaining) <= 0 : String(paymentStatus || '').trim() === 'مدفوع';
+    const labels = {
+        id: 'الرقم', name: 'اسم الراكب', phone: 'الهاتف', passport: 'الجواز / الهوية',
+        origin: 'من', destination: 'إلى', date: 'التاريخ', reportingTime: 'وقت الحضور',
+        passengerCount: 'عدد الركاب', agent: 'الوكيل', branch: 'الفرع', fare: 'المبلغ',
+        sender: 'المرسل', senderPhone: 'هاتف المرسل', senderAddress: 'عنوان المرسل',
+        receiver: 'المستلم', receiverPhone: 'هاتف المستلم', receiverAddress: 'عنوان المستلم',
+        grandTotal: 'الإجمالي', paymentStatus: 'حالة السداد', payMethod: 'حالة السداد',
+        paymentMethod: 'وسيلة الدفع', paymentDate: 'تاريخ الدفع', paymentReference: 'مرجع الدفع',
+        cardWithdrawalNo: 'رقم عملية البطاقة', tripId: 'رقم الرحلة', notes: 'ملاحظات',
+        items: 'الأصناف', extraPassengers: 'المرافقون', customerName: 'اسم العميل',
+        subTotal: 'الإجمالي', paid: 'المدفوع', remaining: 'المتبقي'
+    };
+    const recordRows = Object.entries(record)
+        .filter(([key]) => key !== 'auditLog' && key !== 'checkedInAt' && key !== 'checkInAt' && key !== 'checkedInBy')
+        .map(([key, value]) => {
+            const displayValue = value && typeof value === 'object'
+                ? JSON.stringify(value, null, 2)
+                : String(value ?? '-');
+            return `<div class="rounded-lg bg-zinc-950/70 p-2"><dt class="text-[11px] text-zinc-400">${escapeUserTableValue(labels[key] || key)}</dt>` +
+                `<dd class="mt-1 whitespace-pre-wrap break-words text-xs text-zinc-100">${escapeUserTableValue(displayValue || '-')}</dd></div>`;
+        }).join('');
+
+    details.innerHTML =
+        `<section class="rounded-lg border border-zinc-700 bg-zinc-950 p-3 text-right">` +
+        `<div class="mb-3 flex items-center justify-between gap-2"><strong class="text-base text-gold">${title} #${escapeUserTableValue(record.id)}</strong>` +
+        `<span class="${paid ? 'text-emerald-300' : 'text-amber-300'}">${escapeUserTableValue(paymentStatus || (paid ? 'مدفوع بالكامل' : 'غير مدفوع'))}</span></div>` +
+        `<dl class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">${recordRows}</dl></section>`;
+
+    if ((type === 'ticket' || type === 'cargo') && canModifyFinancialsOrAccounts()) {
+        const method = record.paymentMethod || (paid ? 'cash' : 'agent');
+        const amount = type === 'ticket' ? record.fare : record.grandTotal;
+        const status = type === 'ticket' ? record.payMethod : record.paymentStatus;
+        details.insertAdjacentHTML('beforeend',
+            `<form id="qrRecordEditForm" class="mt-4 rounded-lg border border-amber-500/30 bg-zinc-950 p-4" onsubmit="saveQrRecordChanges(event)">` +
+            `<h4 class="mb-3 text-sm font-black text-gold">تعديل المبلغ وبيانات الدفع</h4>` +
+            `<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">` +
+            `<label class="text-xs text-zinc-300">المبلغ (AED)<input id="qrRecordAmount" type="number" min="0" step="0.01" required value="${escapeUserTableValue(amount ?? 0)}" class="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-white"></label>` +
+            `<label class="text-xs text-zinc-300">حالة السداد<select id="qrRecordPaymentStatus" class="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-white">` +
+            `<option value="غير مدفوع" ${status === 'غير مدفوع' ? 'selected' : ''}>غير مدفوع</option><option value="مدفوع" ${status === 'مدفوع' ? 'selected' : ''}>مدفوع</option></select></label>` +
+            `<label class="text-xs text-zinc-300">وسيلة الدفع<select id="qrRecordPaymentMethod" class="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-white">` +
+            `<option value="cash" ${method === 'cash' ? 'selected' : ''}>نقدًا</option><option value="card" ${method === 'card' ? 'selected' : ''}>بطاقة</option>` +
+            `<option value="bank_transfer" ${method === 'bank_transfer' ? 'selected' : ''}>تحويل بنكي</option><option value="agent" ${method === 'agent' ? 'selected' : ''}>ذمم الوكيل</option></select></label>` +
+            `<label class="text-xs text-zinc-300">تاريخ الدفع<input id="qrRecordPaymentDate" type="date" value="${escapeUserTableValue(record.paymentDate || '')}" class="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-white"></label>` +
+            `<label class="text-xs text-zinc-300">مرجع الدفع<input id="qrRecordPaymentReference" type="text" value="${escapeUserTableValue(record.paymentReference || '')}" class="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-white"></label>` +
+            `<label class="text-xs text-zinc-300">رقم عملية البطاقة<input id="qrRecordCardWithdrawalNo" type="text" value="${escapeUserTableValue(record.cardWithdrawalNo || '')}" class="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-white"></label>` +
+            `</div><button type="submit" class="mt-4 rounded-lg bg-gold px-4 py-2 text-xs font-black text-black">حفظ التعديلات المسموحة</button></form>`);
+    } else if (type === 'ticket' || type === 'cargo') {
+        details.insertAdjacentHTML('beforeend',
+            '<p class="mt-3 text-center text-xs text-zinc-500">تعديل المبلغ وبيانات الدفع متاح للإدارة المالية المعتمدة فقط.</p>');
     }
+
     buttons.replaceChildren();
 
-    if (type === 'ticket') {
-        const checkedIn = Boolean(record.checkedInAt || record.checkInAt);
-        const checkButton = document.createElement('button');
-        checkButton.type = 'button';
-        checkButton.className = checkedIn
-            ? 'rounded-lg bg-zinc-700 px-4 py-2 text-xs font-bold text-zinc-300'
-            : 'rounded-lg bg-emerald-600 px-4 py-2 text-xs font-black text-white';
-        checkButton.disabled = checkedIn;
-        checkButton.innerHTML = checkedIn
-            ? '<i class="fa-solid fa-check-double ml-1"></i> تم تأكيد الصعود'
-            : '<i class="fa-solid fa-check ml-1"></i> تأكيد الصعود';
-        checkButton.onclick = () => confirmTicketCheckIn(record.id);
-        buttons.appendChild(checkButton);
-    }
-
-    if (type === 'cargo') {
-        const received = record.deliveryStatus === 'تم التسليم';
-        const receiveButton = document.createElement('button');
-        receiveButton.type = 'button';
-        receiveButton.className = received
-            ? 'rounded-lg bg-zinc-700 px-4 py-2 text-xs font-bold text-zinc-300'
-            : 'rounded-lg bg-sky-600 px-4 py-2 text-xs font-black text-white';
-        receiveButton.disabled = received;
-        receiveButton.innerHTML = received
-            ? '<i class="fa-solid fa-box-open ml-1"></i> تم تأكيد الاستلام'
-            : '<i class="fa-solid fa-box-open ml-1"></i> تأكيد الاستلام';
-        receiveButton.onclick = () => confirmCargoQrReceipt(record.id);
-        buttons.appendChild(receiveButton);
-    }
-
-    const previewButton = document.createElement('button');
-    previewButton.type = 'button';
-    previewButton.className = 'rounded-lg border border-zinc-600 bg-zinc-800 px-4 py-2 text-xs font-bold text-zinc-200';
-    previewButton.innerHTML = '<i class="fa-solid fa-eye ml-1"></i> عرض الفاتورة كاملة';
-    previewButton.onclick = () => {
-        if (type === 'ticket') previewTicketImage(record.id);
-        if (type === 'cargo') previewCargoImage(record.id);
-        if (type === 'debt') previewDebtInvoice(record.id);
-    };
-    buttons.appendChild(previewButton);
-
-    if (canModifyFinancialsOrAccounts()) {
-        let isPaid = false;
-        let paidLabel = 'تعيين كمدفوع';
-        if (type === 'ticket') isPaid = String(record.payMethod || '').trim() === 'مدفوع';
-        if (type === 'cargo') isPaid = String(record.paymentStatus || '').trim() === 'مدفوع';
-        if (type === 'debt') {
-            isPaid = Number(record.remaining) <= 0;
-            paidLabel = 'تحديد مسدد بالكامل';
-        }
-
-        const paymentButton = document.createElement('button');
-        paymentButton.type = 'button';
-        paymentButton.className = isPaid
-            ? 'rounded-lg border border-amber-500 bg-amber-950 px-4 py-2 text-xs font-bold text-amber-300'
-            : 'rounded-lg bg-emerald-600 px-4 py-2 text-xs font-black text-white';
-        paymentButton.innerHTML = isPaid
-            ? '<i class="fa-solid fa-circle-xmark ml-1"></i> تعيين كغير مدفوع'
-            : `<i class="fa-solid fa-circle-check ml-1"></i> ${paidLabel}`;
-        paymentButton.onclick = () => updateQrPaymentStatus(type, record.id, !isPaid);
-        buttons.appendChild(paymentButton);
+    if (type === 'ticket' || type === 'cargo') {
+        ['print', 'pdf', 'image'].forEach(action => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'rounded-lg border border-zinc-600 bg-zinc-800 px-4 py-2 text-xs font-bold text-zinc-200 hover:border-gold';
+            button.textContent = action === 'print' ? 'طباعة' : action === 'pdf' ? 'حفظ PDF' : 'حفظ كصورة';
+            button.onclick = () => exportQrRecordDocument(type, record.id, action);
+            buttons.appendChild(button);
+        });
     } else {
-        const locked = document.createElement('span');
-        locked.className = 'text-[11px] text-zinc-500';
-        locked.textContent = 'تغيير السداد متاح للإدارة المالية المعتمدة فقط.';
-        buttons.appendChild(locked);
+        const previewButton = document.createElement('button');
+        previewButton.type = 'button';
+        previewButton.className = 'rounded-lg border border-zinc-600 bg-zinc-800 px-4 py-2 text-xs font-bold text-zinc-200';
+        previewButton.textContent = 'عرض الفاتورة كاملة';
+        previewButton.onclick = () => previewDebtInvoice(record.id);
+        buttons.appendChild(previewButton);
     }
 }
 
-function generateTicketQr() {
-    const rawCode = document.getElementById('ticketQrNumber')?.value;
-    const code = normalizeTicketQrValue(rawCode);
-    const message = document.getElementById('ticketQrMessage');
-    const output = document.getElementById('ticketQrOutput');
-    const caption = document.getElementById('ticketQrCaption');
-    const details = document.getElementById('ticketQrDetails');
-    output.replaceChildren();
-    caption.textContent = '';
-    details.classList.add('hidden');
-    if (!code) {
-        if (message) message.textContent = 'أدخل رقم التذكرة أولاً.';
+async function saveQrRecordChanges(event) {
+    event.preventDefault();
+    if (!activeQrRecord || !['ticket', 'cargo'].includes(activeQrRecord.type)) return;
+    if (!canModifyFinancialsOrAccounts()) {
+        alert('تعديل المبلغ وبيانات الدفع متاح للإدارة المالية والمدير العام والمحاسب فقط.');
         return;
     }
-    const ticket = (db.passengers || []).find(item => String(item.id).trim().toLowerCase() === code.toLowerCase());
-    if (!ticket) {
-        if (message) message.textContent = 'لم يُعثر على التذكرة في سجل الركاب الحالي.';
+
+    const { type, id } = activeQrRecord;
+    const records = type === 'ticket' ? db.passengers : db.cargo;
+    const record = (records || []).find(item => String(item.id) === String(id));
+    if (!record) {
+        setTicketCheckInMessage('تعذر العثور على السجل لتحديثه.', 'error');
         return;
     }
-    if (typeof QRCode === 'undefined') {
-        if (message) message.textContent = 'تعذر تحميل مكتبة QR. تحقق من اتصال الإنترنت.';
+
+    const amountInput = document.getElementById('qrRecordAmount');
+    const amount = Number(amountInput?.value);
+    const paymentStatus = document.getElementById('qrRecordPaymentStatus')?.value;
+    const paymentMethod = document.getElementById('qrRecordPaymentMethod')?.value;
+    const paymentDate = document.getElementById('qrRecordPaymentDate')?.value || '';
+    const paymentReference = document.getElementById('qrRecordPaymentReference')?.value || '';
+    const cardWithdrawalNo = document.getElementById('qrRecordCardWithdrawalNo')?.value || '';
+    if (!amountInput || amountInput.value.trim() === '' || !Number.isFinite(amount) || amount < 0 ||
+        !['مدفوع', 'غير مدفوع'].includes(paymentStatus) ||
+        !['cash', 'card', 'bank_transfer', 'agent'].includes(paymentMethod)) {
+        setTicketCheckInMessage('تحقق من المبلغ وحالة السداد ووسيلة الدفع.', 'error');
         return;
     }
-    new QRCode(output, {
-        text: 'WADI-TICKET:' + ticket.id,
-        width: 192,
-        height: 192,
-        colorDark: '#111827',
-        colorLight: '#ffffff',
-        correctLevel: QRCode.CorrectLevel.M
+    if (paymentStatus === 'مدفوع' && paymentMethod === 'agent') {
+        setTicketCheckInMessage('لا يمكن تسجيل الفاتورة كمدفوعة مع اختيار ذمم الوكيل.', 'error');
+        return;
+    }
+
+    const previousStatus = type === 'ticket' ? record.payMethod : record.paymentStatus;
+    if (type === 'ticket') {
+        record.fare = amount;
+        record.payMethod = paymentStatus;
+    } else {
+        record.grandTotal = amount;
+        record.paymentStatus = paymentStatus;
+        if (paymentStatus === 'مدفوع') record.paidAmount = amount;
+        else if (previousStatus === 'مدفوع') record.paidAmount = 0;
+    }
+    record.paymentMethod = paymentMethod;
+    record.paymentDate = paymentDate || (paymentStatus === 'مدفوع' ? new Date().toISOString().slice(0, 10) : '');
+    record.paymentReference = paymentReference;
+    record.cardWithdrawalNo = cardWithdrawalNo;
+    if (!Array.isArray(record.auditLog)) record.auditLog = [];
+    record.auditLog.push({
+        action: `تحديث المبلغ وبيانات الدفع من التحقق برمز QR (${amount} AED، ${paymentStatus})`,
+        user: getCurrentUserName(),
+        time: getFormattedDateTime()
     });
-    caption.textContent = 'تذكرة رقم ' + ticket.id + ' — ' + (ticket.name || '');
-    document.getElementById('ticketQrPrintId').textContent = '#' + ticket.id;
-    document.getElementById('ticketQrPrintName').textContent = ticket.name || '-';
-    document.getElementById('ticketQrPrintRoute').textContent =
-        (ticket.origin || '-') + ' → ' + (ticket.destination || '-');
-    document.getElementById('ticketQrPrintDate').textContent = ticket.date || '-';
-    setPaymentBadge('ticketQrPrintPayment', String(ticket.payMethod || '').trim() === 'مدفوع');
-    document.getElementById('ticketQrPrintCode').textContent = ticket.id;
-    details.classList.remove('hidden');
-    if (message) message.textContent = 'تم إنشاء رمز QR للتذكرة.';
+
+    syncAgentDebtInvoice(type, record);
+    try {
+        await saveDB();
+    } catch (error) {
+        console.error('تعذر حفظ تعديلات سجل QR:', error);
+        showFirebaseSyncStatus(error.message || 'تعذر حفظ تعديلات سجل QR في Firebase.', 'error');
+        setTicketCheckInMessage('تعذر مزامنة التعديلات. تحقق من اتصال Firebase ثم أعد المحاولة.', 'error');
+        return;
+    }
+    if (typeof refreshUI === 'function') refreshUI();
+    setTicketCheckInMessage(`تم حفظ المبلغ وبيانات الدفع للسجل #${record.id}.`, 'success');
+    showQrActions(type, record);
 }
 
-function renderTicketCheckIns() {
-    const body = document.getElementById('ticketCheckInRows');
-    const count = document.getElementById('ticketCheckInCount');
-    if (!body) return;
-    const rows = (db.passengers || []).filter(item => item.checkedInAt || item.checkInAt).slice().reverse();
-    body.replaceChildren();
-    if (count) count.textContent = String(rows.length);
-    rows.forEach(ticket => {
-        const row = document.createElement('tr');
-        [ticket.id, ticket.name, ticket.tripId || '—', ticket.checkedInAt || ticket.checkInAt, ticket.checkedInBy || '—']
-            .forEach(value => {
-                const cell = document.createElement('td');
-                cell.textContent = String(value || '—');
-                row.appendChild(cell);
-            });
-        body.appendChild(row);
-    });
-    if (!rows.length) {
-        const row = document.createElement('tr');
-        const cell = document.createElement('td');
-        cell.colSpan = 5;
-        cell.className = 'py-6 text-center text-zinc-500';
-        cell.textContent = 'لا توجد عمليات صعود مسجلة.';
-        row.appendChild(cell);
-        body.appendChild(row);
-    }
+function exportQrRecordDocument(type, recordId, action) {
+    if (type === 'ticket') previewTicketImage(recordId);
+    else if (type === 'cargo') previewCargoImage(recordId);
+    else return;
+
+    const elementId = type === 'ticket' ? 'ticketCaptureArea' : 'cargoCaptureArea';
+    const fileName = type === 'ticket' ? getTicketFileName() : getCargoFileName();
+    window.setTimeout(() => {
+        if (action === 'print') printDocumentA5();
+        else if (action === 'pdf') exportToPDF(elementId, fileName);
+        else if (action === 'image') downloadCapturedImage(elementId, fileName);
+    }, 150);
 }
 
 function handleTicketCheckIn(rawValue) {
     clearQrActions();
     const raw = String(rawValue || document.getElementById('ticketCheckInCode')?.value || '').trim();
+    if (/^(WADI-TICKET:|WB[-:#\s]*)/i.test(raw)) {
+        const id = normalizeTicketQrValue(raw);
+        const ticket = (db.passengers || []).find(item => String(item.id).trim().toLowerCase() === id.toLowerCase());
+        if (!ticket) {
+            setTicketCheckInMessage('التذكرة غير موجودة في سجل الركاب.', 'error');
+            return false;
+        }
+        setTicketCheckInMessage(`تم العثور على التذكرة #${ticket.id}.`, 'success');
+        showQrActions('ticket', ticket);
+        return true;
+    }
     if (/^WADI-CARGO:/i.test(raw)) {
         const id = raw.replace(/^WADI-CARGO:/i, '').trim();
         const invoice = (db.cargo || []).find(item => String(item.id).trim().toLowerCase() === id.toLowerCase());
@@ -10861,7 +11438,7 @@ function handleTicketCheckIn(rawValue) {
         const paid = String(invoice.paymentStatus || '').trim() === 'مدفوع';
         setTicketCheckInMessage(
             `فاتورة شحن #${invoice.id} — ${paid ? 'مدفوع' : 'غير مدفوع'}${!paid && invoice.grandTotal ? ` — المبلغ: ${invoice.grandTotal} AED` : ''}`,
-            paid ? 'success' : 'error'
+            'success'
         );
         showQrActions('cargo', invoice);
         return true;
@@ -10877,7 +11454,7 @@ function handleTicketCheckIn(rawValue) {
         const paid = remaining <= 0;
         setTicketCheckInMessage(
             `فاتورة آجل #${invoice.id} — ${paid ? 'مدفوع بالكامل' : `غير مدفوع — المتبقي ${remaining} AED`}`,
-            paid ? 'success' : 'error'
+            'success'
         );
         showQrActions('debt', invoice);
         return true;
@@ -10885,66 +11462,28 @@ function handleTicketCheckIn(rawValue) {
     const input = document.getElementById('ticketCheckInCode');
     const code = normalizeTicketQrValue(rawValue || input?.value);
     if (!code) {
-        setTicketCheckInMessage('امسح الرمز أو أدخل رقم التذكرة.', 'error');
+        setTicketCheckInMessage('امسح رمز QR أو أدخل رقم التذكرة أو فاتورة الشحن.', 'error');
         return false;
     }
     const ticket = (db.passengers || []).find(item => String(item.id).trim().toLowerCase() === code.toLowerCase());
+    const cargo = (db.cargo || []).find(item => String(item.id).trim().toLowerCase() === code.toLowerCase());
+    if (ticket && cargo) {
+        setTicketCheckInMessage('الرقم موجود كتذكرة وفاتورة شحن. امسح رمز QR الأصلي لتحديد النوع.', 'error');
+        return false;
+    }
+    if (cargo) {
+        setTicketCheckInMessage(`فاتورة شحن #${cargo.id} — ${cargo.paymentStatus || 'غير مدفوع'}.`, 'success');
+        showQrActions('cargo', cargo);
+        return true;
+    }
     if (!ticket) {
-        setTicketCheckInMessage('التذكرة غير موجودة في سجل الركاب.', 'error');
+        setTicketCheckInMessage('لم يُعثر على تذكرة أو فاتورة شحن بهذا الرقم.', 'error');
         return false;
     }
     const ticketPaid = String(ticket.payMethod || '').trim() === 'مدفوع';
-    const ticketPaymentText = ticketPaid ? 'مدفوع' : 'غير مدفوع';
-    const checkedIn = Boolean(ticket.checkedInAt || ticket.checkInAt);
-    setTicketCheckInMessage(
-        `التذكرة ${ticket.id} — ${ticket.name || 'الراكب'} — السداد: ${ticketPaymentText} — ${checkedIn ? 'تم تأكيد الصعود مسبقاً.' : 'بانتظار تأكيد الصعود.'}`,
-        checkedIn ? 'success' : (ticketPaid ? 'success' : 'error')
-    );
+    setTicketCheckInMessage(`تم العثور على التذكرة #${ticket.id} — حالة السداد: ${ticketPaid ? 'مدفوع' : 'غير مدفوع'}.`, 'success');
     showQrActions('ticket', ticket);
     return true;
-}
-
-function confirmTicketCheckIn(ticketId) {
-    if (!activeQrRecord || activeQrRecord.type !== 'ticket' || String(activeQrRecord.id) !== String(ticketId)) return;
-    const idx = (db.passengers || []).findIndex(item => String(item.id) === String(ticketId));
-    if (idx === -1) return;
-    const ticket = db.passengers[idx];
-    if (ticket.checkedInAt || ticket.checkInAt) {
-        setTicketCheckInMessage(`سبق تأكيد صعود التذكرة رقم ${ticket.id}.`, 'error');
-        showQrActions('ticket', ticket);
-        return;
-    }
-    const time = getFormattedDateTime();
-    const user = getCurrentUserName();
-    ticket.checkedInAt = time;
-    ticket.checkedInBy = user;
-    if (!Array.isArray(ticket.auditLog)) ticket.auditLog = [];
-    ticket.auditLog.push({ action: 'تسجيل صعود الراكب', user, time });
-    saveDB();
-    const paymentText = String(ticket.payMethod || '').trim() === 'مدفوع' ? 'مدفوع' : 'غير مدفوع';
-    setTicketCheckInMessage(`تم تأكيد صعود التذكرة ${ticket.id} — حالة السداد: ${paymentText}.`, 'success');
-    showQrActions('ticket', ticket);
-    renderTicketCheckIns();
-}
-
-function confirmCargoQrReceipt(cargoId) {
-    if (!activeQrRecord || activeQrRecord.type !== 'cargo' || String(activeQrRecord.id) !== String(cargoId)) return;
-    const cargo = (db.cargo || []).find(item => String(item.id) === String(cargoId));
-    if (!cargo) return;
-    if (cargo.deliveryStatus === 'تم التسليم') {
-        setTicketCheckInMessage(`سبق تأكيد استلام فاتورة الشحن رقم ${cargo.id}.`, 'error');
-        showQrActions('cargo', cargo);
-        return;
-    }
-    cargo.deliveryStatus = 'تم التسليم';
-    const now = getFormattedDateTime();
-    const user = getCurrentUserName();
-    if (!Array.isArray(cargo.auditLog)) cargo.auditLog = [];
-    cargo.auditLog.push({ action: 'تأكيد استلام الشحنة من QR', user, time: now });
-    saveDB();
-    if (typeof renderInvoiceManagement === 'function') renderInvoiceManagement();
-    setTicketCheckInMessage(`تم تأكيد استلام فاتورة الشحن #${cargo.id}.`, 'success');
-    showQrActions('cargo', cargo);
 }
 
 function updateQrPaymentStatus(type, recordId, shouldBePaid) {
@@ -10959,7 +11498,13 @@ function updateQrPaymentStatus(type, recordId, shouldBePaid) {
         const idx = (db.passengers || []).findIndex(item => String(item.id) === String(recordId));
         if (idx === -1) return;
         const record = db.passengers[idx];
+        const wasPaid = record.payMethod === 'مدفوع';
         record.payMethod = shouldBePaid ? 'مدفوع' : 'غير مدفوع';
+        if (shouldBePaid && !wasPaid) {
+            record.paymentMethod = 'cash';
+            record.paymentDate = new Date().toISOString().slice(0, 10);
+        }
+        syncAgentDebtInvoice('ticket', record);
         if (!Array.isArray(record.auditLog)) record.auditLog = [];
         record.auditLog.push({ action: `تحديث سداد التذكرة من QR إلى: ${record.payMethod}`, user, time: now });
         saveDB();
@@ -10970,7 +11515,13 @@ function updateQrPaymentStatus(type, recordId, shouldBePaid) {
         const idx = (db.cargo || []).findIndex(item => String(item.id) === String(recordId));
         if (idx === -1) return;
         const record = db.cargo[idx];
+        const wasPaid = record.paymentStatus === 'مدفوع';
         record.paymentStatus = shouldBePaid ? 'مدفوع' : 'غير مدفوع';
+        if (shouldBePaid && !wasPaid) {
+            record.paymentMethod = 'cash';
+            record.paymentDate = new Date().toISOString().slice(0, 10);
+        }
+        syncAgentDebtInvoice('cargo', record);
         if (!Array.isArray(record.auditLog)) record.auditLog = [];
         record.auditLog.push({ action: `تحديث سداد فاتورة الشحن من QR إلى: ${record.paymentStatus}`, user, time: now });
         saveDB();
@@ -11092,54 +11643,6 @@ async function stopTicketScanner() {
 }
 
 
-function printTicketQr() {
-    const output = document.getElementById('ticketQrOutput');
-    const details = document.getElementById('ticketQrDetails');
-    const message = document.getElementById('ticketQrMessage');
-    if (!output || !details || details.classList.contains('hidden') || !output.children.length) {
-        if (message) message.textContent = 'أنشئ رمز QR للتذكرة قبل الطباعة.';
-        return;
-    }
-
-    const frame = document.createElement('iframe');
-    frame.setAttribute('aria-hidden', 'true');
-    frame.style.position = 'fixed';
-    frame.style.right = '0';
-    frame.style.bottom = '0';
-    frame.style.width = '0';
-    frame.style.height = '0';
-    frame.style.border = '0';
-    frame.style.visibility = 'hidden';
-    document.body.appendChild(frame);
-
-    const printCard = output.parentElement.cloneNode(true);
-    printCard.style.cssText = 'background:#fff;color:#111827;padding:20px;text-align:center;font-family:Arial,sans-serif;';
-    const printDocument = frame.contentWindow.document;
-    printDocument.open();
-    printDocument.write(`<!doctype html>
-        <html lang="ar" dir="rtl">
-        <head>
-            <meta charset="utf-8">
-            <title>تذكرة سفر</title>
-            <style>
-                @page { size: A5 portrait; margin: 8mm; }
-                html, body { margin: 0; padding: 0; background: #fff; color: #111827; }
-                body { font-family: Arial, sans-serif; }
-                #ticketQrOutput { display: flex; justify-content: center; align-items: center; }
-                #ticketQrOutput img, #ticketQrOutput canvas { display: block; max-width: 192px; max-height: 192px; }
-                #ticketQrDetails { display: block !important; }
-                h4 { margin: 0 0 6px; font-size: 18px; }
-                p { margin: 0 0 12px; color: #64748b; font-size: 12px; }
-            </style>
-        </head>
-        <body>${printCard.outerHTML}</body>
-        </html>`);
-    printDocument.close();
-    frame.contentWindow.focus();
-    frame.contentWindow.print();
-    window.setTimeout(() => frame.remove(), 1500);
-}
-
 Object.assign(window, {
     switchTab,     switchFinancialSubTab, toggleLanguage,
     handleLogin, handleLogout, handlePasswordReset, loadPersonalProfile, handleProfileImageChange, removeProfileImage, savePersonalProfile,
@@ -11160,8 +11663,8 @@ Object.assign(window, {
     handleSaveVoucher, handleSaveDebtInvoice,
     handleSaveUser, editUser, deleteUser, toggleUserActive, resetUserForm, changeCurrentPassword,
     previewTicketImage, previewCargoImage, previewDebtInvoice, openManifestModal, openCargoManifestModal,
-    generateTicketQr, startTicketScanner, stopTicketScanner, handleTicketCheckIn, confirmTicketCheckIn, confirmCargoQrReceipt,
-    updateQrPaymentStatus, renderTicketCheckIns, printTicketQr,
+    startTicketScanner, stopTicketScanner, handleTicketCheckIn, saveQrRecordChanges,
+    exportQrRecordDocument,
     renderPassengerManifestTable, renderCargoManifestTable, printManifestPassenger, printManifestCargo,
     printDocumentA5, printDocumentLandscape,
     downloadCapturedImage, exportToPDF, exportMultiPagePDF, closeModal, handleGlobalSearch, resetGlobalSearch,

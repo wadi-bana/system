@@ -158,6 +158,8 @@ test('database backups validate every collection and exclude user profiles', asy
         cargo: [],
         vouchers: [],
         debtInvoices: [],
+        agentDebtInvoices: [{ id: 'agent-ticket-115', sourceId: '115' }],
+        dailyCashRegisters: [{ id: 'فرع عجمان-2026-12-07', date: '2026-12-07', openingCash: 120 }],
         transitVisas: [],
         nextTicketNo: 115,
         nextCargoNo: 158,
@@ -169,6 +171,8 @@ test('database backups validate every collection and exclude user profiles', asy
     const backup = createDatabaseBackup(data);
     const restored = validateDatabaseBackup(backup);
     assert.deepEqual(restored.buses, data.buses);
+    assert.deepEqual(restored.agentDebtInvoices, data.agentDebtInvoices);
+    assert.deepEqual(restored.dailyCashRegisters, data.dailyCashRegisters);
     assert.equal(Object.hasOwn(restored, 'users'), false);
     assert.equal(Array.isArray(backup), true);
     assert.equal(backup.length, 1);
@@ -193,6 +197,8 @@ test('database backups accept the legacy array format without restoring user pas
 
     assert.deepEqual(restored.buses, collections.buses);
     assert.equal(Object.hasOwn(restored, 'users'), false);
+    assert.deepEqual(restored.agentDebtInvoices, []);
+    assert.deepEqual(restored.dailyCashRegisters, []);
 });
 
 test('database backups accept Firebase RTDB export wrappers and indexed collections', async () => {

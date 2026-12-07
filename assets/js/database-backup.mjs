@@ -9,6 +9,8 @@ export const BACKUP_COLLECTION_KEYS = [
     'cargo',
     'vouchers',
     'debtInvoices',
+    'agentDebtInvoices',
+    'dailyCashRegisters',
     'paymentReceipts',
     'driverExpenses',
     'transitVisas'
@@ -23,6 +25,12 @@ const COUNTER_DEFAULTS = {
 
 const COUNTER_KEYS = Object.keys(COUNTER_DEFAULTS);
 const METADATA_KEYS = ['_lastUpdated', '_lastOwnerOverride'];
+const OPTIONAL_COLLECTION_KEYS = new Set([
+    'paymentReceipts',
+    'driverExpenses',
+    'agentDebtInvoices',
+    'dailyCashRegisters'
+]);
 
 export function validateDatabaseBackup(input) {
     if (!input || typeof input !== 'object') {
@@ -66,7 +74,7 @@ export function validateDatabaseBackup(input) {
     for (const key of BACKUP_COLLECTION_KEYS) {
         const collection = source[key];
         let records;
-        if (collection === undefined && allowMissingCollections) {
+        if (collection === undefined && (allowMissingCollections || OPTIONAL_COLLECTION_KEYS.has(key))) {
             records = [];
         } else if (Array.isArray(collection)) {
             records = collection;
