@@ -4597,7 +4597,7 @@ function isMahmoudOrGeneralManager() {
 function canModifyFinancialsOrAccounts() {
     if (!currentUser) return false;
     return isMahmoudOrGeneralManager() || [
-        'محاسب', 'محاسب رئيسي', 'محاسب فرع', 'مدير فرع ومحاسب'
+       'مالك', 'محاسب', 'محاسب رئيسي', 'محاسب فرع', 'مدير فرع ومحاسب'
     ].includes(currentUser.role);
 }
 
