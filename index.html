@@ -1862,11 +1862,24 @@
                     <i class="fa-solid fa-money-check-dollar text-base w-5 text-center"></i> <span>إدارة الرواتب
                         والموظفين</span>
                 </button>
-                <button onclick="switchTab('financials'); if(window.innerWidth < 1024) toggleSidebar();"
-                    id="tab-financials"
-                    class="tab-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-bold transition bg-zinc-800/80 text-zinc-300 hover:text-gold hover:bg-zinc-800 text-right">
-                    <i class="fa-solid fa-calculator text-base w-5 text-center"></i> <span>الإدارة المالية</span>
-                </button>
+                <div id="financialMenuGroup">
+                    <button onclick="switchTab('financials'); switchFinancePanel('overview'); if(window.innerWidth < 1024) toggleSidebar();"
+                        id="tab-financials"
+                        class="tab-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-bold transition bg-zinc-800/80 text-zinc-300 hover:text-gold hover:bg-zinc-800 text-right">
+                        <i class="fa-solid fa-calculator text-base w-5 text-center"></i> <span>الإدارة المالية</span>
+                        <i class="fa-solid fa-chevron-down text-[10px] mr-auto"></i>
+                    </button>
+                    <div id="financialSubmenu" class="mr-3 mt-1 mb-2 space-y-1 border-r border-zinc-700 pr-2">
+                        <button type="button" onclick="switchTab('financials'); switchFinancePanel('overview')" class="w-full text-right px-3 py-2 rounded-lg text-[11px] font-bold text-zinc-300 bg-zinc-900/70 hover:text-gold transition"><i class="fa-solid fa-chart-column ml-2 text-gold/70"></i>لوحة الإدارة المالية</button>
+                        <button type="button" onclick="switchTab('financials'); switchFinancePanel('uae')" class="w-full text-right px-3 py-2 rounded-lg text-[11px] font-bold text-zinc-300 bg-zinc-900/70 hover:text-gold transition"><i class="fa-solid fa-file-invoice-dollar ml-2 text-amber-400"></i>حساب آجل الامارات</button>
+                        <button type="button" onclick="switchTab('financials'); switchFinancePanel('yemen')" class="w-full text-right px-3 py-2 rounded-lg text-[11px] font-bold text-zinc-300 bg-zinc-900/70 hover:text-gold transition"><i class="fa-solid fa-file-invoice-dollar ml-2 text-amber-400"></i>حساب آجل بفرع اليمن</button>
+                        <button type="button" onclick="switchTab('financials'); switchFinancePanel('departed')" class="w-full text-right px-3 py-2 rounded-lg text-[11px] font-bold text-zinc-300 bg-zinc-900/70 hover:text-gold transition"><i class="fa-solid fa-plane-departure ml-2 text-indigo-400"></i>الرحلات المغادرة وحساباتها</button>
+                        <button type="button" onclick="switchTab('financials'); switchFinancePanel('vouchers')" class="w-full text-right px-3 py-2 rounded-lg text-[11px] font-bold text-zinc-300 bg-zinc-900/70 hover:text-gold transition"><i class="fa-solid fa-file-lines ml-2 text-emerald-400"></i>سندات القبض والصرف والنثريات</button>
+                        <button type="button" onclick="switchTab('financials'); switchFinancePanel('debtInvoices')" class="w-full text-right px-3 py-2 rounded-lg text-[11px] font-bold text-zinc-300 bg-zinc-900/70 hover:text-gold transition"><i class="fa-solid fa-hand-holding-dollar ml-2 text-amber-400"></i>فواتير وحسابات الذمم الآجلة</button>
+                        <button type="button" onclick="switchTab('financials'); switchFinancePanel('expenses')" class="w-full text-right px-3 py-2 rounded-lg text-[11px] font-bold text-zinc-300 bg-zinc-900/70 hover:text-gold transition"><i class="fa-solid fa-receipt ml-2 text-red-400"></i>سجل المصروفات العامة</button>
+                        <button type="button" onclick="switchTab('financials'); switchFinancePanel('daily')" class="w-full text-right px-3 py-2 rounded-lg text-[11px] font-bold text-zinc-300 bg-zinc-900/70 hover:text-gold transition"><i class="fa-solid fa-cash-register ml-2 text-emerald-400"></i>السجلات اليومية</button>
+                    </div>
+                </div>
                 <button onclick="switchTab('users'); if(window.innerWidth < 1024) toggleSidebar();"
                     id="tab-users"
                     class="tab-btn hidden w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-bold transition bg-zinc-800/80 text-zinc-300 hover:text-gold hover:bg-zinc-800 text-right">
@@ -3489,7 +3502,18 @@
 
                 <!-- TAB 3: FINANCIALS -->
                 <section id="module-financials" class="tab-content hidden space-y-6">
-                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                    <div class="flex gap-2 overflow-x-auto pb-1 no-print" aria-label="تبويبات الإدارة المالية">
+                        <button type="button" data-finance-panel="overview" onclick="switchFinancePanel('overview')" class="finance-panel-tab shrink-0 rounded-xl px-3 py-2 text-xs font-bold transition">لوحة الإدارة المالية</button>
+                        <button type="button" data-finance-panel="uae" onclick="switchFinancePanel('uae')" class="finance-panel-tab shrink-0 rounded-xl px-3 py-2 text-xs font-bold transition">حساب آجل الامارات</button>
+                        <button type="button" data-finance-panel="yemen" onclick="switchFinancePanel('yemen')" class="finance-panel-tab shrink-0 rounded-xl px-3 py-2 text-xs font-bold transition">حساب آجل اليمن</button>
+                        <button type="button" data-finance-panel="departed" onclick="switchFinancePanel('departed')" class="finance-panel-tab shrink-0 rounded-xl px-3 py-2 text-xs font-bold transition">الرحلات المغادرة وحساباتها</button>
+                        <button type="button" data-finance-panel="vouchers" onclick="switchFinancePanel('vouchers')" class="finance-panel-tab shrink-0 rounded-xl px-3 py-2 text-xs font-bold transition">سندات القبض والصرف والنثريات</button>
+                        <button type="button" data-finance-panel="debtInvoices" onclick="switchFinancePanel('debtInvoices')" class="finance-panel-tab shrink-0 rounded-xl px-3 py-2 text-xs font-bold transition">فواتير الذمم الآجلة</button>
+                        <button type="button" data-finance-panel="expenses" onclick="switchFinancePanel('expenses')" class="finance-panel-tab shrink-0 rounded-xl px-3 py-2 text-xs font-bold transition">المصروفات العامة</button>
+                        <button type="button" data-finance-panel="daily" onclick="switchFinancePanel('daily')" class="finance-panel-tab shrink-0 rounded-xl px-3 py-2 text-xs font-bold transition">السجلات اليومية</button>
+                    </div>
+
+                    <div id="finance-panel-overview" class="finance-panel grid grid-cols-1 sm:grid-cols-4 gap-4">
                         <div class="bg-cardbg border border-bordergold p-4 rounded-2xl shadow">
                             <span id="lblFin1" class="text-[11px] text-zinc-400 block">إجمالي التذاكر والشحن
                                 المدفوع</span>
@@ -3512,7 +3536,7 @@
                     </div>
 
                     <!-- DAILY FINANCIAL REGISTER -->
-                    <div class="bg-cardbg border border-bordergold p-5 rounded-2xl shadow-xl space-y-4">
+                    <div id="finance-panel-daily" class="finance-panel bg-cardbg border border-bordergold p-5 rounded-2xl shadow-xl space-y-4">
                         <div class="flex justify-between items-center border-b border-zinc-800 pb-3 flex-wrap gap-2">
                             <h3 class="text-gold font-bold text-sm flex items-center gap-2">
                                 <i class="fa-solid fa-cash-register text-emerald-400"></i>
@@ -3605,7 +3629,7 @@
                     </div>
 
                     <!-- DEPARTED TRIPS ACCOUNTS MANAGEMENT -->
-                    <div class="bg-cardbg border border-bordergold p-5 rounded-2xl shadow-xl space-y-4">
+                    <div id="finance-panel-departed" class="finance-panel bg-cardbg border border-bordergold p-5 rounded-2xl shadow-xl space-y-4">
                         <div class="flex justify-between items-center border-b border-zinc-800 pb-3 flex-wrap gap-2">
                             <h3 class="text-gold font-bold text-sm flex items-center gap-2">
                                 <i class="fa-solid fa-plane-departure text-indigo-400"></i>
@@ -3639,7 +3663,7 @@
                     </div>
 
                     <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
-                        <section class="bg-cardbg border border-bordergold p-5 rounded-2xl shadow-xl space-y-3">
+                        <section id="finance-panel-yemen" class="finance-panel bg-cardbg border border-bordergold p-5 rounded-2xl shadow-xl space-y-3">
                             <h3 class="text-gold font-bold text-sm border-b border-zinc-800 pb-3">
                                 <i class="fa-solid fa-file-invoice-dollar ml-1 text-amber-400"></i>
                                 حساب آجل بفرع اليمن
@@ -3656,7 +3680,7 @@
                                 </table>
                             </div>
                         </section>
-                        <section class="bg-cardbg border border-bordergold p-5 rounded-2xl shadow-xl space-y-3">
+                        <section id="finance-panel-uae" class="finance-panel bg-cardbg border border-bordergold p-5 rounded-2xl shadow-xl space-y-3">
                             <h3 class="text-gold font-bold text-sm border-b border-zinc-800 pb-3">
                                 <i class="fa-solid fa-file-invoice-dollar ml-1 text-amber-400"></i>
                                 حساب آجل الامارات
@@ -3676,7 +3700,7 @@
                     </div>
 
                     <!-- VOUCHERS -->
-                    <div class="bg-cardbg border border-bordergold p-5 rounded-2xl shadow-xl space-y-4">
+                    <div id="finance-panel-vouchers" class="finance-panel bg-cardbg border border-bordergold p-5 rounded-2xl shadow-xl space-y-4">
                         <h3 id="lblVoucherHead" class="text-gold font-bold text-sm border-b border-zinc-800 pb-3">سندات
                             القبض والصرف والنثريات</h3>
                         <form id="voucherForm" onsubmit="handleSaveVoucher(event)"
@@ -3718,7 +3742,7 @@
                     </div>
 
                     <!-- سجل المصروفات العامة -->
-                    <div class="bg-cardbg border border-bordergold p-5 rounded-2xl shadow-xl space-y-4">
+                    <div id="finance-panel-expenses" class="finance-panel bg-cardbg border border-bordergold p-5 rounded-2xl shadow-xl space-y-4">
                         <h3 class="text-gold font-bold text-sm border-b border-zinc-800 pb-3">سجل المصروفات العامة (يشمل
                             مصروفات رحلات السائقين المرحلة تلقائياً)</h3>
                         <div class="overflow-x-auto">
@@ -3738,7 +3762,7 @@
                     </div>
 
                     <!-- DEBT INVOICES REGISTER -->
-                    <div class="bg-cardbg border border-bordergold p-5 rounded-2xl shadow-xl space-y-4">
+                    <div id="finance-panel-debtInvoices" class="finance-panel bg-cardbg border border-bordergold p-5 rounded-2xl shadow-xl space-y-4">
                         <div class="flex justify-between items-center border-b border-zinc-800 pb-3">
                             <h3 id="lblDebtHead" class="text-gold font-bold text-sm"><i
                                     class="fa-solid fa-file-invoice-dollar ml-1"></i> فواتير وحسابات الذمم الآجلة</h3>
@@ -6068,6 +6092,9 @@ function switchTab(tabId, updateHistory = true) {
     currentTab = tabId;
     document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
     document.getElementById(`module-${tabId}`).classList.remove('hidden');
+    if (tabId === 'financials') {
+        switchFinancePanel(window.currentFinancePanel || 'overview');
+    }
     document.querySelectorAll('.tab-btn').forEach(btn => {
         const isHidden = btn.classList.contains('hidden');
         btn.className = `tab-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-xs font-bold transition bg-zinc-800/80 text-zinc-300 hover:text-gold hover:bg-zinc-800 text-right ${isHidden ? 'hidden' : ''}`;
@@ -6108,6 +6135,30 @@ function getSpaTabFromLocation() {
 
 window.addEventListener('popstate', () => switchTab(getSpaTabFromLocation(), false));
 window.addEventListener('hashchange', () => switchTab(getSpaTabFromLocation(), false));
+
+function switchFinancePanel(panelId) {
+    const allowed = ['overview', 'uae', 'yemen', 'departed', 'vouchers', 'debtInvoices', 'expenses', 'daily'];
+    const selected = allowed.includes(panelId) ? panelId : 'overview';
+    window.currentFinancePanel = selected;
+
+    document.querySelectorAll('#module-financials .finance-panel').forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== `finance-panel-${selected}`);
+    });
+
+    document.querySelectorAll('#module-financials .finance-panel-tab').forEach(button => {
+        const active = button.dataset.financePanel === selected;
+        button.className = `finance-panel-tab shrink-0 rounded-xl px-3 py-2 text-xs font-bold transition ${active
+            ? 'gold-gradient-bg text-black shadow'
+            : 'bg-zinc-800/80 text-zinc-300 hover:text-gold hover:bg-zinc-800'}`;
+    });
+
+    document.querySelectorAll('#financialSubmenu button').forEach(button => {
+        const active = button.getAttribute('onclick')?.includes(`'${selected}'`);
+        button.classList.toggle('text-gold', !!active);
+        button.classList.toggle('border', !!active);
+        button.classList.toggle('border-gold/40', !!active);
+    });
+}
 
 function switchFinancialSubTab(subId) {
     if (!canModifyFinancialsOrAccounts()) {
