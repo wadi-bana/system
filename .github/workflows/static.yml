@@ -14,24 +14,29 @@ concurrency:
   group: "pages"
   cancel-in-progress: false
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: "pages"
-  cancel-in-progress: false
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Stage static web files into _site
+        run: |
+          rm -rf _site
+          mkdir -p _site
+          for item in index.html css js assets images fonts; do
+            if [ -e "$item" ]; then
+              cp -r "$item" _site/
+            fi
+          done
+          ls -la _site
+
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: "." # Change to ./dist or ./build if your site is generated in a folder
+          path: "_site"
+          include-hidden-files: false
 
   deploy:
     environment:
