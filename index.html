@@ -1147,12 +1147,6 @@
                                 class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold">مدفوع</span>
                         </div>
                     </div>
-                    <div class="mt-2 border-t border-slate-200 pt-2 text-[10px] font-normal text-slate-600">
-                        وسيلة الدفع: <span id="imgTktPaymentMethod" class="font-bold"></span>
-                        <span class="mx-1">|</span> تاريخ الدفع: <span id="imgTktPaymentDate" class="font-bold"></span>
-                        <span class="mx-1">|</span> مرجع الدفع: <span id="imgTktPaymentReference" class="font-bold"></span>
-                        <span class="mx-1">|</span> رقم العملية: <span id="imgTktCardWithdrawalNo" class="font-bold"></span>
-                    </div>
                 </div>
 
                 <div class="pt-2.5 border-t border-dashed border-slate-300 text-[9.5px] text-slate-600 space-y-1">
@@ -1282,12 +1276,6 @@
                             <span id="imgCargoPayStatus"
                                 class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 font-bold">مدفوع</span>
                         </div>
-                    </div>
-                    <div class="mt-2 border-t border-slate-200 pt-2 text-[10px] font-normal text-slate-600">
-                        وسيلة الدفع: <span id="imgCargoPaymentMethod" class="font-bold"></span>
-                        <span class="mx-1">|</span> تاريخ الدفع: <span id="imgCargoPaymentDate" class="font-bold"></span>
-                        <span class="mx-1">|</span> مرجع الدفع: <span id="imgCargoPaymentReference" class="font-bold"></span>
-                        <span class="mx-1">|</span> رقم العملية: <span id="imgCargoCardWithdrawalNo" class="font-bold"></span>
                     </div>
                 </div>
 
@@ -2034,8 +2022,8 @@
                                 <option value="غير مدفوع">غير مدفوع / ذمم الوكيل</option>
                                 <option value="الدفع عند الباص">الدفع عند الباص / آجل</option>
                                 <option value="أجل بالامارات">أجل بالامارات</option>
-                                <option value="الدفع باليمن">الدفع باليمن</option>
-                                <option value="مؤجل باليمن">مؤجل باليمن</option>
+                                <option value="دفع باليمن">دفع باليمن</option>
+                                <option value="أجل باليمن">أجل باليمن</option>
                             </select>
                         </div>
                         <div>
@@ -2545,7 +2533,7 @@
                                     </div>
                                 </div>
 
-                                <div class="grid grid-cols-1 sm:grid-cols-5 gap-4">
+                                <div class="grid grid-cols-1 sm:grid-cols-3 xl:grid-cols-6 gap-4">
                                     <div>
                                         <label class="block text-xs text-gold mb-1 font-bold">تاريخ الرحلة (تقويم
                                             منسدل)</label>
@@ -2575,6 +2563,16 @@
                                         <input type="number" id="passManualTotal" required readonly
                                             class="w-full bg-darkbg border border-gold font-bold text-gold rounded-xl px-3 py-2 text-xs outline-none"
                                             value="350">
+                                    </div>
+                                    <div>
+                                        <label for="passPaymentStatus" class="block text-xs text-gold mb-1 font-bold">حالة السداد *</label>
+                                        <select id="passPaymentStatus" required
+                                            class="w-full bg-darkbg border border-gold rounded-xl px-3 py-2 text-xs text-zinc-200">
+                                            <option value="مدفوع" selected>مدفوع</option>
+                                            <option value="أجل بالامارات">أجل بالامارات</option>
+                                            <option value="دفع باليمن">دفع باليمن</option>
+                                            <option value="أجل باليمن">أجل باليمن</option>
+                                        </select>
                                     </div>
                                     <fieldset class="sm:col-span-1">
                                         <legend class="block text-xs text-gold mb-1 font-bold">طريقة الدفع *</legend>
@@ -2852,7 +2850,7 @@
                                     class="w-full bg-darkbg border border-zinc-700 rounded-xl px-3 py-2 text-xs text-zinc-200 outline-none">
                             </div>
 
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 bg-zinc-900 p-4 rounded-xl border border-gold">
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-zinc-900 p-4 rounded-xl border border-gold">
                                 <div class="flex items-center justify-between gap-3">
                                     <label id="lblTotalCalc" for="cargoManualTotal"
                                         class="text-xs font-bold text-zinc-300">الإجمالي (درهم) *</label>
@@ -2861,6 +2859,16 @@
                                             class="w-32 bg-darkbg border border-gold rounded-lg px-3 py-2 text-lg font-black text-gold text-center outline-none">
                                         <span class="text-sm font-bold text-gold">AED</span>
                                     </div>
+                                </div>
+                                <div>
+                                    <label for="cargoPaymentStatus" class="block text-xs text-gold mb-1 font-bold">حالة السداد *</label>
+                                    <select id="cargoPaymentStatus" required
+                                        class="w-full bg-darkbg border border-gold rounded-xl px-3 py-2 text-xs text-zinc-200">
+                                        <option value="مدفوع" selected>مدفوع</option>
+                                        <option value="أجل بالامارات">أجل بالامارات</option>
+                                        <option value="دفع باليمن">دفع باليمن</option>
+                                        <option value="أجل باليمن">أجل باليمن</option>
+                                    </select>
                                 </div>
                                 <fieldset>
                                     <legend class="block text-xs text-gold mb-1 font-bold">طريقة الدفع *</legend>
@@ -2871,7 +2879,7 @@
                                         <label class="flex items-center gap-1"><input type="radio" name="cargoPaymentMethod" value="agent" onchange="togglePaymentDetails('cargo')" class="accent-amber-400"> دفع عند الوكيل</label>
                                     </div>
                                 </fieldset>
-                                <div id="cargoPaymentDetails" class="hidden md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div id="cargoPaymentDetails" class="hidden md:col-span-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
                                     <input type="text" id="cargoPaymentReference" placeholder="الرقم المرجعي"
                                         class="bg-darkbg border border-zinc-700 rounded-xl px-3 py-2 text-xs text-zinc-200">
                                     <input type="text" id="cargoCardWithdrawalNo" placeholder="رقم فاتورة السحب بالبطاقة"
@@ -3053,15 +3061,15 @@
                                 </select>
                             </label>
                             <label>
-                                <span id="invoiceCargoPaymentFilterLabel" class="mb-1.5 block text-[11px] font-bold text-zinc-400">طريقة الدفع</span>
+                                <span id="invoiceCargoPaymentFilterLabel" class="mb-1.5 block text-[11px] font-bold text-zinc-400">حالة السداد</span>
                                 <select id="invoiceCargoPaymentFilter" onchange="renderInvoiceManagement()"
                                     class="w-full rounded-xl border border-zinc-700 bg-darkbg px-3 py-2.5 text-xs text-zinc-100 outline-none focus:border-gold">
                                     <option id="invoiceCargoPayAllOption" value="all">كل طرق الدفع</option>
                                     <option id="invoiceCargoPayPaidOption" value="مدفوع">مدفوع</option>
                                     <option value="غير مدفوع">غير مدفوع / ذمم الوكيل</option>
                                     <option id="invoiceCargoPayEmiratesOption" value="أجل بالامارات">أجل بالامارات</option>
-                                    <option id="invoiceCargoPayYemenOption" value="الدفع باليمن">الدفع باليمن</option>
-                                    <option id="invoiceCargoPayDeferredOption" value="مؤجل باليمن">مؤجل باليمن</option>
+                                    <option id="invoiceCargoPayYemenOption" value="دفع باليمن">دفع باليمن</option>
+                                    <option id="invoiceCargoPayDeferredOption" value="أجل باليمن">أجل باليمن</option>
                                 </select>
                             </label>
                         </div>
@@ -3628,6 +3636,43 @@
                                 <tbody></tbody>
                             </table>
                         </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                        <section class="bg-cardbg border border-bordergold p-5 rounded-2xl shadow-xl space-y-3">
+                            <h3 class="text-gold font-bold text-sm border-b border-zinc-800 pb-3">
+                                <i class="fa-solid fa-file-invoice-dollar ml-1 text-amber-400"></i>
+                                حساب آجل بفرع اليمن
+                            </h3>
+                            <div class="overflow-x-auto">
+                                <table class="custom-table min-w-[700px]" id="yemenPaymentAccountTable">
+                                    <thead>
+                                        <tr>
+                                            <th>النوع</th><th>الرقم</th><th>التاريخ</th><th>الاسم / التفاصيل</th>
+                                            <th>حالة السداد</th><th>المبلغ</th><th>الفرع</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </section>
+                        <section class="bg-cardbg border border-bordergold p-5 rounded-2xl shadow-xl space-y-3">
+                            <h3 class="text-gold font-bold text-sm border-b border-zinc-800 pb-3">
+                                <i class="fa-solid fa-file-invoice-dollar ml-1 text-amber-400"></i>
+                                حساب آجل الامارات
+                            </h3>
+                            <div class="overflow-x-auto">
+                                <table class="custom-table min-w-[700px]" id="uaePaymentAccountTable">
+                                    <thead>
+                                        <tr>
+                                            <th>النوع</th><th>الرقم</th><th>التاريخ</th><th>الاسم / التفاصيل</th>
+                                            <th>حالة السداد</th><th>المبلغ</th><th>الفرع</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody></tbody>
+                                </table>
+                            </div>
+                        </section>
                     </div>
 
                     <!-- VOUCHERS -->
@@ -4409,7 +4454,7 @@ const translations = {
         invoiceTicketSearch: 'رقم التذكرة، الوكيل، المسافر، أو رقم الهاتف',
         invoiceCargoSearch: 'رقم الفاتورة، المرسل، المستلم، الهاتف، أو المنطقة',
         invoiceBookingFilterLabel: 'حالة الحجز', invoiceTripFilterLabel: 'حالة الرحلة',
-        invoiceDeliveryFilterLabel: 'حالة الشحن', invoiceCargoPaymentFilterLabel: 'طريقة الدفع',
+        invoiceDeliveryFilterLabel: 'حالة الشحن', invoiceCargoPaymentFilterLabel: 'حالة السداد',
         invoiceResultsTitle: 'سجل التذاكر', invoiceResultsHint: 'تظهر النتائج حسب نطاق فرع الحساب.',
         invoiceEmptyTitle: 'لا توجد سجلات', invoiceEmptyDescription: 'جرّب تغيير كلمات البحث أو إزالة الفلاتر.',
         invoiceEmptyNoMatches: 'لا توجد نتائج مطابقة', invoiceEmptyNoMatchesDescription: 'عدّل كلمات البحث أو الفلاتر لعرض سجلات أخرى.',
@@ -4418,7 +4463,7 @@ const translations = {
         invoiceFilterOther: 'أخرى', invoiceFilterLegacy: 'حالات سابقة',
         invoiceColTicketNo: 'رقم التذكرة', invoiceColTripDate: 'تاريخ الرحلة', invoiceColPassenger: 'المسافر',
         invoiceColPhone: 'رقم الهاتف', invoiceColAgent: 'الوكيل', invoiceColAmount: 'المبلغ المستحق للتاجر',
-        invoiceColPayment: 'طريقة الدفع', invoiceColBookingState: 'حالة الحجز', invoiceColTripState: 'حالة الرحلة',
+        invoiceColPayment: 'حالة السداد', invoiceColBookingState: 'حالة الحجز', invoiceColTripState: 'حالة الرحلة',
         invoiceColInvoiceNo: 'رقم الفاتورة', invoiceColSender: 'اسم المرسل', invoiceColSenderPhone: 'هاتف المرسل',
         invoiceColRecipient: 'اسم المستلم', invoiceColRecipientPhone: 'هاتف المستلم', invoiceColArea: 'المنطقة',
         invoiceColItems: 'الأصناف', invoiceColCargoTotal: 'المبلغ', invoiceColDeliveryState: 'حالة الشحنة',
@@ -4436,8 +4481,8 @@ const translations = {
         invoiceCargoShippedOption: 'تم الشحن', invoiceCargoAdenOption: 'في مكتب عدن',
         invoiceCargoAjmanOption: 'في مكتب عجمان', invoiceCargoBaniyasOption: 'في مكتب بني ياس',
         invoiceCargoPayAllOption: 'كل طرق الدفع', invoiceCargoPayPaidOption: 'مدفوع',
-        invoiceCargoPayEmiratesOption: 'أجل بالامارات', invoiceCargoPayYemenOption: 'الدفع باليمن',
-        invoiceCargoPayDeferredOption: 'مؤجل باليمن',
+        invoiceCargoPayEmiratesOption: 'أجل بالامارات', invoiceCargoPayYemenOption: 'دفع باليمن',
+        invoiceCargoPayDeferredOption: 'أجل باليمن',
         lblBarcodeNav: 'التحقق من رمز QR',
         lblBarcodeHeader: 'التحقق من رمز QR',
         lblBarcodeStartCamera: 'فتح الكاميرا', lblBarcodeStopCamera: 'إيقاف الكاميرا',
@@ -4499,7 +4544,7 @@ const translations = {
         invoiceCargoAjmanOption: 'At Ajman office', invoiceCargoBaniyasOption: 'At Bani Yas office',
         invoiceCargoPayAllOption: 'All payment methods', invoiceCargoPayPaidOption: 'Paid',
         invoiceCargoPayEmiratesOption: 'Due in the UAE', invoiceCargoPayYemenOption: 'Pay in Yemen',
-        invoiceCargoPayDeferredOption: 'Deferred in Yemen',
+        invoiceCargoPayDeferredOption: 'Due in Yemen',
         lblBarcodeNav: 'Verify QR code',
         lblBarcodeHeader: 'Verify QR code',
         lblBarcodeStartCamera: 'Open camera', lblBarcodeStopCamera: 'Stop camera',
@@ -6156,15 +6201,18 @@ function invoiceManagementText(key) {
 }
 
 function invoicePaymentLabel(value) {
-    if (currentLang !== 'en') return value || '—';
+    const status = normalizePaymentStatus(value);
+    if (currentLang !== 'en') return status || '—';
     const labels = {
         'مدفوع': 'Paid',
         'الدفع عند الباص': 'Pay at bus',
-        'مؤجل باليمن': 'Deferred in Yemen',
+        'مؤجل باليمن': 'Due in Yemen',
         'أجل بالامارات': 'Due in the UAE',
-        'الدفع باليمن': 'Pay in Yemen'
+        'دفع باليمن': 'Paid in Yemen',
+        'أجل باليمن': 'Due in Yemen',
+        'غير مدفوع': 'Unpaid'
     };
-    return labels[value] || value || '—';
+    return labels[status] || status || '—';
 }
 
 function paymentMethodLabel(value) {
@@ -6394,7 +6442,7 @@ function renderInvoiceManagement() {
         const rows = sourceCargo.filter(cargo => {
             const deliveryStatus = CARGO_DELIVERY_STATUSES.includes(cargo.deliveryStatus) ? cargo.deliveryStatus : 'جديد';
             const deliveryMatches = deliveryFilter === 'all' || deliveryStatus === deliveryFilter;
-            const paymentMatches = paymentFilter === 'all' || cargo.paymentStatus === paymentFilter;
+            const paymentMatches = paymentFilter === 'all' || getRecordPaymentStatus(cargo, 'cargo') === paymentFilter;
             const text = [cargo.id, cargo.sender, cargo.senderPhone, cargo.senderAddress,
                 cargo.receiver, cargo.receiverPhone, cargo.receiverAddress]
                 .map(value => String(value || '')).join(' ').toLocaleLowerCase('ar');
@@ -6439,7 +6487,7 @@ function renderInvoiceManagement() {
                 + '<td><span class="rounded-md border border-zinc-700 bg-zinc-900 px-2 py-1 text-[10px] text-zinc-300">' + escapeUserTableValue(cargo.receiverAddress || cargo.senderAddress || '—') + '</span></td>'
                 + '<td><span class="rounded-full bg-zinc-800 px-2.5 py-1 text-[10px] font-bold text-zinc-300">' + itemCount + '</span></td>'
                 + '<td class="whitespace-nowrap font-black text-emerald-400">' + formatInvoiceManagementAmount(cargo.grandTotal) + '</td>'
-                + '<td><span class="rounded-md border border-zinc-700 bg-zinc-900 px-2 py-1 text-[10px] text-zinc-300">' + escapeUserTableValue(invoicePaymentLabel(cargo.paymentStatus)) + '</span></td>'
+                + '<td><span class="rounded-md border border-zinc-700 bg-zinc-900 px-2 py-1 text-[10px] text-zinc-300">' + escapeUserTableValue(invoicePaymentLabel(getRecordPaymentStatus(cargo, 'cargo'))) + '</span></td>'
                 + '<td><select onchange="updateCargoDeliveryStatus(decodeURIComponent(\'' + cargoArg + '\'), this.value)" aria-label="' + invoiceManagementText('invoiceColDeliveryState') + ' #' + escapeUserTableValue(cargo.id) + '" class="min-w-[145px] rounded-lg border border-zinc-700 bg-zinc-950 px-2.5 py-2 text-[10px] font-black text-gold outline-none transition focus:border-gold">' + statusOptions + '</select></td>'
                 + '<td><div class="flex items-center gap-1.5">'
                 + '<button type="button" onclick="previewCargoImage(decodeURIComponent(\'' + cargoArg + '\'))" aria-label="' + invoiceManagementText('invoiceActionPreview') + '" title="' + invoiceManagementText('invoiceActionPreview') + '" class="rounded-lg border border-zinc-700 bg-zinc-900 px-2.5 py-1.5 text-xs text-zinc-300 transition hover:border-gold/60 hover:text-gold"><i class="fa-solid fa-eye"></i></button>'
@@ -7899,6 +7947,25 @@ function setSelectedPaymentMethod(scope, method) {
     togglePaymentDetails(scope);
 }
 
+function setRecordPaymentStatus(scope, value) {
+    const select = document.getElementById(`${scope}PaymentStatus`);
+    const status = normalizePaymentStatus(value);
+    if (!Array.from(select.options).some(option => option.value === status)) {
+        const legacyOption = document.createElement('option');
+        legacyOption.value = status;
+        legacyOption.textContent = status;
+        legacyOption.dataset.legacyPaymentStatus = 'true';
+        select.appendChild(legacyOption);
+    }
+    select.value = status;
+}
+
+function resetRecordPaymentStatus(scope) {
+    const select = document.getElementById(`${scope}PaymentStatus`);
+    select.querySelectorAll('option[data-legacy-payment-status]').forEach(option => option.remove());
+    select.value = 'مدفوع';
+}
+
 function togglePaymentDetails(scope) {
     const method = getSelectedPaymentMethod(scope);
     const details = document.getElementById(`${scope}PaymentDetails`);
@@ -7912,12 +7979,27 @@ function togglePaymentDetails(scope) {
     }
 }
 
+function normalizePaymentStatus(value) {
+    const status = String(value || '').trim();
+    const legacyStatuses = {
+        'الدفع باليمن': 'دفع باليمن',
+        'مؤجل باليمن': 'أجل باليمن'
+    };
+    return legacyStatuses[status] || status || 'مدفوع';
+}
+
+function getRecordPaymentStatus(record, sourceType) {
+    return normalizePaymentStatus(sourceType === 'ticket'
+        ? record.paymentStatus || record.payMethod
+        : record.paymentStatus);
+}
+
 function syncAgentDebtInvoice(sourceType, record) {
     if (!Array.isArray(db.agentDebtInvoices)) db.agentDebtInvoices = [];
     const id = `agent-${sourceType}-${record.id}`;
     const recordAmount = sourceType === 'ticket' ? Number(record.fare) || 0 : Number(record.grandTotal) || 0;
     const shouldCreate = record.paymentMethod === 'agent' && recordAmount > 0 &&
-        (sourceType === 'ticket' ? record.payMethod !== 'مدفوع' : record.paymentStatus !== 'مدفوع');
+        getRecordPaymentStatus(record, sourceType) === 'غير مدفوع';
     const index = db.agentDebtInvoices.findIndex(invoice => invoice.id === id);
     if (!shouldCreate) {
         if (index !== -1) db.agentDebtInvoices.splice(index, 1);
@@ -8011,6 +8093,7 @@ async function handleSavePassenger(e) {
     const phone = document.getElementById('passPhone').value.trim();
     const passport = document.getElementById('passPassport').value.trim();
     const paymentMethod = getSelectedPaymentMethod('pass');
+    const paymentStatus = normalizePaymentStatus(document.getElementById('passPaymentStatus').value);
     const paymentReference = paymentMethod === 'card' || paymentMethod === 'bank_transfer'
         ? document.getElementById('passPaymentReference').value.trim()
         : '';
@@ -8018,6 +8101,16 @@ async function handleSavePassenger(e) {
         ? document.getElementById('passCardWithdrawalNo').value.trim()
         : '';
     const notes = document.getElementById('passNotes').value.trim();
+
+    const existingTicket = editId
+        ? db.passengers.find(passenger => String(passenger.id) === String(editId))
+        : null;
+    const allowedLegacyStatus = existingTicket &&
+        paymentStatus === getRecordPaymentStatus(existingTicket, 'ticket');
+    if (!['مدفوع', 'أجل بالامارات', 'دفع باليمن', 'أجل باليمن'].includes(paymentStatus) && !allowedLegacyStatus) {
+        alert('يرجى اختيار حالة سداد صحيحة.');
+        return;
+    }
 
     const normalizedPhone = normalizePassengerPhone(phone);
     if (name.length < 2 || name.length > 120) {
@@ -8122,7 +8215,8 @@ async function handleSavePassenger(e) {
             oldObj.reportingTime = repTime;
             oldObj.unitPrice = unitPrice;
             oldObj.fare = fare;
-            oldObj.payMethod = paymentMethod === 'agent' ? 'غير مدفوع' : 'مدفوع';
+            oldObj.payMethod = paymentStatus;
+            oldObj.paymentStatus = paymentStatus;
             oldObj.paymentMethod = paymentMethod;
             oldObj.paymentReference = paymentReference;
             oldObj.cardWithdrawalNo = cardWithdrawalNo;
@@ -8151,7 +8245,8 @@ async function handleSavePassenger(e) {
             reportingTime: repTime,
             unitPrice,
             fare: fare,
-            payMethod: paymentMethod === 'agent' ? 'غير مدفوع' : 'مدفوع',
+            payMethod: paymentStatus,
+            paymentStatus,
             paymentMethod,
             paymentReference,
             cardWithdrawalNo,
@@ -8232,6 +8327,7 @@ function editPassenger(id) {
     document.getElementById('passPassport').value = p.passport;
     document.getElementById('passOrigin').value = p.origin;
     document.getElementById('passDestination').value = p.destination;
+    setRecordPaymentStatus('pass', getRecordPaymentStatus(p, 'ticket'));
     setSelectedPaymentMethod('pass', p.paymentMethod || (p.payMethod === 'مدفوع' ? 'cash' : 'agent'));
     document.getElementById('passPaymentReference').value = p.paymentReference || '';
     document.getElementById('passCardWithdrawalNo').value = p.cardWithdrawalNo || '';
@@ -8251,6 +8347,7 @@ function editPassenger(id) {
 function resetPassengerForm() {
     document.getElementById('passengerForm').reset();
     document.getElementById('passEditId').value = '';
+    resetRecordPaymentStatus('pass');
     setSelectedPaymentMethod('pass', 'cash');
     document.getElementById('passPaymentReference').value = '';
     document.getElementById('passCardWithdrawalNo').value = '';
@@ -8280,11 +8377,10 @@ function previewTicketImage(id) {
     document.getElementById('imgTktDate').innerText = tkt.date;
     document.getElementById('imgTktTime').innerText = tkt.reportingTime || '4:00 عصراً';
     document.getElementById('imgTktFare').innerText = `${tkt.fare} AED`;
-    setPaymentBadge('imgTktPayStatus', String(tkt.payMethod || '').trim() === 'مدفوع');
-    document.getElementById('imgTktPaymentMethod').innerText = paymentMethodLabel(tkt.paymentMethod);
-    document.getElementById('imgTktPaymentDate').innerText = tkt.paymentDate || '—';
-    document.getElementById('imgTktPaymentReference').innerText = tkt.paymentReference || '—';
-    document.getElementById('imgTktCardWithdrawalNo').innerText = tkt.cardWithdrawalNo || '—';
+    const ticketPaymentStatus = getRecordPaymentStatus(tkt, 'ticket');
+    const ticketStatusBadge = document.getElementById('imgTktPayStatus');
+    ticketStatusBadge.innerText = ticketPaymentStatus;
+    ticketStatusBadge.className = `px-2 py-0.5 rounded-md font-bold ${ticketPaymentStatus === 'مدفوع' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`;
     generatePreviewQr('ticketPreviewQr', `WADI-TICKET:${tkt.id}`);
 
     try {
@@ -8354,7 +8450,7 @@ function renderPassengerManifestTable() {
                     <td class="border border-slate-300 p-2 font-mono text-xs">${p.passport}</td>
                     <td class="border border-slate-300 p-2">${p.origin} ➔ ${p.destination}</td>
                     <td class="border border-slate-300 p-2 font-bold man-price-col">${p.fare} AED</td>
-                    <td class="border border-slate-300 p-2 font-bold">${p.payMethod}</td>
+                    <td class="border border-slate-300 p-2 font-bold">${getRecordPaymentStatus(p, 'ticket')}</td>
                 `;
 
         // صفوف مستقلة للركاب الإضافيين في المانفيستو برقم تذكرة مستقل
@@ -8370,7 +8466,7 @@ function renderPassengerManifestTable() {
                             <td class="border border-slate-300 p-2 font-mono text-xs bg-slate-50">${ex.passport}</td>
                             <td class="border border-slate-300 p-2 bg-slate-50">${p.origin} ➔ ${p.destination}</td>
                             <td class="border border-slate-300 p-2 text-xs text-slate-500 man-price-col bg-slate-50">مشمول بتذكرة #${p.id}</td>
-                            <td class="border border-slate-300 p-2 font-bold bg-slate-50">${p.payMethod}</td>
+                            <td class="border border-slate-300 p-2 font-bold bg-slate-50">${getRecordPaymentStatus(p, 'ticket')}</td>
                         `;
             });
         }
@@ -8569,6 +8665,16 @@ function handleSaveCargo(e) {
     const rPhone = document.getElementById('cargoReceiverPhone').value;
     const rAddr = document.getElementById('cargoReceiverAddress').value;
     const paymentMethod = getSelectedPaymentMethod('cargo');
+    const paymentStatus = normalizePaymentStatus(document.getElementById('cargoPaymentStatus').value);
+    const existingCargo = editId
+        ? db.cargo.find(cargo => String(cargo.id) === String(editId))
+        : null;
+    const allowedLegacyStatus = existingCargo &&
+        paymentStatus === getRecordPaymentStatus(existingCargo, 'cargo');
+    if (!['مدفوع', 'أجل بالامارات', 'دفع باليمن', 'أجل باليمن'].includes(paymentStatus) && !allowedLegacyStatus) {
+        alert('يرجى اختيار حالة سداد صحيحة.');
+        return;
+    }
     const paymentReference = paymentMethod === 'card' || paymentMethod === 'bank_transfer'
         ? document.getElementById('cargoPaymentReference').value.trim()
         : '';
@@ -8631,7 +8737,7 @@ function handleSaveCargo(e) {
             oldObj.receiverAddress = rAddr;
             oldObj.items = items;
             oldObj.grandTotal = grandTotal;
-            oldObj.paymentStatus = paymentMethod === 'agent' ? 'غير مدفوع' : 'مدفوع';
+            oldObj.paymentStatus = paymentStatus;
             oldObj.paymentMethod = paymentMethod;
             oldObj.paymentReference = paymentReference;
             oldObj.cardWithdrawalNo = cardWithdrawalNo;
@@ -8663,7 +8769,7 @@ function handleSaveCargo(e) {
             receiverAddress: rAddr,
             items: items,
             grandTotal: grandTotal,
-            paymentStatus: paymentMethod === 'agent' ? 'غير مدفوع' : 'مدفوع',
+            paymentStatus,
             paymentMethod,
             paymentReference,
             cardWithdrawalNo,
@@ -8708,6 +8814,7 @@ function editCargo(id) {
     document.getElementById('cargoReceiverName').value = c.receiver;
     document.getElementById('cargoReceiverPhone').value = c.receiverPhone;
     document.getElementById('cargoReceiverAddress').value = c.receiverAddress;
+    setRecordPaymentStatus('cargo', getRecordPaymentStatus(c, 'cargo'));
     setSelectedPaymentMethod('cargo', c.paymentMethod || (c.paymentStatus === 'مدفوع' ? 'cash' : 'agent'));
     document.getElementById('cargoPaymentReference').value = c.paymentReference || '';
     document.getElementById('cargoCardWithdrawalNo').value = c.cardWithdrawalNo || '';
@@ -8735,6 +8842,7 @@ function editCargo(id) {
 function resetCargoForm() {
     document.getElementById('cargoForm').reset();
     document.getElementById('cargoEditId').value = '';
+    resetRecordPaymentStatus('cargo');
     setSelectedPaymentMethod('cargo', 'cash');
     document.getElementById('cargoPaymentReference').value = '';
     document.getElementById('cargoCardWithdrawalNo').value = '';
@@ -8787,11 +8895,10 @@ function previewCargoImage(id) {
                 `;
     });
     document.getElementById('imgCargoGrandTotal').innerText = `${cargo.grandTotal} AED`;
-    setPaymentBadge('imgCargoPayStatus', String(cargo.paymentStatus || '').trim() === 'مدفوع');
-    document.getElementById('imgCargoPaymentMethod').innerText = paymentMethodLabel(cargo.paymentMethod);
-    document.getElementById('imgCargoPaymentDate').innerText = cargo.paymentDate || '—';
-    document.getElementById('imgCargoPaymentReference').innerText = cargo.paymentReference || '—';
-    document.getElementById('imgCargoCardWithdrawalNo').innerText = cargo.cardWithdrawalNo || '—';
+    const cargoPaymentStatus = getRecordPaymentStatus(cargo, 'cargo');
+    const cargoStatusBadge = document.getElementById('imgCargoPayStatus');
+    cargoStatusBadge.innerText = cargoPaymentStatus;
+    cargoStatusBadge.className = `px-2 py-0.5 rounded-md font-bold ${cargoPaymentStatus === 'مدفوع' ? 'bg-indigo-100 text-indigo-800' : 'bg-amber-100 text-amber-800'}`;
     generatePreviewQr('cargoPreviewQr', `WADI-CARGO:${cargo.id}`);
     document.getElementById('cargoPreviewModal').classList.remove('hidden');
 }
@@ -8827,7 +8934,7 @@ function renderCargoManifestTable() {
                     <td class="border border-slate-300 p-2 text-xs font-bold">${c.receiverAddress || '-'}</td>
                     <td class="border border-slate-300 p-2 text-xs">${itemsDesc}</td>
                     <td class="border border-slate-300 p-2 font-bold text-amber-700 cargo-price-col">${c.grandTotal} AED</td>
-                    <td class="border border-slate-300 p-2 font-bold">${c.paymentStatus}</td>
+                    <td class="border border-slate-300 p-2 font-bold">${getRecordPaymentStatus(c, 'cargo')}</td>
                 `;
     });
 
@@ -9900,6 +10007,51 @@ function renderFinancials() {
 
     renderDepartedTripsFinanceTable();
     renderDailyCashClosingReport();
+    renderRegionalPaymentAccounts();
+}
+
+function renderRegionalPaymentAccounts() {
+    const tickets = getFilteredData(db.passengers || []).map(record => ({
+        type: 'تذكرة',
+        id: record.id,
+        date: record.date,
+        details: record.name || '—',
+        status: getRecordPaymentStatus(record, 'ticket'),
+        amount: record.fare,
+        branch: record.branch
+    }));
+    const invoices = getFilteredData(db.cargo || []).map(record => ({
+        type: 'فاتورة شحن',
+        id: record.id,
+        date: record.date,
+        details: `${record.sender || '—'} ← ${record.receiver || '—'}`,
+        status: getRecordPaymentStatus(record, 'cargo'),
+        amount: record.grandTotal,
+        branch: record.branch
+    }));
+    const records = [...tickets, ...invoices];
+    const renderRows = (tableId, statuses) => {
+        const body = document.querySelector(`#${tableId} tbody`);
+        if (!body) return;
+        const rows = records
+            .filter(record => statuses.includes(record.status))
+            .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) ||
+                compareInvoiceIdsDesc(a, b));
+        body.innerHTML = rows.length ? rows.map(record => `
+            <tr>
+                <td>${escapeUserTableValue(record.type)}</td>
+                <td><strong class="text-gold">#${escapeUserTableValue(record.id)}</strong></td>
+                <td>${escapeUserTableValue(record.date || '—')}</td>
+                <td>${escapeUserTableValue(record.details)}</td>
+                <td><span class="rounded-md bg-amber-950 px-2 py-1 text-[10px] font-bold text-amber-300">${escapeUserTableValue(record.status)}</span></td>
+                <td class="font-bold text-emerald-300">${Number(record.amount) || 0} AED</td>
+                <td>${escapeUserTableValue(record.branch || '—')}</td>
+            </tr>`).join('') :
+            '<tr><td colspan="7" class="py-4 text-center text-zinc-500">لا توجد سجلات</td></tr>';
+    };
+
+    renderRows('yemenPaymentAccountTable', ['دفع باليمن', 'أجل باليمن']);
+    renderRows('uaePaymentAccountTable', ['أجل بالامارات']);
 }
 
 function getDailyCashRegister(date, create = false) {
@@ -10327,7 +10479,7 @@ function printThermalReceipt(type) {
                         <div><strong>التاريخ:</strong> ${t.date}</div>
                         <div><strong>الحضور:</strong> ${t.reportingTime || '-'}</div>
                         <div style="border-top:1px dashed #000; margin-top:6px; padding-top:6px; font-size:14px;">
-                            <strong>المبلغ: ${t.fare} AED</strong> (${t.payMethod})
+                            <strong>المبلغ: ${t.fare} AED</strong> (${getRecordPaymentStatus(t, 'ticket')})
                         </div>
                     </div>
                 `;
@@ -10349,7 +10501,7 @@ function printThermalReceipt(type) {
                             ${itemsHtml}
                         </div>
                         <div style="border-top:1px dashed #000; margin-top:6px; padding-top:6px; font-size:14px;">
-                            <strong>الإجمالي: ${c.grandTotal} AED</strong> (${c.paymentStatus})
+                            <strong>الإجمالي: ${c.grandTotal} AED</strong> (${getRecordPaymentStatus(c, 'cargo')})
                         </div>
                     </div>
                 `;
@@ -10384,7 +10536,7 @@ function sendCargoReceiverWhatsApp() {
     const targetPhone = formatPhoneForWhatsApp(c.receiverPhone);
     if (!targetPhone) { alert('رقم هاتف المستلم غير مسجل!'); return; }
     const itemsSummary = (c.items || []).map(i => `${i.desc} (${i.qty})`).join('، ');
-    const msg = `مرحباً أ/ ${c.receiver}،\nتم تسجيل شحنة باسمكم لدى *شركة وادي بناء للنقل الدولي*:\n• رقم الشحنة: #${c.id}\n• المرسل: ${c.sender}\n• المحتويات: ${itemsSummary}\n• حالة الدفع: ${c.paymentStatus} (${c.grandTotal} AED)\nسنوافيكم فور وصول الشحنة بإذن الله.`;
+    const msg = `مرحباً أ/ ${c.receiver}،\nتم تسجيل شحنة باسمكم لدى *شركة وادي بناء للنقل الدولي*:\n• رقم الشحنة: #${c.id}\n• المرسل: ${c.sender}\n• المحتويات: ${itemsSummary}\n• حالة الدفع: ${getRecordPaymentStatus(c, 'cargo')} (${c.grandTotal} AED)\nسنوافيكم فور وصول الشحنة بإذن الله.`;
     window.open(`https://wa.me/${targetPhone}?text=${encodeURIComponent(msg)}`, '_blank');
 }
 
@@ -10530,14 +10682,16 @@ function renderTripBranchTables(tripTickets, tripCargo, mode) {
             const extraText = (p.extraPassengers && p.extraPassengers.length > 0)
                 ? p.extraPassengers.map((ex, i) => `#${ex.ticketNo || (p.id + '-' + (i + 1))} ${ex.name}`).join('، ')
                 : '-';
+            const paymentStatus = getRecordPaymentStatus(p, 'ticket');
             const payCell = isFin
                 ? `<select onchange="updateTripTicketPaymentFromFinance('${p.id}', this.value)" class="bg-zinc-900 border border-gold text-gold rounded px-2 py-1 text-xs font-bold">
-                                <option value="مدفوع" ${p.payMethod === 'مدفوع' ? 'selected' : ''}>مدفوع</option>
-                                <option value="غير مدفوع" ${p.payMethod === 'غير مدفوع' ? 'selected' : ''}>غير مدفوع / ذمم الوكيل</option>
-                                <option value="الدفع عند الباص" ${p.payMethod === 'الدفع عند الباص' ? 'selected' : ''}>الدفع عند الباص</option>
-                                <option value="مؤجل باليمن" ${p.payMethod === 'مؤجل باليمن' ? 'selected' : ''}>مؤجل باليمن</option>
+                                <option value="مدفوع" ${paymentStatus === 'مدفوع' ? 'selected' : ''}>مدفوع</option>
+                                <option value="أجل بالامارات" ${paymentStatus === 'أجل بالامارات' ? 'selected' : ''}>أجل بالامارات</option>
+                                <option value="دفع باليمن" ${paymentStatus === 'دفع باليمن' ? 'selected' : ''}>دفع باليمن</option>
+                                <option value="أجل باليمن" ${paymentStatus === 'أجل باليمن' ? 'selected' : ''}>أجل باليمن</option>
+                                <option value="غير مدفوع" ${paymentStatus === 'غير مدفوع' ? 'selected' : ''}>غير مدفوع / ذمم الوكيل</option>
                            </select>`
-                : `<span class="bg-amber-950 text-amber-300 px-2 py-0.5 rounded text-xs font-bold">${p.payMethod}</span>`;
+                : `<span class="bg-amber-950 text-amber-300 px-2 py-0.5 rounded text-xs font-bold">${paymentStatus}</span>`;
 
             tktBody.insertRow().innerHTML = `
                         <td><strong class="text-gold">#${p.id}</strong></td>
@@ -10573,15 +10727,16 @@ function renderTripBranchTables(tripTickets, tripCargo, mode) {
     } else {
         tripCargo.forEach(c => {
             const itemsDesc = (c.items || []).map(i => `${i.desc} (${i.qty})`).join(' + ');
+            const paymentStatus = getRecordPaymentStatus(c, 'cargo');
             const payCell = isFin
                 ? `<select onchange="updateTripCargoPaymentFromFinance('${c.id}', this.value)" class="bg-zinc-900 border border-gold text-gold rounded px-2 py-1 text-xs font-bold">
-                                <option value="مدفوع" ${c.paymentStatus === 'مدفوع' ? 'selected' : ''}>مدفوع</option>
-                                <option value="غير مدفوع" ${c.paymentStatus === 'غير مدفوع' ? 'selected' : ''}>غير مدفوع / ذمم الوكيل</option>
-                                <option value="أجل بالامارات" ${c.paymentStatus === 'أجل بالامارات' ? 'selected' : ''}>أجل بالامارات</option>
-                                <option value="الدفع باليمن" ${c.paymentStatus === 'الدفع باليمن' ? 'selected' : ''}>الدفع باليمن</option>
-                                <option value="مؤجل باليمن" ${c.paymentStatus === 'مؤجل باليمن' ? 'selected' : ''}>مؤجل باليمن</option>
+                                <option value="مدفوع" ${paymentStatus === 'مدفوع' ? 'selected' : ''}>مدفوع</option>
+                                <option value="أجل بالامارات" ${paymentStatus === 'أجل بالامارات' ? 'selected' : ''}>أجل بالامارات</option>
+                                <option value="دفع باليمن" ${paymentStatus === 'دفع باليمن' ? 'selected' : ''}>دفع باليمن</option>
+                                <option value="أجل باليمن" ${paymentStatus === 'أجل باليمن' ? 'selected' : ''}>أجل باليمن</option>
+                                <option value="غير مدفوع" ${paymentStatus === 'غير مدفوع' ? 'selected' : ''}>غير مدفوع / ذمم الوكيل</option>
                            </select>`
-                : `<span class="bg-indigo-950 text-indigo-300 px-2 py-0.5 rounded text-xs font-bold">${c.paymentStatus}</span>`;
+                : `<span class="bg-indigo-950 text-indigo-300 px-2 py-0.5 rounded text-xs font-bold">${paymentStatus}</span>`;
 
             crgBody.insertRow().innerHTML = `
                         <td><strong class="text-gold">#${c.id}</strong></td>
@@ -10608,6 +10763,7 @@ function updateTripTicketPaymentFromFinance(ticketId, newPayMethod) {
     if (idx === -1) return;
     const wasPaid = db.passengers[idx].payMethod === 'مدفوع';
     db.passengers[idx].payMethod = newPayMethod;
+    db.passengers[idx].paymentStatus = newPayMethod;
     if (newPayMethod === 'مدفوع' && !wasPaid) {
         db.passengers[idx].paymentMethod = 'cash';
         db.passengers[idx].paymentDate = new Date().toISOString().slice(0, 10);
@@ -10632,7 +10788,7 @@ function updateTripCargoPaymentFromFinance(cargoId, newPayStatus) {
     }
     const idx = (db.cargo || []).findIndex(c => String(c.id) === String(cargoId));
     if (idx === -1) return;
-    const wasPaid = db.cargo[idx].paymentStatus === 'مدفوع';
+    const wasPaid = getRecordPaymentStatus(db.cargo[idx], 'cargo') === 'مدفوع';
     db.cargo[idx].paymentStatus = newPayStatus;
     if (newPayStatus === 'مدفوع' && !wasPaid) {
         db.cargo[idx].paymentMethod = 'cash';
@@ -11069,7 +11225,7 @@ function handleGlobalSearch() {
     pBody.innerHTML = '';
     let pList = getFilteredData(db.passengers).filter(p => !(p.tripId && departedTripIds.has(String(p.tripId))));
 
-    if (advPay !== 'all') pList = pList.filter(p => p.payMethod === advPay);
+    if (advPay !== 'all') pList = pList.filter(p => getRecordPaymentStatus(p, 'ticket') === advPay);
     if (advOrig !== 'all') pList = pList.filter(p => p.origin === advOrig);
     if (advDest !== 'all') pList = pList.filter(p => p.destination === advDest);
 
@@ -11092,7 +11248,7 @@ function handleGlobalSearch() {
                     <td><strong class="text-gold">${p.date}</strong></td>
                     <td><strong>${p.fare} AED</strong></td>
                     <td class="text-xs text-zinc-300 max-w-[160px] truncate" title="${p.notes || ''}">${p.notes || '-'}</td>
-                    <td><span class="bg-amber-950 text-amber-300 px-2 py-0.5 rounded text-xs font-bold">${p.payMethod}</span></td>
+                    <td><span class="bg-amber-950 text-amber-300 px-2 py-0.5 rounded text-xs font-bold">${getRecordPaymentStatus(p, 'ticket')}</span></td>
                     <td><span class="bg-zinc-800 text-zinc-300 px-2 py-0.5 rounded text-xs">${p.branch || 'فرع عجمان'}</span></td>
                     <td class="space-x-1 space-x-reverse">
                         <button onclick="previewTicketImage('${p.id}')" class="bg-red-600 text-white px-2 py-1 rounded text-xs font-bold"><i class="fa-solid fa-file-pdf"></i> PDF</button>
@@ -11108,7 +11264,7 @@ function handleGlobalSearch() {
     const cBody = document.querySelector('#cargoTable tbody');
     cBody.innerHTML = '';
     let cList = getFilteredData(db.cargo).filter(c => !(c.tripId && departedTripIds.has(String(c.tripId))));
-    if (advPay !== 'all') cList = cList.filter(c => c.paymentStatus === advPay);
+    if (advPay !== 'all') cList = cList.filter(c => getRecordPaymentStatus(c, 'cargo') === advPay);
 
     if (query && (type === 'all' || type === 'cargo')) {
         cList = cList.filter(c => c.id.toLowerCase().includes(query) || c.sender.toLowerCase().includes(query) || c.receiver.toLowerCase().includes(query) || (c.notes && c.notes.toLowerCase().includes(query)) || c.items.some(i => i.desc.toLowerCase().includes(query)));
@@ -11127,7 +11283,7 @@ function handleGlobalSearch() {
                     <td><span class="bg-zinc-800 px-2 py-0.5 rounded text-xs text-gold">${c.items.length}</span></td>
                     <td class="text-emerald-400 font-bold">${c.grandTotal} AED</td>
                     <td class="text-xs text-zinc-300 max-w-[160px] truncate" title="${c.notes || ''}">${c.notes || '-'}</td>
-                    <td><span class="bg-indigo-950 text-indigo-300 px-2 py-0.5 rounded text-xs">${c.paymentStatus}</span></td>
+                    <td><span class="bg-indigo-950 text-indigo-300 px-2 py-0.5 rounded text-xs">${getRecordPaymentStatus(c, 'cargo')}</span></td>
                     <td><span class="bg-zinc-800 text-zinc-300 px-2 py-0.5 rounded text-xs">${c.branch || 'فرع عجمان'}</span></td>
                     <td class="space-x-1 space-x-reverse">
                         <button onclick="previewCargoImage('${c.id}')" class="bg-red-600 text-white px-2 py-1 rounded text-xs font-bold"><i class="fa-solid fa-file-pdf"></i> PDF</button>
@@ -11257,7 +11413,7 @@ function showQrActions(type, record) {
 
     container.classList.remove('hidden');
     const title = type === 'ticket' ? 'تذكرة سفر' : type === 'cargo' ? 'فاتورة شحن' : 'فاتورة حساب آجل';
-    const paymentStatus = type === 'ticket' ? record.payMethod : record.paymentStatus;
+    const paymentStatus = type === 'debt' ? '' : getRecordPaymentStatus(record, type);
     const paid = type === 'debt' ? Number(record.remaining) <= 0 : String(paymentStatus || '').trim() === 'مدفوع';
     const labels = {
         id: 'الرقم', name: 'اسم الراكب', phone: 'الهاتف', passport: 'الجواز / الهوية',
@@ -11272,7 +11428,8 @@ function showQrActions(type, record) {
         subTotal: 'الإجمالي', paid: 'المدفوع', remaining: 'المتبقي'
     };
     const recordRows = Object.entries(record)
-        .filter(([key]) => key !== 'auditLog' && key !== 'checkedInAt' && key !== 'checkInAt' && key !== 'checkedInBy')
+        .filter(([key]) => !['auditLog', 'checkedInAt', 'checkInAt', 'checkedInBy', 'paymentMethod', 'paymentDate',
+            'paymentReference', 'cardWithdrawalNo'].includes(key))
         .map(([key, value]) => {
             const displayValue = value && typeof value === 'object'
                 ? JSON.stringify(value, null, 2)
@@ -11290,14 +11447,19 @@ function showQrActions(type, record) {
     if ((type === 'ticket' || type === 'cargo') && canModifyFinancialsOrAccounts()) {
         const method = record.paymentMethod || (paid ? 'cash' : 'agent');
         const amount = type === 'ticket' ? record.fare : record.grandTotal;
-        const status = type === 'ticket' ? record.payMethod : record.paymentStatus;
+        const status = getRecordPaymentStatus(record, type);
+        const qrPaymentStatuses = ['مدفوع', 'أجل بالامارات', 'دفع باليمن', 'أجل باليمن', 'غير مدفوع'];
+        if (!qrPaymentStatuses.includes(status)) qrPaymentStatuses.push(status);
+        const paymentStatusOptions = qrPaymentStatuses.map(value =>
+            `<option value="${escapeUserTableValue(value)}" ${status === value ? 'selected' : ''}>${value === 'غير مدفوع' ? 'غير مدفوع / ذمم الوكيل' : escapeUserTableValue(value)}</option>`
+        ).join('');
         details.insertAdjacentHTML('beforeend',
             `<form id="qrRecordEditForm" class="mt-4 rounded-lg border border-amber-500/30 bg-zinc-950 p-4" onsubmit="saveQrRecordChanges(event)">` +
             `<h4 class="mb-3 text-sm font-black text-gold">تعديل المبلغ وبيانات الدفع</h4>` +
             `<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">` +
             `<label class="text-xs text-zinc-300">المبلغ (AED)<input id="qrRecordAmount" type="number" min="0" step="0.01" required value="${escapeUserTableValue(amount ?? 0)}" class="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-white"></label>` +
             `<label class="text-xs text-zinc-300">حالة السداد<select id="qrRecordPaymentStatus" class="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-white">` +
-            `<option value="غير مدفوع" ${status === 'غير مدفوع' ? 'selected' : ''}>غير مدفوع</option><option value="مدفوع" ${status === 'مدفوع' ? 'selected' : ''}>مدفوع</option></select></label>` +
+            paymentStatusOptions + `</select></label>` +
             `<label class="text-xs text-zinc-300">وسيلة الدفع<select id="qrRecordPaymentMethod" class="mt-1 w-full rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-white">` +
             `<option value="cash" ${method === 'cash' ? 'selected' : ''}>نقدًا</option><option value="card" ${method === 'card' ? 'selected' : ''}>بطاقة</option>` +
             `<option value="bank_transfer" ${method === 'bank_transfer' ? 'selected' : ''}>تحويل بنكي</option><option value="agent" ${method === 'agent' ? 'selected' : ''}>ذمم الوكيل</option></select></label>` +
@@ -11355,20 +11517,16 @@ async function saveQrRecordChanges(event) {
     const paymentReference = document.getElementById('qrRecordPaymentReference')?.value || '';
     const cardWithdrawalNo = document.getElementById('qrRecordCardWithdrawalNo')?.value || '';
     if (!amountInput || amountInput.value.trim() === '' || !Number.isFinite(amount) || amount < 0 ||
-        !['مدفوع', 'غير مدفوع'].includes(paymentStatus) ||
+        !['مدفوع', 'أجل بالامارات', 'دفع باليمن', 'أجل باليمن', 'غير مدفوع'].includes(paymentStatus) ||
         !['cash', 'card', 'bank_transfer', 'agent'].includes(paymentMethod)) {
         setTicketCheckInMessage('تحقق من المبلغ وحالة السداد ووسيلة الدفع.', 'error');
         return;
     }
-    if (paymentStatus === 'مدفوع' && paymentMethod === 'agent') {
-        setTicketCheckInMessage('لا يمكن تسجيل الفاتورة كمدفوعة مع اختيار ذمم الوكيل.', 'error');
-        return;
-    }
-
     const previousStatus = type === 'ticket' ? record.payMethod : record.paymentStatus;
     if (type === 'ticket') {
         record.fare = amount;
         record.payMethod = paymentStatus;
+        record.paymentStatus = paymentStatus;
     } else {
         record.grandTotal = amount;
         record.paymentStatus = paymentStatus;
