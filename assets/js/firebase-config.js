@@ -453,7 +453,7 @@ function isAtTripDestination(trip) {
 function filterByScope(list) {
   if (!Array.isArray(list) || !state.currentUser) return list || [];
   const trips = listFromCol("trips");
-  if (!canFinance() && !["مدير", "مدير فرع"].includes(state.currentUser.role)) {
+  if (!canFinance() && !["مدير", "مالك" , "محاسب رئيسي", "محاسب فرع", "مدير فرع"].includes(state.currentUser.role)) {
     const userBranch = state.currentUser.branch || "فرع عجمان";
     return list.filter(item => {
       if (item.tripId) {
