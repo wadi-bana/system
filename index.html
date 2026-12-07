@@ -745,6 +745,87 @@
             word-break: normal;
         }
 
+        /* Expanded layouts for financial-management tables */
+        #module-financials {
+            width: 100%;
+        }
+
+        #module-financials .finance-panel {
+            min-width: 0;
+        }
+
+        #module-financials .finance-panel .overflow-x-auto {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: auto;
+            overflow-y: visible;
+            border: 1px solid rgba(214, 180, 81, 0.14);
+            border-radius: 12px;
+            background: rgba(9, 9, 11, 0.35);
+            scrollbar-width: thin;
+            scrollbar-color: rgba(214, 180, 81, 0.55) rgba(24, 24, 27, 0.9);
+        }
+
+        #module-financials .finance-panel .overflow-x-auto::-webkit-scrollbar {
+            height: 12px;
+        }
+
+        #module-financials .finance-panel .overflow-x-auto::-webkit-scrollbar-track {
+            background: rgba(24, 24, 27, 0.9);
+            border-radius: 999px;
+        }
+
+        #module-financials .finance-panel .overflow-x-auto::-webkit-scrollbar-thumb {
+            background: rgba(214, 180, 81, 0.55);
+            border-radius: 999px;
+        }
+
+        #module-financials .finance-panel .custom-table {
+            min-width: 980px;
+            width: max-content;
+            table-layout: auto;
+        }
+
+        #module-financials .finance-panel .custom-table th,
+        #module-financials .finance-panel .custom-table td {
+            min-width: 105px;
+            padding: 12px 14px;
+            line-height: 1.55;
+            text-align: right;
+            vertical-align: middle;
+        }
+
+        #module-financials .finance-panel .custom-table th {
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            background: #18170f;
+            font-size: 0.78rem;
+            font-weight: 800;
+            white-space: nowrap;
+        }
+
+        #module-financials .finance-panel .custom-table td {
+            font-size: 0.76rem;
+        }
+
+        #module-financials #finDepartedTripsTable {
+            min-width: 1750px;
+        }
+
+        #module-financials #vouchersTable,
+        #module-financials #debtInvoicesTable,
+        #module-financials #expensesLogTable,
+        #module-financials #yemenPaymentAccountTable,
+        #module-financials #uaePaymentAccountTable {
+            min-width: 1100px;
+        }
+
+        #module-financials #dailyCashLedger,
+        #module-financials #dailyCashMovements {
+            min-width: 760px;
+        }
+
         html.device-mobile body {
             padding-bottom: 72px;
             font-size: 14px;
@@ -1942,7 +2023,7 @@
         <div id="mainContentWrapper" class="flex-grow flex flex-col mr-0 lg:mr-64 transition-all duration-300 min-w-0">
 
             <!-- MAIN CONTAINER -->
-            <main class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-6 flex-grow w-full pb-24">
+            <main class="max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 py-6 flex-grow w-full pb-24">
 
                 <!-- تقرير النسخة الاحتياطية PDF -->
                 <div id="systemReportPrintArea" class="hidden bg-white text-slate-900 p-8 rounded-xl shadow-2xl"
@@ -3663,7 +3744,7 @@
                     </div>
 
                     <div class="grid grid-cols-1 xl:grid-cols-2 gap-4">
-                        <section id="finance-panel-yemen" class="finance-panel bg-cardbg border border-bordergold p-5 rounded-2xl shadow-xl space-y-3">
+                        <section id="finance-panel-yemen" class="finance-panel xl:col-span-2 bg-cardbg border border-bordergold p-5 rounded-2xl shadow-xl space-y-3">
                             <h3 class="text-gold font-bold text-sm border-b border-zinc-800 pb-3">
                                 <i class="fa-solid fa-file-invoice-dollar ml-1 text-amber-400"></i>
                                 حساب آجل بفرع اليمن
@@ -3680,7 +3761,7 @@
                                 </table>
                             </div>
                         </section>
-                        <section id="finance-panel-uae" class="finance-panel bg-cardbg border border-bordergold p-5 rounded-2xl shadow-xl space-y-3">
+                        <section id="finance-panel-uae" class="finance-panel xl:col-span-2 bg-cardbg border border-bordergold p-5 rounded-2xl shadow-xl space-y-3">
                             <h3 class="text-gold font-bold text-sm border-b border-zinc-800 pb-3">
                                 <i class="fa-solid fa-file-invoice-dollar ml-1 text-amber-400"></i>
                                 حساب آجل الامارات
@@ -3902,7 +3983,7 @@
                     <div class="bg-cardbg border border-bordergold p-5 rounded-2xl shadow-xl space-y-4">
                         <h3
                             class="text-gold font-bold text-sm border-b border-zinc-800 pb-3 flex items-center justify-between">
-                            <span><i class="fa-solid fa-users-gear ml-1"></i> لوحة إدارة المستخدمين وصلاحيات الأفرع
+                            <span><i class="fa-solid fa-users-gear ml-1"></i> إدارة المستخدمين والأدوار والصلاحيات
                                 (مالك / إدارة عامة / محاسبون / مدراء الفروع / موظفون / سائقون)</span>
                         </h3>
                         <div id="managerPortalIdentity" class="rounded-xl border border-gold/40 bg-zinc-950/70 p-3 text-xs leading-6 text-zinc-200">
@@ -3910,13 +3991,13 @@
                             <span id="managerPortalIdentityText"></span>
                         </div>
                         <p class="rounded-xl border border-amber-500/30 bg-amber-950/20 p-3 text-xs leading-6 text-amber-100">
-                            تُنشأ الحسابات عبر Firebase Authentication. لا يمكن للمسؤول تغيير كلمة مرور مستخدم آخر؛ يغيّر كل مستخدم كلمة مروره بنفسه.
+                            تُزامن ملفات المستخدمين مع Realtime Database، وتُدار كلمات المرور عبر Firebase Authentication. يمكن اختيار أكثر من دور للمستخدم.
                         </p>
 
                         <form id="userForm" onsubmit="handleSaveUser(event)"
                             class="bg-darkbg p-4 rounded-xl border border-zinc-800 space-y-3">
                             <input type="hidden" id="userEditOriginalName" value="">
-                            <div class="grid grid-cols-1 sm:grid-cols-7 gap-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-8 gap-3">
                                 <div>
                                     <label class="block text-xs text-zinc-400 mb-1 font-bold">اسم المستخدم</label>
                                     <input type="text" id="manageUsername" required
@@ -3947,22 +4028,21 @@
                                         class="w-full bg-zinc-900 border border-zinc-700 rounded p-2 text-xs text-zinc-100"
                                         placeholder="مطلوبة لإنشاء الحساب">
                                 </div>
-                                <div>
-                                    <label class="block text-xs text-zinc-400 mb-1 font-bold">الدور والصلاحية</label>
-                                    <select id="manageRole"
-                                        class="w-full bg-zinc-900 border border-zinc-700 rounded p-2 text-xs text-zinc-200 font-bold">
-                                        <option value="مالك">👑 مالك النظام (سري ومحمى)</option>
-                                        <option value="مدير عام">⭐ مدير عام (كل الفروع والصلاحيات)</option>
-                                        <option value="محاسب رئيسي">🧮 محاسب رئيسي</option>
-                                        <option value="مدير فرع ومحاسب">⭐🧮 مدير فرع ومحاسب</option>
-                                        <option value="مدير فرع">⭐ مدير فرع</option>
-                                        <option value="محاسب فرع">🧮 محاسب فرع</option>
-                                        <option value="محاسب">🧮 محاسب (دور تقليدي متوافق)</option>
-                                        <option value="موظف">👤 موظف</option>
-                                        <option value="سائق">🚌 سائق</option>
-                                    </select>
+                                <div class="sm:col-span-2">
+                                    <span class="block text-xs text-zinc-400 mb-1 font-bold">الأدوار والصلاحيات (يمكن اختيار عدة أدوار)</span>
+                                    <div id="manageRoles" class="grid grid-cols-2 gap-1 rounded border border-zinc-700 bg-zinc-900 p-2 text-xs text-zinc-200">
+                                        <label class="flex items-center gap-1"><input type="checkbox" name="manageRoles" value="مالك"> مالك النظام</label>
+                                        <label class="flex items-center gap-1"><input type="checkbox" name="manageRoles" value="مدير عام"> مدير عام</label>
+                                        <label class="flex items-center gap-1"><input type="checkbox" name="manageRoles" value="محاسب رئيسي"> محاسب رئيسي</label>
+                                        <label class="flex items-center gap-1"><input type="checkbox" name="manageRoles" value="مدير فرع ومحاسب"> مدير فرع ومحاسب</label>
+                                        <label class="flex items-center gap-1"><input type="checkbox" name="manageRoles" value="مدير فرع"> مدير فرع</label>
+                                        <label class="flex items-center gap-1"><input type="checkbox" name="manageRoles" value="محاسب فرع"> محاسب فرع</label>
+                                        <label class="flex items-center gap-1"><input type="checkbox" name="manageRoles" value="محاسب"> محاسب</label>
+                                        <label class="flex items-center gap-1"><input type="checkbox" name="manageRoles" value="موظف" checked> موظف</label>
+                                        <label class="flex items-center gap-1"><input type="checkbox" name="manageRoles" value="سائق"> سائق</label>
+                                    </div>
                                 </div>
-                                <div>
+                                <div class="sm:col-span-2">
                                     <label class="block text-xs text-zinc-400 mb-1 font-bold">فرع الشركة</label>
                                     <select id="manageBranch"
                                         class="w-full bg-zinc-900 border border-zinc-700 rounded p-2 text-xs text-zinc-200 font-bold">
@@ -3974,7 +4054,7 @@
                                     </select>
                                 </div>
                             </div>
-                            <p class="text-[11px] text-zinc-500">كلمات المرور يتحقق منها Firebase Authentication ولا تُحفظ في قاعدة البيانات. تعديل كلمة المرور يتم من حساب المستخدم نفسه.</p>
+                            <p class="text-[11px] text-zinc-500">لا تُحفظ كلمات المرور في قاعدة البيانات. كلمة المرور الجديدة اختيارية عند تعديل المستخدم وتُرسل مباشرة إلى Firebase Authentication.</p>
                             <div class="flex gap-2 pt-2">
                                 <button type="submit" id="userSubmitBtn"
                                     class="gold-gradient-bg text-black font-bold px-4 py-2 rounded text-xs">حفظ ملف المستخدم</button>
@@ -4045,10 +4125,8 @@
 import {
     auth as firebaseAuth,
     changeOwnPassword,
-    cleanupProvisionedAuthAccount,
-    createAuthAccount,
     fetchOnceDbPath,
-    finishProvisioning,
+    manageSystemUser,
     signInWithUsername,
     signOutCurrentUser,
     subscribeDbPath,
@@ -4345,6 +4423,7 @@ const ROLE_LABELS = {
     employee: 'موظف',
     driver: 'سائق'
 };
+const MAHMOUD_UID = 'M7Pmwwa3PwcQAup1E9bIpgNdU2I2';
 const BRANCH_LABELS = {
     all: 'جميع الفروع',
     ajman: 'فرع عجمان',
@@ -4364,8 +4443,28 @@ const BRANCH_CODES = {
     'فرع عمان': 'muscat'
 };
 
+function getUserRoles(profile) {
+    if (!profile) return [];
+    const storedRoles = Array.isArray(profile.roles)
+        ? profile.roles
+        : profile.roles && typeof profile.roles === 'object'
+            ? Object.entries(profile.roles).filter(([, enabled]) => enabled === true).map(([role]) => role)
+            : [];
+    const primaryRole = ROLE_LABELS[profile.role] || profile.role;
+    const roles = [...new Set([primaryRole, ...storedRoles]
+        .filter(Boolean)
+        .map(role => ROLE_LABELS[role] || role))];
+    return roles.length ? roles : ['موظف'];
+}
+
+function userHasAnyRole(profile, roles) {
+    const assignedRoles = getUserRoles(profile);
+    return roles.some(role => assignedRoles.includes(ROLE_LABELS[role] || role));
+}
+
 function normalizeUserProfile(profile, uid) {
-    const role = profile.role || 'موظف';
+    const roles = getUserRoles(profile);
+    const role = ROLE_LABELS[profile.role] || profile.role || roles[0];
     const { password, passwordHash, ...safeProfile } = profile;
     return {
         ...safeProfile,
@@ -4394,6 +4493,9 @@ function serializeUserProfile(profile) {
         fullName: String(profile.fullName || profile.username || '').trim(),
         username: String(profile.username || '').trim(),
         role: profile.role || 'موظف',
+        ...(profile.roles !== undefined
+            ? { roles: Object.fromEntries(getUserRoles(profile).map(role => [role, true])) }
+            : {}),
         branch: profile.branch || 'فرع عجمان',
         branchId: branchCode,
         active: profile.active !== false,
@@ -4586,19 +4688,19 @@ const translations = {
 
 // ================= دوال التحقق من الصلاحيات =================
 function isOwner() {
-    return Boolean(currentUser && currentUser.role === 'مالك');
+    return Boolean(currentUser && userHasAnyRole(currentUser, ['مالك']));
 }
 
 function isMahmoudOrGeneralManager() {
     if (!currentUser) return false;
-    return ['مالك', 'مدير عام'].includes(currentUser.role);
+    return userHasAnyRole(currentUser, ['مالك', 'مدير عام']);
 }
 
 function canModifyFinancialsOrAccounts() {
     if (!currentUser) return false;
-    return isMahmoudOrGeneralManager() || [
-       'مالك', 'محاسب', 'محاسب رئيسي', 'محاسب فرع', 'مدير فرع ومحاسب'
-    ].includes(currentUser.role);
+    return currentUser.uid === MAHMOUD_UID || userHasAnyRole(currentUser, [
+        'مالك', 'مدير عام', 'محاسب', 'محاسب رئيسي', 'محاسب فرع', 'مدير فرع ومحاسب'
+    ]);
 }
 
 function hasGlobalBranchScope() {
@@ -4606,7 +4708,7 @@ function hasGlobalBranchScope() {
         currentUser &&
         (currentUser.branchId === 'all' ||
             currentUser.branch === 'جميع الفروع' ||
-            ['مالك', 'مدير عام'].includes(currentUser.role))
+            userHasAnyRole(currentUser, ['مالك', 'مدير عام']))
     );
 }
 
@@ -4617,7 +4719,7 @@ function canSelectManagerBranch() {
 function canManageSystemUsers() {
     return Boolean(
         currentUser &&
-        currentUser.role === 'مالك' &&
+        currentUser.uid === MAHMOUD_UID &&
         currentFirebaseAccess?.canManageUsers === true
     );
 }
@@ -5032,7 +5134,7 @@ function getLoginErrorMessage(error) {
 
 function updateUserBadge() {
     if (currentUser) {
-        const identity = `${currentUser.fullName || currentUser.username} — ${currentUser.username} (${currentUser.role} - ${currentUser.branch || 'فرع عجمان'})`;
+        const identity = `${currentUser.fullName || currentUser.username} — ${currentUser.username} (${getUserRoles(currentUser).join('، ')} - ${currentUser.branch || 'فرع عجمان'})`;
         document.getElementById('userInfoBadge').innerText = identity;
         const managerIdentity = document.getElementById('managerPortalIdentityText');
         if (managerIdentity) managerIdentity.textContent = identity;
@@ -5235,26 +5337,6 @@ function normalizeArray(value) {
     return [];
 }
 
-function saveLocalUsers(users) {
-    if (!activeAuthUid || currentFirebaseAccess?.canManageUsers !== true) {
-        return Promise.reject(new Error('لا تملك صلاحية إدارة المستخدمين.'));
-    }
-    if (users.some(user => !user.uid)) {
-        return Promise.reject(new Error('تعذر حفظ مستخدم دون معرّف داخلي صالح.'));
-    }
-    const updates = {};
-    const retainedUids = new Set();
-    users.forEach(user => {
-        retainedUids.add(user.uid);
-        updates[user.uid] = serializeUserProfile(user);
-    });
-    systemUsers.forEach(user => {
-        if (!retainedUids.has(user.uid)) updates[user.uid] = null;
-    });
-    if (Object.keys(updates).length === 0) return Promise.resolve();
-    return update(systemUsersRef, updates);
-}
-
 function writeUserAuditLog(action, targetUsername, details = {}) {
     const actor = currentUser ? (currentUser.fullName || currentUser.username) : 'النظام';
     const entry = {
@@ -5276,11 +5358,11 @@ function writeUserAuditLog(action, targetUsername, details = {}) {
 }
 
 function driverIntegrationAdmin() {
-    return Boolean(currentUser && ['مالك', 'مدير عام'].includes(currentUser.role));
+    return Boolean(currentUser && userHasAnyRole(currentUser, ['مالك', 'مدير عام']));
 }
 
 function isActiveDriver(profile) {
-    return Boolean(profile && profile.active === true && ['سائق', 'driver'].includes(profile.role));
+    return Boolean(profile && profile.active === true && userHasAnyRole(profile, ['سائق']));
 }
 
 function sameDriverBranch(record, profile) {
@@ -6081,10 +6163,10 @@ function checkAutoDownloadFromUrl() {
 function switchTab(tabId, updateHistory = true) {
     if (tabId !== 'barcode') stopTicketScanner();
     if (tabId === 'users' && !canManageSystemUsers()) {
-        alert('واجهة إدارة المستخدمين متاحة لحساب المالك فقط.');
+        alert('واجهة إدارة المستخدمين متاحة لحساب محمود المصرح به فقط.');
         return;
     }
-    const restrictedModules = ['drivers', 'financials', 'salaries', 'users'];
+    const restrictedModules = ['drivers', 'financials', 'salaries'];
     if (restrictedModules.includes(tabId) && !canModifyFinancialsOrAccounts()) {
         alert('عذراً، هذا القسم مخصص للمحاسبين والإدارة المالية المعتمدة فقط!');
         return;
@@ -6669,7 +6751,7 @@ function renderDashboardData() {
     }
     if (context) {
         context.textContent = currentUser
-            ? `${currentUser.role} · ${currentUser.branch || (currentLang === 'en' ? 'All branches' : 'جميع الفروع')}`
+            ? `${getUserRoles(currentUser).join('، ')} · ${currentUser.branch || (currentLang === 'en' ? 'All branches' : 'جميع الفروع')}`
             : translations[currentLang].dashboardUserContext;
     }
 
@@ -10929,17 +11011,27 @@ function renderDepartedTripsFinanceTable() {
 }
 
 // ================= إدارة المستخدمين =================
+function getManageUserRoles() {
+    return [...document.querySelectorAll('input[name="manageRoles"]:checked')]
+        .map(input => input.value);
+}
+
 async function handleSaveUser(e) {
     e.preventDefault();
-    if (!canManageSystemUsers()) { alert('إدارة المستخدمين متاحة لحساب المالك فقط.'); return; }
+    if (!canManageSystemUsers()) { alert('إدارة المستخدمين متاحة لحساب محمود المصرح به فقط.'); return; }
     const origName = document.getElementById('userEditOriginalName').value;
     const username = document.getElementById('manageUsername').value.trim();
     const fullName = document.getElementById('manageFullName').value.trim() || username;
     const phone = document.getElementById('managePhone').value.trim();
     const email = document.getElementById('manageEmail').value.trim();
     const password = document.getElementById('managePassword')?.value || '';
-    const role = document.getElementById('manageRole').value;
+    const roles = getManageUserRoles();
+    const role = roles[0];
     const branch = document.getElementById('manageBranch').value;
+    if (roles.length === 0) {
+        alert('اختر دوراً واحداً على الأقل للمستخدم.');
+        return;
+    }
 
     if (!origName) {
         if (!username || !password) {
@@ -10950,7 +11042,7 @@ async function handleSaveUser(e) {
             alert('كلمة المرور يجب ألا تقل عن 12 حرفًا.');
             return;
         }
-        if (role === 'مالك') {
+        if (roles.includes('مالك')) {
             alert('لا يمكن إنشاء حساب مالك جديد من شاشة الإدارة.');
             return;
         }
@@ -10963,56 +11055,34 @@ async function handleSaveUser(e) {
             return;
         }
         try {
-            const credential = await createAuthAccount(username, password);
-            const uid = credential.user.uid;
-            const userProfile = serializeUserProfile({
-                uid,
+            const result = await manageSystemUser({
+                action: 'create',
                 username,
                 fullName,
                 phone,
                 email,
                 role,
+                roles,
                 branch,
-                active: true
+                password
             });
-            try {
-                await set(ref(systemUsersRef, uid), userProfile);
-            } catch (error) {
-                try {
-                    await cleanupProvisionedAuthAccount(credential.user);
-                } catch (cleanupError) {
-                    console.error('Failed to remove an unprofiled Firebase Auth account:', cleanupError);
-                }
-                throw error;
-            } finally {
-                try {
-                    await finishProvisioning();
-                } catch (error) {
-                    console.error('Failed to finish Firebase account provisioning:', error);
-                }
-            }
             systemUsers = [
                 ...systemUsers,
-                normalizeUserProfile(userProfile, uid)
+                normalizeUserProfile(result.profile, result.profile.uid)
             ];
             systemUsersLoaded = true;
             if (currentTab === 'users') {
                 renderUsersTable();
             }
-            await writeUserAuditLog('CREATE_USER', username, { role, branch });
+            await writeUserAuditLog('CREATE_USER', username, { roles, branch });
             resetUserForm();
-            alert('تم إنشاء الحساب وحفظ ملف المستخدم.');
+            alert('تم إنشاء الحساب ومزامنة ملفه مع Firebase Authentication وRealtime Database.');
         } catch (error) {
             console.error('User creation failed:', error);
             alert(getLoginErrorMessage(error) || 'تعذر إنشاء الحساب.');
         }
         return;
     }
-    if (role === 'مالك' && currentUser.role !== 'مالك') {
-        alert('لا يمكن منح صلاحية المالك إلا لحساب مالك موجود.');
-        return;
-    }
-
     const users = [...systemUsers];
     const idx = users.findIndex(user => user.username === origName);
     if (idx === -1) {
@@ -11023,11 +11093,7 @@ async function handleSaveUser(e) {
         alert('اسم المستخدم موجود بالفعل.');
         return;
     }
-    if (users[idx].uid === activeAuthUid && role !== users[idx].role) {
-        alert('لا يمكن تغيير صلاحية حسابك النشط من هنا.');
-        return;
-    }
-    if (role === 'مالك' && users[idx].role !== 'مالك') {
+    if (roles.includes('مالك') && !userHasAnyRole(users[idx], ['مالك'])) {
         alert('لا يمكن منح صلاحية المالك لحساب آخر.');
         return;
     }
@@ -11037,10 +11103,6 @@ async function handleSaveUser(e) {
         return;
     }
     const previous = users[idx];
-    if (email !== previous.email) {
-        alert('لا يمكن تغيير بريد مستخدم آخر من شاشة الإدارة. يمكن للمستخدم تغييره من ملفه الشخصي مع تأكيد البريد الجديد.');
-        return;
-    }
     if (email && users.some((user, userIdx) =>
         userIdx !== idx && normalizeDuplicateValue(user.email) === normalizeDuplicateValue(email)
     )) {
@@ -11048,24 +11110,29 @@ async function handleSaveUser(e) {
         return;
     }
 
-    users[idx] = {
-        ...previous,
-        username,
-        fullName,
-        phone,
-        role,
-        branch
-    };
     try {
-        const saved = await saveLocalUsers(users);
-        if (!saved) throw new Error('تعذر حفظ التغييرات.');
+        const result = await manageSystemUser({
+            action: 'update',
+            uid: previous.uid,
+            username,
+            fullName,
+            phone,
+            email,
+            role,
+            roles,
+            branch,
+            active: previous.active !== false,
+            newPassword: password
+        });
+        users[idx] = normalizeUserProfile(result.profile, result.profile.uid);
+        systemUsers = users;
         await writeUserAuditLog('UPDATE_PERMISSIONS', username, {
-            from: { username: origName, role: previous.role, branch: previous.branch },
-            to: { username, role, branch }
+            from: { username: origName, roles: getUserRoles(previous), branch: previous.branch },
+            to: { username, roles, branch, passwordReset: Boolean(password) }
         });
         resetUserForm();
         renderUsersTable();
-        alert('تم تحديث ملف المستخدم.');
+        alert('تم تحديث الملف والصلاحيات. تمت مزامنة كلمة المرور مع Firebase Authentication إن عُيّنت.');
     } catch (error) {
         console.error('User profile update failed:', error);
         alert(error.message || 'تعذر تحديث ملف المستخدم.');
@@ -11082,10 +11149,16 @@ function editUser(username) {
     document.getElementById('manageFullName').value = u.fullName || u.username;
     document.getElementById('managePhone').value = u.phone || '';
     document.getElementById('manageEmail').value = u.email || '';
-    document.getElementById('manageEmail').disabled = true;
+    document.getElementById('manageEmail').disabled = false;
     document.getElementById('managePassword').value = '';
-    document.getElementById('managePasswordField').classList.add('hidden');
-    document.getElementById('manageRole').value = u.role || 'موظف';
+    document.getElementById('managePasswordLabel').textContent = 'كلمة مرور جديدة (اختياري)';
+    document.getElementById('managePassword').placeholder = 'اتركها فارغة دون تغيير';
+    document.getElementById('managePasswordField').classList.remove('hidden');
+    const assignedRoles = getUserRoles(u);
+    document.querySelectorAll('input[name="manageRoles"]').forEach(input => {
+        input.checked = assignedRoles.includes(input.value);
+        input.disabled = u.uid === MAHMOUD_UID;
+    });
     document.getElementById('manageBranch').value = u.branch || 'فرع عجمان';
     document.getElementById('userSubmitBtn').innerText = 'حفظ التعديلات';
 }
@@ -11096,14 +11169,13 @@ async function deleteUser(username) {
     const target = systemUsers.find(u => u.username === username);
     if (!target) return;
     if (target.uid === currentUser.uid) { alert('لا يمكنك حذف ملف حسابك النشط.'); return; }
-    if (target.role === 'مالك' && currentUser.role !== 'مالك') {
+    if (userHasAnyRole(target, ['مالك'])) {
         alert('لا يمكن حذف ملف المالك.');
         return;
     }
-    let users = [...systemUsers];
-    users = users.filter(u => u.username !== username);
     try {
-        await saveLocalUsers(users);
+        await manageSystemUser({ action: 'delete', uid: target.uid });
+        systemUsers = systemUsers.filter(user => user.uid !== target.uid);
         await writeUserAuditLog('REMOVE_USER_PROFILE', username, { uid: target.uid });
     } catch (error) {
         console.error('User profile removal failed:', error);
@@ -11121,14 +11193,28 @@ async function toggleUserActive(username) {
     let users = [...systemUsers];
     const target = users.find(u => u.username === username);
     if (!target) return;
-    if (target.role === 'مالك' && currentUser.role !== 'مالك') {
+    if (userHasAnyRole(target, ['مالك'])) {
         alert('لا يمكن تغيير حالة حساب المالك.');
         return;
     }
-    target.active = target.active === false;
+    const nextActive = target.active === false;
     try {
-        await saveLocalUsers(users);
-        await writeUserAuditLog(target.active ? 'ACTIVATE_USER' : 'DEACTIVATE_USER', username, { active: target.active });
+        const result = await manageSystemUser({
+            action: 'update',
+            uid: target.uid,
+            username: target.username,
+            fullName: target.fullName || target.username,
+            phone: target.phone || '',
+            email: target.email || '',
+            roles: getUserRoles(target),
+            role: target.role,
+            branch: target.branch || 'فرع عجمان',
+            active: nextActive
+        });
+        const index = users.findIndex(user => user.uid === target.uid);
+        users[index] = normalizeUserProfile(result.profile, result.profile.uid);
+        systemUsers = users;
+        await writeUserAuditLog(nextActive ? 'ACTIVATE_USER' : 'DEACTIVATE_USER', username, { active: nextActive });
         renderUsersTable();
     } catch (error) {
         console.error('User status update failed:', error);
@@ -11142,7 +11228,11 @@ function resetUserForm() {
     document.getElementById('userSubmitBtn').innerText = 'حفظ ملف المستخدم';
     document.getElementById('manageEmail').disabled = false;
     document.getElementById('managePasswordLabel').textContent = 'كلمة المرور الأولية';
+    document.getElementById('managePassword').placeholder = 'مطلوبة لإنشاء الحساب';
     document.getElementById('managePasswordField').classList.remove('hidden');
+    document.querySelectorAll('input[name="manageRoles"]').forEach(input => {
+        input.disabled = false;
+    });
 }
 
 function renderUsersTable() {
@@ -11152,11 +11242,11 @@ function renderUsersTable() {
     if (!canManageSystemUsers()) return;
     let users = [...systemUsers];
     users.forEach(u => {
-        if (u.role === 'مالك' && u.hidden && currentUser.role !== 'مالك') return;
-        const protectedOwner = u.role === 'مالك';
-        const canEditTarget = !protectedOwner || currentUser.role === 'مالك';
+        if (userHasAnyRole(u, ['مالك']) && u.hidden) return;
+        const protectedOwner = userHasAnyRole(u, ['مالك']);
+        const canEditTarget = !protectedOwner;
         const username = escapeUserTableValue(u.username);
-        const role = escapeUserTableValue(u.role);
+        const role = escapeUserTableValue(getUserRoles(u).join('، '));
         const branch = escapeUserTableValue(u.branch || 'فرع عجمان');
         const usernameArg = JSON.stringify(u.username).replace(/</g, '\\u003c');
         tbody.insertRow().innerHTML = `
@@ -11170,7 +11260,7 @@ function renderUsersTable() {
                         ${canEditTarget ? `
                         <button onclick="editUser(${usernameArg})" class="bg-amber-600 text-black px-2 py-1 rounded text-xs font-bold"><i class="fa-solid fa-pen"></i> تعديل</button>
                         <button onclick="toggleUserActive(${usernameArg})" class="bg-zinc-700 text-zinc-100 px-2 py-1 rounded text-xs font-bold">${u.active === false ? 'تفعيل' : 'إيقاف'}</button>
-                        <button onclick="deleteUser(${usernameArg})" class="bg-red-900 text-white px-2 py-1 rounded text-xs"><i class="fa-solid fa-trash"></i> إزالة الملف</button>` : '<span class="text-zinc-500 text-xs">محمي</span>'}
+                        <button onclick="deleteUser(${usernameArg})" class="bg-red-900 text-white px-2 py-1 rounded text-xs"><i class="fa-solid fa-trash"></i> حذف الحساب</button>` : '<span class="text-zinc-500 text-xs">محمي</span>'}
                     </td>
                 `;
     });
@@ -11190,7 +11280,7 @@ function getAccessForProfile(profile) {
     return {
         enabled: profile.active === true,
         canWrite: profile.active === true,
-        canManageUsers: profile.role === 'مالك'
+        canManageUsers: profile.uid === MAHMOUD_UID
     };
 }
 

@@ -22,6 +22,10 @@ import {
   set,
   update
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-database.js";
+import {
+  getFunctions,
+  httpsCallable
+} from "https://www.gstatic.com/firebasejs/13.4.0/firebase-functions.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyB54yLr01ivy4mYJ-mtD2zNYnpFYKHqTcU",
@@ -36,8 +40,15 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const auth = initializeAuth(app, { persistence: browserLocalPersistence });
 const db = getDatabase(app);
+const functions = getFunctions(app, "us-central1");
 const PROVISIONING_APP_NAME = "user-provisioning";
 let provisioningAuth = null;
+
+async function manageSystemUser(payload) {
+  const call = httpsCallable(functions, "manageSystemUser");
+  const result = await call(payload);
+  return result.data;
+}
 
 function getProvisioningAuth() {
   if (!provisioningAuth) {
@@ -245,6 +256,7 @@ export {
   claimDriverCollection,
   db,
   fetchOnceDbPath,
+  manageSystemUser,
   finishProvisioning,
   finishDriverOperationClaim,
   finishDriverCollectionClaim,

@@ -17,13 +17,14 @@
    firebase projects:list
    ```
 
-4. ثبّت قواعد Realtime Database:
+4. ثبّت قواعد Realtime Database وخدمة إدارة الحسابات:
 
    ```powershell
-   firebase deploy --only database --project system-1-3c69a
+   npm --prefix functions ci
+   firebase deploy --only database,functions --project system-1-3c69a
    ```
 
-   القواعد تمنع الوصول غير المصرح به، وتطبّق الصلاحيات بحسب ملف المستخدم النشط ودوره. تتيح القراءة الكاملة لعقدة بيانات العمل للمالك النشط فقط حتى تكون لقطة النسخ الاحتياطي متسقة. لا تفتح القراءة أو الكتابة العامة.
+   القواعد تمنع الوصول غير المصرح به، وتطبّق الصلاحيات بجمع أدوار ملف المستخدم النشط. تظهر إدارة المستخدمين حصراً لحساب محمود ذي UID الموثق في `functions/user-management.js`، كما تتحقق Cloud Function من UID نفسه قبل إدارة الحسابات. لا تفتح القراءة أو الكتابة العامة.
 
 ## استيراد الحسابات الستة
 
@@ -84,24 +85,9 @@ npm run import:users -- "$HOME\Downloads\wadi-bina-f9a77-default-rtdb-export.jso
 
 ## تغيير كلمة المرور أو استعادتها
 
-بعد تسجيل الدخول، يستطيع المستخدم تغيير كلمة مروره من ملفه الشخصي باستخدام كلمة المرور الحالية وكلمة مرور جديدة لا تقل عن 12 حرفاً. لا يمكن إرسال رابط استعادة بريد إلكتروني لأن حسابات الدخول لا تستخدم عناوين بريد يملكها المستخدمون؛ عند نسيان كلمة المرور، يتواصل المستخدم مع مالك النظام.
+بعد تسجيل الدخول، يستطيع المستخدم تغيير كلمة مروره من ملفه الشخصي باستخدام كلمة المرور الحالية وكلمة مرور جديدة لا تقل عن 12 حرفاً. يستطيع حساب محمود المصرح به إدارة عدة أدوار للمستخدمين، وتحديث ملفاتهم وتعطيلهم أو حذفهم، وتعيين كلمة مرور جديدة من شاشة إدارة المستخدمين. تُحفظ الملفات والأدوار في Realtime Database وتُزامن حالة الحساب وكلمة المرور مع Firebase Authentication عبر Cloud Function موثوقة. لا تُرسل كلمات المرور إلى Realtime Database.
 
-يعيد المسؤول تعيين كلمة مرور الحساب من Firebase Admin بعد تهيئة ADC، باستخدام اسم المستخدم وكلمة مرور مؤقتة جديدة عبر متغيرات البيئة:
-
-```powershell
-$env:RESET_USER_USERNAME = Read-Host "اسم المستخدم"
-$securePassword = Read-Host "كلمة مرور جديدة (12 حرفاً على الأقل)" -AsSecureString
-$passwordPointer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($securePassword)
-try {
-    $env:RESET_USER_PASSWORD = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($passwordPointer)
-    npm run reset:user-password
-} finally {
-    Remove-Item Env:\RESET_USER_USERNAME, Env:\RESET_USER_PASSWORD -ErrorAction SilentlyContinue
-    [Runtime.InteropServices.Marshal]::ZeroFreeBSTR($passwordPointer)
-}
-```
-
-لا تحفظ كلمة المرور في ملف أو سجل أوامر مشترك. يغيّر المستخدم كلمة المرور المؤقتة بعد تسجيل الدخول.
+لا يمكن إرسال رابط استعادة بريد إلكتروني لأن حسابات الدخول لا تستخدم عناوين بريد يملكها المستخدمون؛ عند نسيان كلمة المرور، يتواصل المستخدم مع محمود.
 
 ## النسخ الاحتياطي والاستعادة
 
@@ -123,7 +109,7 @@ try {
 
 ## ملاحظات تشغيلية
 
-- تسجيل الدخول يعتمد Firebase Authentication؛ لا توجد خدمة `systemApi` أو Cloud Function للمصادقة.
+- تسجيل الدخول يعتمد Firebase Authentication، وإدارة حسابات المستخدمين تتم عبر Cloud Function موثوقة.
 - بيانات العمل في `/wadi_bina_system/current`، وملفات المستخدمين في `/wadi_bina_system/users`.
 - إذا لم يظهر المشروع `system-1-3c69a` في `firebase projects:list` أو تعذر الوصول إلى Realtime Database، اطلب من مالك المشروع منح الحساب صلاحية مناسبة قبل الاستيراد أو النشر.
 
