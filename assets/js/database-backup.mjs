@@ -11,6 +11,7 @@ export const BACKUP_COLLECTION_KEYS = [
     'debtInvoices',
     'agentDebtInvoices',
     'dailyCashRegisters',
+    'tripPayableVouchers',
     'paymentReceipts',
     'driverExpenses',
     'transitVisas'
@@ -20,7 +21,9 @@ const COUNTER_DEFAULTS = {
     nextTicketNo: 115,
     nextCargoNo: 158,
     nextDebtInvNo: 1,
-    nextTransitNo: 1
+    nextTransitNo: 1,
+    nextTripAccountNo: 1,
+    nextTripPayableNo: 1
 };
 
 const COUNTER_KEYS = Object.keys(COUNTER_DEFAULTS);
@@ -29,7 +32,8 @@ const OPTIONAL_COLLECTION_KEYS = new Set([
     'paymentReceipts',
     'driverExpenses',
     'agentDebtInvoices',
-    'dailyCashRegisters'
+    'dailyCashRegisters',
+    'tripPayableVouchers'
 ]);
 
 export function validateDatabaseBackup(input) {
