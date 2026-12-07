@@ -4696,9 +4696,18 @@ function isMahmoudOrGeneralManager() {
     return userHasAnyRole(currentUser, ['مالك', 'مدير عام']);
 }
 
+function isMahmoudUser(profile) {
+    if (!profile) return false;
+    const username = String(profile.username || '').trim();
+    const fullName = String(profile.fullName || '').trim();
+    return profile.uid === MAHMOUD_UID ||
+        username === 'محمود' ||
+        fullName === 'محمود عبد الكريم محمد علي';
+}
+
 function canModifyFinancialsOrAccounts() {
     if (!currentUser) return false;
-    return currentUser.uid === MAHMOUD_UID || userHasAnyRole(currentUser, [
+    return isMahmoudUser(currentUser) || userHasAnyRole(currentUser, [
         'مالك', 'مدير عام', 'محاسب', 'محاسب رئيسي', 'محاسب فرع', 'مدير فرع ومحاسب'
     ]);
 }
@@ -4719,7 +4728,7 @@ function canSelectManagerBranch() {
 function canManageSystemUsers() {
     return Boolean(
         currentUser &&
-        currentUser.uid === MAHMOUD_UID &&
+        isMahmoudUser(currentUser) &&
         currentFirebaseAccess?.canManageUsers === true
     );
 }
@@ -11280,7 +11289,7 @@ function getAccessForProfile(profile) {
     return {
         enabled: profile.active === true,
         canWrite: profile.active === true,
-        canManageUsers: profile.uid === MAHMOUD_UID
+        canManageUsers: isMahmoudUser(profile)
     };
 }
 

@@ -444,7 +444,7 @@ function canFinance() {
   if (!state.currentUser) return false;
   return (
     isOwnerOrGM() ||
-    ["مالك", "محاسب رئيسي", "محاسب فرع"].includes(state.currentUser.role)
+    ["محاسب", "محاسب رئيسي", "محاسب فرع", "مدير فرع ومحاسب"].includes(state.currentUser.role)
   );
 }
 
