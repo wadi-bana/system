@@ -33,6 +33,14 @@ function assertCanManageUsers(uid) {
     }
 }
 
+function assertTargetIsNotOwner(roles, primaryRole) {
+    if (normalizeRoles(roles, primaryRole).includes('مالك')) {
+        const error = new Error('لا يمكن تعديل حساب المالك أو كلمة مروره أو حالته من شاشة إدارة المستخدمين.');
+        error.code = 'permission-denied';
+        throw error;
+    }
+}
+
 function normalizeRoles(roles, primaryRole) {
     const candidates = Array.isArray(roles)
         ? [...roles]
@@ -69,6 +77,7 @@ function authEmailForUsername(username) {
 module.exports = {
     MAHMOUD_UID,
     assertCanManageUsers,
+    assertTargetIsNotOwner,
     authEmailForUsername,
     normalizeRoles,
     normalizeUsername,

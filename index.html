@@ -9941,6 +9941,7 @@ async function processTransitPdfFileList(fileList) {
                 const parsed = parseOmanEvisaText(fullText);
                 calculateNextSequenceNumbers();
                 const nextId = String(db.nextTransitNo || (db.transitVisas.length + 1));
+                let hasSavedPdf = false;
                 const newVisa = {
                     id: nextId,
                     agent: 'Oman eVisa',
@@ -9968,7 +9969,6 @@ async function processTransitPdfFileList(fileList) {
                 })) {
                     continue;
                 }
-                let hasSavedPdf = false;
                 try {
                     hasSavedPdf = await saveTransitPdfBlob(nextId, file, file.name);
                 } catch (error) {

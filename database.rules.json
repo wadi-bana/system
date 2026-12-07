@@ -90,6 +90,15 @@
         "$entry": {
           ".write": "auth != null && root.child('wadi_bina_system/users').child(auth.uid).child('active').val() == true && newData.child('uid').val() == auth.uid"
         }
+      },
+      "system": {
+        "transitPdfs": {
+          "$visaId": {
+            ".read": "auth != null && root.child('wadi_bina_system/users').child(auth.uid).child('active').val() == true",
+            ".write": "auth != null && root.child('wadi_bina_system/users').child(auth.uid).child('active').val() == true",
+            ".validate": "newData.hasChildren(['id','base64','fileName','savedAt']) && newData.child('id').isString() && newData.child('id').val() == $visaId && newData.child('base64').isString() && newData.child('fileName').isString() && newData.child('savedAt').isString()"
+          }
+        }
       }
     }
   }

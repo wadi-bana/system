@@ -5,6 +5,7 @@ const { HttpsError, onCall } = require('firebase-functions/v2/https');
 const logger = require('firebase-functions/logger');
 const {
     assertCanManageUsers,
+    assertTargetIsNotOwner,
     authEmailForUsername,
     normalizeRoles,
     normalizeUsername,
@@ -154,6 +155,7 @@ async function updateUser(data, managerUid) {
     const snapshot = await profileRef.get();
     if (!snapshot.exists()) throw new HttpsError('not-found', 'المستخدم غير موجود.');
     const existing = snapshot.val();
+    assertTargetIsNotOwner(existing.roles, existing.role);
     const input = cleanProfileInput(data, existing);
 
     if (input.username !== existing.username) {
@@ -165,9 +167,6 @@ async function updateUser(data, managerUid) {
     }
     if (targetUid === managerUid && !input.active) {
         throw new HttpsError('failed-precondition', 'لا يمكن إيقاف حساب الإدارة النشط.');
-    }
-    if (oldRoles.includes('مالك') && input.roles.join('|') !== oldRoles.join('|')) {
-        throw new HttpsError('permission-denied', 'لا يمكن تغيير دور حساب المالك المحمي.');
     }
     if (!oldRoles.includes('مالك') && input.roles.includes('مالك')) {
         throw new HttpsError('permission-denied', 'لا يمكن منح صلاحية المالك لحساب آخر.');
@@ -219,9 +218,7 @@ async function deleteUser(data, managerUid) {
     const snapshot = await profileRef.get();
     if (!snapshot.exists()) throw new HttpsError('not-found', 'المستخدم غير موجود.');
     const previousProfile = snapshot.val();
-    if (normalizeRoles(previousProfile.roles, previousProfile.role).includes('مالك')) {
-        throw new HttpsError('permission-denied', 'لا يمكن حذف ملف المالك المحمي.');
-    }
+    assertTargetIsNotOwner(previousProfile.roles, previousProfile.role);
 
     await profileRef.remove();
     try {

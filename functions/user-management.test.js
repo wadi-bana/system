@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const {
     MAHMOUD_UID,
     assertCanManageUsers,
+    assertTargetIsNotOwner,
     authEmailForUsername,
     normalizeRoles,
     rolesToMap
@@ -11,6 +12,12 @@ const {
 test('only the configured Mahmoud Firebase UID can manage users', () => {
     assert.doesNotThrow(() => assertCanManageUsers(MAHMOUD_UID));
     assert.throws(() => assertCanManageUsers('another-user'), { code: 'permission-denied' });
+});
+
+test('prevents management actions from targeting owner accounts, including legacy role names', () => {
+    assert.doesNotThrow(() => assertTargetIsNotOwner(['موظف'], 'موظف'));
+    assert.throws(() => assertTargetIsNotOwner(['مالك'], 'مالك'), { code: 'permission-denied' });
+    assert.throws(() => assertTargetIsNotOwner([], 'owner'), { code: 'permission-denied' });
 });
 
 test('normalizes and stores multiple legacy or Arabic roles', () => {
